@@ -1,0 +1,238 @@
+<!doctype html><meta charset="utf-8"><title>Trazabilidad de la arquitectura: componente → código → pruebas → traza → evidencia</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Trazabilidad de la arquitectura: componente → código → pruebas → traza → evidencia</h1>
+<p>Cada fila dice dónde está el componente, qué lo prueba (unitaria o de integración), qué huella deja una corrida y dónde se ve el resultado. <code>tests/test_auditoria_herramientas.py</code> comprueba que los archivos de este cuadro existen. Las herramientas externas y su estado (en uso, sin ejecución real, no se usa) están en <a href="AUDITORIA_HERRAMIENTAS.html">AUDITORIA_HERRAMIENTAS.md</a>; cuáles pruebas cubren cuáles niveles, en <a href="PRUEBAS_DEL_AGENTE.html">PRUEBAS_DEL_AGENTE.md</a>.</p>
+<h2>1. Del dato a la recuperación</h2>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Código</th>
+<th>Pruebas unitarias</th>
+<th>Pruebas de integración</th>
+<th>Traza que deja</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversión de los CSV</td>
+<td><code>modules/ingestion/csv_converter.py</code></td>
+<td><code>tests/test_cobertura_arquitectura.py</code> (1.453 documentos únicos)</td>
+<td><code>tests/test_ingesta_idempotente.py</code></td>
+<td><code>results/indices/</code> (manifiesto por colección)</td>
+<td>2.657 fragmentos</td>
+</tr>
+<tr>
+<td>Ingesta idempotente y manifiesto</td>
+<td><code>ingest.py</code>, <code>modules/ingestion/idempotente.py</code>, <code>modules/indice_huella.py</code></td>
+<td><code>tests/test_ingesta_idempotente.py</code>, <code>tests/test_indice_huella.py</code></td>
+<td><code>evaluacion/orquestar_corrida.py</code> se niega a correr sin manifiesto (<code>tests/test_cobertura_arquitectura.py</code>)</td>
+<td>sha256 del índice en cada fila del registro</td>
+<td><code>results/registro_corridas.csv</code></td>
+</tr>
+<tr>
+<td>Recuperación baseline e híbrida</td>
+<td><code>modules/retrieval/qdrant_store.py</code>, <code>hybrid_search.py</code>, <code>retriever.py</code></td>
+<td><code>tests/test_baseline.py</code>, <code>tests/test_hybrid_search.py</code></td>
+<td>corridas sobre el golden</td>
+<td><code>hits</code> (documento, fragmento, puntaje) por pregunta en el JSONL</td>
+<td>Hit@5 y MRR en <code>oficial.md</code></td>
+</tr>
+<tr>
+<td>Reordenamiento (local y Cohere)</td>
+<td><code>modules/retrieval/reordenador.py</code>, <code>cohere_cliente.py</code></td>
+<td><code>tests/test_cobertura_arquitectura.py</code>, <code>tests/test_cohere_cliente.py</code></td>
+<td>no entra en el flujo final</td>
+<td><code>score_recuperacion</code> y <code>score</code></td>
+<td>Cohere sin ejecución real</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Generación y agente</h2>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Código</th>
+<th>Pruebas unitarias</th>
+<th>Pruebas de integración</th>
+<th>Traza que deja</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generación (Ollama)</td>
+<td><code>modules/generation/llm_client.py</code>, <code>agente/modules/llm_adapter.py</code></td>
+<td><code>tests/test_cobertura_arquitectura.py</code> (fábrica, temperatura 0)</td>
+<td>todas las corridas</td>
+<td><code>ms_generacion</code>; digest del modelo en <code>proveniencia.json</code></td>
+<td><code>registro_corridas.csv</code> (modelo, <code>ollama_digest</code>)</td>
+</tr>
+<tr>
+<td>Nodo <code>receive</code></td>
+<td><code>agente/nodes/receive_node.py</code></td>
+<td><code>tests/test_cobertura_arquitectura.py</code></td>
+<td><code>tests/test_trazabilidad_agente.py</code> (pregunta vacía)</td>
+<td><code>error</code> en el estado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Planificador y nodo <code>analyze</code></td>
+<td><code>agente/modules/planner.py</code>, <code>agente/nodes/analyze_node.py</code></td>
+<td><code>tests/test_agente.py</code> (plan válido, vacío, inválido, herramienta desconocida)</td>
+<td><code>tests/test_trazabilidad_agente.py</code> (plan vacío consulta el corpus)</td>
+<td><code>plan</code> y <code>tool_calls</code></td>
+<td><code>results/escenarios_herramientas_20dic_integrado/</code></td>
+</tr>
+<tr>
+<td>Despachador y nodo <code>execute</code></td>
+<td><code>agente/nodes/execute_node.py</code>, <code>tool_dispatch.py</code></td>
+<td><code>tests/test_agente.py</code>, <code>tests/test_sql_seguridad.py</code>, <code>tests/test_agente_robustez.py</code></td>
+<td><code>tests/test_trazabilidad_agente.py</code> (camino de nodos y alineación de llamadas y resultados)</td>
+<td><code>tool_results</code>, <code>tools_used</code></td>
+<td>escenarios (ruteo y respuesta)</td>
+</tr>
+<tr>
+<td>Nodo <code>respond</code></td>
+<td><code>agente/nodes/respond_node.py</code></td>
+<td><code>tests/test_agente.py</code>, <code>tests/test_regresion_taller3.py</code></td>
+<td><code>tests/test_trazabilidad_agente.py</code> (RAG tal cual, mixta, varios estados), <code>tests/test_verificar_escenarios.py</code></td>
+<td><code>response</code>, <code>abstained</code></td>
+<td>respuesta correcta 39 de 43</td>
+</tr>
+<tr>
+<td><code>rag_licencias</code></td>
+<td><code>agente/tools/rag_licencias.py</code></td>
+<td><code>tests/test_agente.py</code></td>
+<td><code>tests/test_trazabilidad_agente.py</code></td>
+<td><code>llamadas_rag</code> (pregunta enviada, fragmentos, respuesta y abstención de cada llamada)</td>
+<td><code>results/corrida_*_agente_*</code></td>
+</tr>
+<tr>
+<td><code>sql_tool</code> y n8n</td>
+<td><code>agente/tools/n8n_client.py</code></td>
+<td><code>tests/test_n8n_cliente.py</code>, <code>tests/test_sql_seguridad.py</code></td>
+<td>escenarios con Northwind real</td>
+<td>consulta y filas en <code>tool_results</code></td>
+<td>43 escenarios</td>
+</tr>
+<tr>
+<td><code>schema_explorer</code></td>
+<td><code>agente/tools/schema_explorer.py</code></td>
+<td><code>tests/test_schema_explorer.py</code></td>
+<td>escenarios E1, E9, E10</td>
+<td>esquema en <code>thought_process</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>data_analyst</code></td>
+<td><code>agente/tools/data_analyst.py</code></td>
+<td><code>tests/test_data_analyst.py</code></td>
+<td>escenarios (E16, E26 pasan; E17, E27 a E29 fallan)</td>
+<td><code>analysis_type</code></td>
+<td>límites en PRUEBAS_DEL_AGENTE</td>
+</tr>
+<tr>
+<td><code>viz_tool</code></td>
+<td><code>agente/tools/viz_tool.py</code></td>
+<td><code>tests/test_viz_tool.py</code></td>
+<td>escenarios con gráfico</td>
+<td>ruta del PNG en la respuesta</td>
+<td><code>artifacts/figures/</code></td>
+</tr>
+<tr>
+<td><code>consulta_estructurada</code></td>
+<td><code>agente/tools/consulta_estructurada.py</code></td>
+<td><code>tests/test_consulta_estructurada.py</code></td>
+<td>apagada por defecto</td>
+<td>—</td>
+<td>no entra en las corridas finales</td>
+</tr>
+<tr>
+<td>Grafo LangGraph</td>
+<td><code>agente/langgraph_agent.py</code></td>
+<td>—</td>
+<td><code>tests/test_trazabilidad_agente.py</code>, <code>tests/test_regresion_taller3.py</code></td>
+<td>camino de nodos (<code>graph.stream</code>)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Evaluación, orquestación y reportes</h2>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Código</th>
+<th>Pruebas unitarias</th>
+<th>Pruebas de integración</th>
+<th>Traza que deja</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corrida del agente</td>
+<td><code>evaluacion/correr_agente.py</code></td>
+<td><code>evidencia_llamadas</code> en <code>tests/test_trazabilidad_agente.py</code></td>
+<td><code>orquestar_corrida</code> de punta a punta (solo en corridas reales)</td>
+<td>JSONL con <code>plan</code>, <code>tools_used</code>, <code>abstained</code>, <code>llamadas_rag</code>, <code>ms_total</code></td>
+<td><code>results/corrida_20dic_balanceado_96_v4_agente_*</code></td>
+</tr>
+<tr>
+<td>Métricas clásicas y RAGAS sin LLM</td>
+<td><code>modules/evaluation/evaluator.py</code>, <code>ragas_approx.py</code>, <code>evaluacion/util_mejorado.py</code></td>
+<td><code>tests/test_ragas_approx.py</code>, <code>tests/test_util_mejorado.py</code>, <code>tests/test_golden_set_evaluator.py</code>, <code>tests/test_evaluacion.py</code></td>
+<td><code>tests/test_cobertura_arquitectura.py</code> (<code>evaluar_oficial</code> con un golden y una corrida pequeños)</td>
+<td><code>oficial.json</code> y <code>oficial.md</code></td>
+<td><code>results/oficial_*</code></td>
+</tr>
+<tr>
+<td>Juez LLM y acuerdo</td>
+<td><code>evaluacion/juez_llm.py</code>, <code>acuerdo_jueces.py</code></td>
+<td><code>tests/test_acuerdo_jueces.py</code></td>
+<td>—</td>
+<td><code>results/auditoria_io_20dic/</code> (cada llamada)</td>
+<td>κ = 0,60</td>
+</tr>
+<tr>
+<td>Orquestador</td>
+<td><code>evaluacion/orquestar_corrida.py</code></td>
+<td><code>tests/test_cobertura_arquitectura.py</code> (orden de los seis pasos y corte sin manifiesto)</td>
+<td>corridas reales</td>
+<td><code>proveniencia.json</code> por corrida</td>
+<td><code>results/corrida_*/</code></td>
+</tr>
+<tr>
+<td>Registro y panel</td>
+<td><code>evaluacion/registro_corridas.py</code>, <code>panel_corridas.py</code></td>
+<td><code>tests/test_registro_corridas.py</code></td>
+<td><code>orquestar_corrida</code></td>
+<td><code>results/registro_corridas.csv</code> (50 filas)</td>
+<td><code>results/panel_corridas.html</code></td>
+</tr>
+<tr>
+<td>Sitio, Neon y Pages</td>
+<td><code>reportes/etl/generar_sitio.py</code>, <code>cargar_registro_neon.py</code>, <code>publicar_pages.sh</code></td>
+<td><code>tests/test_generar_sitio.py</code></td>
+<td>publicación real (20-dic)</td>
+<td>filas de <code>production</code> en Neon</td>
+<td>https://virtualzen.github.io/MSDS_6004_ProyectoFinal/</td>
+</tr>
+<tr>
+<td>Kestra</td>
+<td><code>orquestacion/flows/*.yml</code></td>
+<td>—</td>
+<td>cuatro flujos con ejecución real</td>
+<td><code>results/kestra/</code></td>
+<td>pantallas en el sitio (sección Evidencias)</td>
+</tr>
+</tbody>
+</table>
+<h2>Qué sigue sin prueba automática (límites honestos)</h2>
+<ul>
+<li><code>evaluacion/correr.py</code>, <code>correr_agente.py</code> (la función <code>main</code>) y <code>juez_llm.py</code>: solo se validan con corridas reales; no tienen pruebas unitarias de su <code>main</code>.</li>
+<li>Los flujos de Kestra y el <code>setup.sh</code>: se validan ejecutándolos, no con <code>pytest</code>.</li>
+<li><code>data_analyst</code>: sus cuatro fallos en escenarios están descritos, no corregidos (el nodo de ejecución y el planificador son de otros integrantes).</li>
+<li>Cohere: pruebas con respuestas simuladas; nunca contra la API real.</li>
+</ul>

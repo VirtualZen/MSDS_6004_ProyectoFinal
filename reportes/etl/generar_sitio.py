@@ -62,6 +62,15 @@ EVIDENCIA_EXTRA = {
     "golden_pruebas_v4.json": "tuning del 20-dic (3 configuraciones, generador y agente); en el registro solo está el agente híbrido",
 }
 
+EVIDENCIAS = [
+    ("kestra_flujos.jpg", "Kestra: flujos del proyecto", "Namespace `proyectofinal`: corrida_agente, corrida_completa, escenarios_herramientas y panel_corridas (los demás son tutoriales de Kestra)."),
+    ("kestra_ejecuciones.jpg", "Kestra: ejecuciones", "Ejecuciones del 19 y 20 de diciembre; las dos fallidas de corrida_agente son intentos previos, la tercera terminó en éxito."),
+    ("kestra_gantt_corrida_completa.jpg", "Kestra: Gantt de corrida_completa", "Ejecución exitosa de 19 min 15 s (tarea de las cuatro corridas)."),
+    ("neon_ramas.jpg", "Neon: ramas del proyecto", "Proyecto USFQ-MSDS: rama `production` (por defecto) y una rama por integrante (`g3-nco`, `g3-oed`, `g3-pge`, `g3-rac`). Cada quien carga el registro en su propia rama."),
+    ("neon_registro_sql.jpg", "Neon: consulta sobre registro_corridas (rama g3-pge)", "`select count(*)` sobre `public.registro_corridas`: 50 filas y 20 corridas, igual que `results/registro_corridas.csv` al 20-dic. La rama `production` conserva una carga anterior de 44 filas; no se sobrescribió porque es compartida."),
+]
+
+
 MODELOS = [
     ("Generador", "qwen2.5:14b (Ollama, DGX, temperatura 0)", "oficial del proyecto", "ejecutado", "96, 60, test v2, v3, v4", "results/registro_corridas.csv"),
     ("Generador", "GLM-5.3-Flash (portal USFQ)", "generador del Taller 2 / entrega", "ejecutado", "grupo3, 60, 96", "results/post_mortem/entrega_glm; results/comparacion_llm/grupo3_k5"),
@@ -69,7 +78,7 @@ MODELOS = [
     ("Generador", "claude-haiku-5-5 (Anthropic)", "alternativa", "ejecutado solo en el banco chico", "grupo3", "results/comparacion_llm/grupo3_k5"),
     ("Generador", "incept5/llama3.1-claude (Ollama: metal, docker-cpu, dgx-v100)", "alternativa", "ejecutado solo en el banco chico", "grupo3", "results/comparacion_llm/grupo3_k5"),
     ("Generador", "GandalfBaum/llama3.1-claude3.7 (Ollama: metal, docker-cpu, dgx-v100)", "alternativa", "ejecutado solo en el banco chico", "grupo3", "results/comparacion_llm/grupo3_k5"),
-    ("Generador", "Cohere", "alternativa", "no probado (falta API key)", "-", "docs/PLAN.md, sección 9"),
+    ("Generador", "Cohere", "alternativa", "implementado, sin ejecución real (falta API key)", "-", "modules/retrieval/cohere_cliente.py; tests/test_cohere_cliente.py (respuestas simuladas); docs/AUDITORIA_HERRAMIENTAS.md"),
     ("Embeddings", "paraphrase-multilingual-MiniLM-L12-v2 (128 tokens)", "entregado", "ejecutado", "todos", "results/registro_corridas.csv"),
     ("Embeddings", "bge-m3", "alternativa del post mortem", "ejecutado solo en recuperación", "96 (72 con respuesta)", "results/post_mortem/embeddings/resultados.md"),
     ("Recuperación", "baseline vectorial (k = 5)", "entregado", "ejecutado", "todos", "results/registro_corridas.csv"),
@@ -258,6 +267,22 @@ Detalle: [PLAN](/docs/PLAN.html) · [Cumplimiento y evidencias](/docs/CUMPLIMIEN
 ## Arquitectura y proceso de evaluación
 
 """ + "\n".join(f"![{p.stem}](/img/arquitectura/img/{p.name})\n" for p in arq))
+
+    # Evidencias (capturas de Kestra y Neon, tomadas por el equipo en sus consolas)
+    destino_ev = SITIO / "static" / "img" / "evidencias"
+    destino_ev.mkdir(parents=True, exist_ok=True)
+    fuente_ev = RAIZ / "reportes" / "evidencias"
+    bloques = []
+    for nombre, titulo_ev, texto_ev in EVIDENCIAS:
+        f = fuente_ev / nombre
+        if f.exists():
+            shutil.copyfile(f, destino_ev / nombre)
+            bloques.append(f"### {titulo_ev}\n\n{texto_ev}\n\n![{titulo_ev}](/img/evidencias/{nombre})\n")
+    pagina("evidencias", "Evidencias: Kestra y Neon", f"""Generado el {ahora}. Capturas de las consolas reales (Kestra local y Neon), sin cadenas de conexión, contraseñas ni correos.
+Cada captura es una fotografía del momento indicado; la fuente de verdad sigue siendo `results/registro_corridas.csv`.
+Auditoría de herramientas: [AUDITORIA_HERRAMIENTAS](/docs/AUDITORIA_HERRAMIENTAS.html) · Trazabilidad: [TRAZABILIDAD_ARQUITECTURA](/docs/TRAZABILIDAD_ARQUITECTURA.html).
+
+""" + "\n".join(bloques))
 
     # Resultados
     pagina("resultados", "Resultados, golden sets y modelos", f"""Generado el {ahora}. Todo sale de `results/registro_corridas.csv` y de los inventarios derivados.

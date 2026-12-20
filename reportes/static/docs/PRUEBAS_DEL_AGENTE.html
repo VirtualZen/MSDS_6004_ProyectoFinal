@@ -43,7 +43,7 @@
 </tr>
 </tbody>
 </table>
-<p>Suite completa: <code>uv run pytest -q</code> → <strong>233 pasan, 9 se omiten</strong> (las omitidas son de plantillas del profesor sin implementar o dependen de datos que no están).</p>
+<p>Suite completa: <code>uv run pytest -q</code> → <strong>262 pasan, 9 se omiten</strong> (las omitidas son de plantillas del profesor sin implementar o dependen de datos que no están).</p>
 <h2>Resultados vigentes</h2>
 <ul>
 <li><strong>Nivel 3, sobre <code>G3</code> ya integrado (DGX, <code>qwen2.5:14b</code>):</strong> respuesta final correcta en <strong>39 de 43</strong> escenarios; ruteo igual al plan esperado en 29 de 43 (<code>results/escenarios_herramientas_20dic_integrado/</code>). Antes del PR #227 eran 36 de 43: se corrigieron E7, E21 y E36 (preguntas mixtas), y E37 también pasa. Fallan E17, E27, E28 y E29 (<code>data_analyst</code>).</li>
@@ -105,7 +105,45 @@
 </tr>
 </tbody>
 </table>
-<p>Con el util.py del profesor tal cual (cifras oficiales). El golden v4 exige el fragmento en las adversariales, por eso no se comparan con las corridas sobre el v2. El agente no mejora al baseline en recuperación: el ruteo a <code>rag_licencias</code> es casi siempre el mismo y su valor está en poder responder además preguntas de Northwind (nivel 3).</p>
+<p>Cifras con el <code>util.py</code> del profesor. El golden v4 exige el fragmento en las adversariales, por eso no se comparan con las corridas sobre el v2. El agente no mejora al baseline en recuperación: el ruteo a <code>rag_licencias</code> es casi siempre el mismo y su valor está en poder responder además preguntas de Northwind (nivel 3).</p>
+<p><strong>Las dos divisiones, lado a lado</strong> (mismas respuestas; profesor → mejorada; Hit@5 no cambia):</p>
+<table>
+<thead>
+<tr>
+<th>Sistema</th>
+<th>Context Recall</th>
+<th>Context Precision</th>
+<th>Faithfulness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>0,674 → 0,757</td>
+<td>0,258 → 0,342</td>
+<td>0,570 → 0,701</td>
+</tr>
+<tr>
+<td>Híbrido</td>
+<td>0,684 → 0,764</td>
+<td>0,271 → 0,379</td>
+<td>0,638 → 0,699</td>
+</tr>
+<tr>
+<td>Agente con baseline</td>
+<td>0,653 → 0,743</td>
+<td>0,242 → 0,325</td>
+<td>0,544 → 0,671</td>
+</tr>
+<tr>
+<td>Agente con híbrido</td>
+<td>0,667 → 0,755</td>
+<td>0,263 → 0,367</td>
+<td>0,628 → 0,695</td>
+</tr>
+</tbody>
+</table>
+<p>Las dos tienen el mismo valor: la mejorada separa mejor y sube lo que depende de las unidades (más unidades más cortas son más fáciles de cubrir), y la del profesor es la referencia común con los demás grupos. Leer siempre las dos.</p>
 <h2>Qué falta o no está probado (límites honestos)</h2>
 <ul>
 <li><strong>Ruteo.</strong> 14 de 43 no coinciden con el plan esperado. Casos sin herramienta (fuera de dominio, saludo, inyección de instrucciones) van a <code>rag_licencias</code>; el planificador añade <code>viz_tool</code> sin que se pida en varios casos; <code>data_analyst</code> casi no se usa. En varios la respuesta final sí sale correcta, por eso se miden por separado.</li>
@@ -114,7 +152,7 @@
 <li><strong>SQL fallido.</strong> No se reintenta (E29 usa una columna que no existe, <code>shipper_id</code>).</li>
 <li><strong><code>correr_agente.py</code> y los flujos de Kestra.</strong> No tienen pruebas unitarias: se validan con corridas reales (nivel 4).</li>
 <li><strong>Una sola configuración.</strong> Perfil «entregada», un solo modelo generador; el perfil «ajustada» está medido en <code>docs/TUNING_20DIC.md</code>, pero no es el valor por defecto.</li>
-<li><strong>RAGAS approx.</strong> Usa el <code>util.py</code> del profesor tal cual; la versión mejorada (<code>evaluacion/util_mejorado.py</code>) es un anexo y sus cifras se reportan aparte.</li>
+<li><strong>RAGAS approx.</strong> Las dos divisiones (<code>util.py</code> del profesor y <code>evaluacion/util_mejorado.py</code>) tienen igual valor y generan casos distintos; la tabla de arriba es con la del profesor y la siguiente la compara con la mejorada sobre las mismas respuestas (<code>results/oficial_20dic_balanceado_96_v4_division_corregida/</code>).</li>
 </ul>
 <h2>Cómo repetir las pruebas del agente completo</h2>
 <ol>
@@ -123,3 +161,11 @@
 <li>Nivel 3: el comando de la tabla; la salida (<code>escenarios.jsonl</code> y <code>resumen.md</code>) trae el plan, las herramientas, la respuesta y cada verificación.</li>
 <li>Nivel 4: <code>uv run python evaluacion/orquestar_corrida.py --golden golden_set/golden_balanceado_96_v4.json --recuperador baseline --ollama-url http://127.0.0.1:11437 --corrida &lt;id&gt;</code>; deja respuestas, <code>oficial.md</code> y una fila en <code>results/registro_corridas.csv</code>.</li>
 </ol>
+<h2>Trazabilidad y auditoría (20-dic, tarde)</h2>
+<ul>
+<li><code>tests/test_trazabilidad_agente.py</code> (7 pruebas de integración): corre el grafo LangGraph real con modelo y n8n simulados y comprueba el camino <code>receive → analyze → execute → respond</code>, la alineación de <code>tool_calls</code>/<code>tool_results</code>/<code>evidencia_llamadas</code>, preguntas mixtas SQL + RAG, plan vacío, pregunta vacía, SQL peligroso y abstención.</li>
+<li><code>tests/test_cobertura_arquitectura.py</code> (13 pruebas): adaptadores de LLM, <code>evaluar_sistema</code>, <code>evaluar_oficial.main</code>, orden de los 6 pasos del orquestador y reordenador local.</li>
+<li><code>tests/test_cohere_cliente.py</code> (5 pruebas): Cohere con respuestas simuladas; <strong>sin ejecución real</strong> (no hay <code>COHERE_API_KEY</code>).</li>
+<li><code>tests/test_auditoria_herramientas.py</code>: el registro de herramientas de <code>docs/AUDITORIA_HERRAMIENTAS.md</code> coincide con el repositorio.</li>
+<li>Mapa completo componente → código → pruebas → traza: <a href="TRAZABILIDAD_ARQUITECTURA.html">TRAZABILIDAD_ARQUITECTURA</a>.</li>
+</ul>

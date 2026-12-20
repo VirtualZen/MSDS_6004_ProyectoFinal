@@ -165,5 +165,21 @@ variables <code>N8N_SQL_WEBHOOK_URL</code> y <code>POSTGRES_*</code> (hay un eje
 <td><code>docs/PRUEBAS_DEL_AGENTE.md</code></td>
 <td>Qué prueba cada nivel de la suite y los escenarios, y qué queda sin probar</td>
 </tr>
+<tr>
+<td><code>docs/TRAZABILIDAD_ARQUITECTURA.md</code>, <code>docs/AUDITORIA_HERRAMIENTAS.md</code>, <code>evaluacion/auditoria_herramientas.py</code>, <code>tests/test_auditoria_herramientas.py</code></td>
+<td>Mapa componente → código → pruebas → traza, y auditoría verificable de qué herramientas se usan, cuáles solo están disponibles y cuáles no se usan</td>
+</tr>
+<tr>
+<td><code>modules/retrieval/cohere_cliente.py</code>, <code>tests/test_cohere_cliente.py</code></td>
+<td>Cliente de Cohere (embed y rerank) probado solo con respuestas simuladas; sin ejecución real</td>
+</tr>
+<tr>
+<td><code>tests/test_trazabilidad_agente.py</code>, <code>tests/test_cobertura_arquitectura.py</code></td>
+<td>Pruebas de integración del grafo del agente y de la orquestación de evaluación</td>
+</tr>
+<tr>
+<td><code>reportes/evidencias/</code></td>
+<td>Capturas de Kestra y Neon (sin credenciales ni cuentas) que el sitio publica en la página Evidencias</td>
+</tr>
 </tbody>
 </table>

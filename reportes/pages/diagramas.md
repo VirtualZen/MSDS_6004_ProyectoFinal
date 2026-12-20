@@ -4,7 +4,7 @@ title: Diagramas
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 14:52. Cada diagrama parte de un `.mmd` (texto) y se genera en PNG y SVG; ver [DIAGRAMAS_PF](/docs/DIAGRAMAS_PF.html).
+Generado el 20-12-2026 18:29. Cada diagrama parte de un `.mmd` (texto) y se genera en PNG y SVG; ver [DIAGRAMAS_PF](/docs/DIAGRAMAS_PF.html).
 
 ## Dependencias de implementación
 

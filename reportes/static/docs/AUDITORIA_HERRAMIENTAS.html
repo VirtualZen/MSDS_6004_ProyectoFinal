@@ -1,0 +1,269 @@
+<!doctype html><meta charset="utf-8"><title>Auditoría de herramientas: qué se menciona y qué se usa de verdad</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Auditoría de herramientas: qué se menciona y qué se usa de verdad</h1>
+<p>Se genera con <code>uv run python evaluacion/auditoria_herramientas.py</code> y se comprueba en cada corrida de <code>pytest</code> (<code>tests/test_auditoria_herramientas.py</code>): cada herramienta «en uso» tiene código que la importa o la configura, y cada herramienta «no se usa» no aparece como import ni como dependencia declarada.</p>
+<p>Resumen: <strong>18 en uso</strong>, 5 disponibles sin entrar en las corridas finales, <strong>1 implementada sin ejecución real (Cohere)</strong> y 7 que no se usan.</p>
+<table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Estado</th>
+<th>Para qué</th>
+<th>Dónde está</th>
+<th>Pruebas</th>
+<th>Evidencia de ejecución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qdrant</td>
+<td>En uso</td>
+<td>Base vectorial (2.657 fragmentos)</td>
+<td><code>modules/retrieval/qdrant_store.py</code>, <code>pyproject.toml</code></td>
+<td>test_indice_huella.py, test_baseline.py</td>
+<td>results/indices/, 50 corridas</td>
+</tr>
+<tr>
+<td>MiniLM multilingüe</td>
+<td>En uso</td>
+<td>Embeddings del índice</td>
+<td><code>modules/pipeline.py</code></td>
+<td>test_baseline.py</td>
+<td>registro_corridas.csv (embedding_model)</td>
+</tr>
+<tr>
+<td>BM25 (rank-bm25)</td>
+<td>En uso</td>
+<td>Parte léxica de la recuperación híbrida</td>
+<td><code>modules/retrieval/hybrid_search.py</code>, <code>pyproject.toml</code></td>
+<td>test_hybrid_search.py</td>
+<td>corridas del híbrido</td>
+</tr>
+<tr>
+<td>Ollama + qwen2.5:14b</td>
+<td>En uso</td>
+<td>Generación del baseline y del agente (DGX por túnel SSH)</td>
+<td><code>agente/modules/llm_adapter.py</code>, <code>modules/generation/llm_client.py</code></td>
+<td>test_cobertura_arquitectura.py</td>
+<td>registro_corridas.csv (modelo = qwen2.5:14b)</td>
+</tr>
+<tr>
+<td>LangGraph</td>
+<td>En uso</td>
+<td>Grafo del agente (receive, analyze, execute, respond)</td>
+<td><code>agente/langgraph_agent.py</code>, <code>pyproject.toml</code></td>
+<td>test_agente.py, test_trazabilidad_agente.py, test_regresion_taller3.py</td>
+<td>results/escenarios_herramientas_20dic_integrado/</td>
+</tr>
+<tr>
+<td>n8n</td>
+<td>En uso</td>
+<td>Atiende la SQL Tool</td>
+<td><code>agente/tools/n8n_client.py</code>, <code>devOps/setup_n8n.py</code></td>
+<td>test_n8n_cliente.py, test_sql_seguridad.py</td>
+<td>43 escenarios, 39 correctos</td>
+</tr>
+<tr>
+<td>PostgreSQL + Northwind</td>
+<td>En uso</td>
+<td>Datos de las herramientas SQL</td>
+<td><code>devOps/docker-compose.yml</code></td>
+<td>test_schema_explorer.py</td>
+<td>escenarios de sql_tool</td>
+</tr>
+<tr>
+<td>Data Analyst y Viz Tool (matplotlib, seaborn)</td>
+<td>En uso</td>
+<td>Análisis y gráficos del agente</td>
+<td><code>agente/tools/viz_tool.py</code>, <code>pyproject.toml</code></td>
+<td>test_data_analyst.py, test_viz_tool.py</td>
+<td>escenarios con gráfico (E4, E14, E15, E30, E31)</td>
+</tr>
+<tr>
+<td>Kestra</td>
+<td>En uso</td>
+<td>Orquesta las corridas y los escenarios</td>
+<td><code>orquestacion/flows/corrida_completa.yml</code>, <code>orquestacion/docker-compose.yml</code></td>
+<td>(se valida con corridas reales)</td>
+<td>results/kestra/, 4 flujos SUCCESS</td>
+</tr>
+<tr>
+<td>Neon (Postgres)</td>
+<td>En uso</td>
+<td>Base compartida del registro de corridas</td>
+<td><code>reportes/etl/cargar_registro_neon.py</code></td>
+<td>test_registro_corridas.py</td>
+<td>50 filas en production (20-dic)</td>
+</tr>
+<tr>
+<td>Evidence + GitHub Pages</td>
+<td>En uso</td>
+<td>Sitio de reportes</td>
+<td><code>reportes/package.json</code>, <code>reportes/etl/publicar_pages.sh</code></td>
+<td>test_generar_sitio.py</td>
+<td>https://virtualzen.github.io/MSDS_6004_ProyectoFinal/</td>
+</tr>
+<tr>
+<td>ragas (con LLM)</td>
+<td>En uso</td>
+<td>Muestra opcional de RAGAS con juez</td>
+<td><code>evaluacion/ragas_muestra.py</code>, <code>pyproject.toml</code></td>
+<td>test_ragas.py</td>
+<td>results/post_mortem/</td>
+</tr>
+<tr>
+<td>RAGAS sin LLM (util.py del profesor y versión mejorada)</td>
+<td>En uso</td>
+<td>Métricas oficiales de contexto y fidelidad</td>
+<td><code>modules/evaluation/ragas_approx.py</code>, <code>evaluacion/util_mejorado.py</code></td>
+<td>test_ragas_approx.py, test_util_mejorado.py</td>
+<td>results/oficial_*</td>
+</tr>
+<tr>
+<td>OpenAI gpt-4.1-mini</td>
+<td>En uso</td>
+<td>Juez LLM y revisión de golden (no es el generador)</td>
+<td><code>evaluacion/juez_llm.py</code>, <code>golden_set/revisar_golden.py</code></td>
+<td>test_acuerdo_jueces.py, test_revisar_golden.py</td>
+<td>results/auditoria_io_20dic/ (2.557 llamadas)</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>En uso</td>
+<td>Contenedores de Qdrant, n8n, Northwind y Kestra</td>
+<td><code>docker-compose.yml</code>, <code>Dockerfile</code></td>
+<td>(se valida con setup.sh)</td>
+<td>docs/RESTAURAR_AMBIENTE.md</td>
+</tr>
+<tr>
+<td>Playwright</td>
+<td>En uso</td>
+<td>PDF del informe y de los .md, imágenes de Mermaid</td>
+<td><code>docs/armar_informe_PF.py</code>, <code>docs/flujo_ramas_PF/render_mmd.py</code></td>
+<td>test_armar_informe_pf.py</td>
+<td>PDF de docs/</td>
+</tr>
+<tr>
+<td>Graphviz, Mermaid, Structurizr</td>
+<td>En uso</td>
+<td>Diagramas de arquitectura</td>
+<td><code>docs/arquitectura/img/02_proceso_evaluacion.dot</code>, <code>docs/flujo_ramas_PF/flujo_ramas_PF.mmd</code>, <code>docs/arquitectura/structurizr/workspace.dsl</code></td>
+<td>(artefactos de documentación)</td>
+<td>docs/arquitectura/img/</td>
+</tr>
+<tr>
+<td>Google Drive</td>
+<td>En uso</td>
+<td>Respaldo del índice y de los datos de contenedores</td>
+<td><code>setup.sh</code></td>
+<td>(se valida con setup.sh)</td>
+<td>docs/ENLACES.md</td>
+</tr>
+<tr>
+<td>bge-m3</td>
+<td>Disponible, no entra en las corridas finales</td>
+<td>Embedding alternativo medido en el post mortem (no es el del índice)</td>
+<td><code>benchmark_backends.py</code></td>
+<td>test_ingesta_idempotente.py</td>
+<td>docs/backends.csv, docs/experimentos_post_mortem.md</td>
+</tr>
+<tr>
+<td>Cross-encoder (reordenador local)</td>
+<td>Disponible, no entra en las corridas finales</td>
+<td>Reordenamiento medido en el post mortem; no está en el flujo final</td>
+<td><code>modules/retrieval/reordenador.py</code></td>
+<td>test_cobertura_arquitectura.py</td>
+<td>docs/experimentos_post_mortem.md</td>
+</tr>
+<tr>
+<td>GLM (USFQ por VPN)</td>
+<td>Disponible, no entra en las corridas finales</td>
+<td>Generador alternativo; la corrida final usa qwen2.5:14b</td>
+<td><code>agente/modules/llm_adapter.py</code>, <code>comparar_llm.py</code></td>
+<td>(sin prueba: requiere VPN)</td>
+<td>results/verificacion_vpn_glm</td>
+</tr>
+<tr>
+<td>Adaptadores OpenAI y Anthropic del agente</td>
+<td>Disponible, no entra en las corridas finales</td>
+<td>Backends alternativos del agente (heredados del Taller 3); nunca se usaron en este proyecto</td>
+<td><code>agente/modules/llm_adapter.py</code></td>
+<td>test_cobertura_arquitectura.py (solo la fábrica)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>consulta_estructurada (CSV)</td>
+<td>Disponible, no entra en las corridas finales</td>
+<td>Herramienta opcional del agente; apagada por defecto</td>
+<td><code>agente/tools/consulta_estructurada.py</code></td>
+<td>test_consulta_estructurada.py</td>
+<td>no entra en las corridas finales</td>
+</tr>
+<tr>
+<td>Cohere (embed y rerank)</td>
+<td>Implementada, <strong>sin ejecución real</strong></td>
+<td>Embeddings y reordenamiento multilingües; falta COHERE_API_KEY</td>
+<td><code>modules/retrieval/cohere_cliente.py</code></td>
+<td>test_cohere_cliente.py (respuestas simuladas)</td>
+<td>NO probado en real</td>
+</tr>
+<tr>
+<td>LangChain</td>
+<td>No se usa</td>
+<td>Se analizó y se descartó por reproducibilidad (docs/ANALISIS_LANGCHAIN.md)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Snowflake</td>
+<td>No se usa</td>
+<td>Registro de corridas; lo cubre el CSV versionado y Neon</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>dbt</td>
+<td>No se usa</td>
+<td>Comparar corridas sobre Snowflake</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Spark</td>
+<td>No se usa</td>
+<td>Del curso MSDS 6003; no se planeó aquí</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MLflow</td>
+<td>No se usa</td>
+<td>Respaldo del registro; no se usa</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Langfuse</td>
+<td>No se usa</td>
+<td>Trazas; son propias (JSONL con plan, tools_used y llamadas_rag)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DuckDB, MotherDuck, Metabase</td>
+<td>No se usa</td>
+<td>Descartados al elegir Neon</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2>Cohere</h2>
+<p>Se implementó el cliente (<code>modules/retrieval/cohere_cliente.py</code>: <code>/v2/embed</code>, <code>/v2/rerank</code> y <code>ReordenadorCohere</code>, con la misma interfaz que el reordenador local) y se probó con respuestas simuladas. <strong>No se ejecutó contra la API real porque el grupo no tiene <code>COHERE_API_KEY</code></strong>; por eso no hay ninguna cifra de Cohere y no se debe citar una. Para probarlo: <code>export COHERE_API_KEY=...</code> y repetir el experimento de <code>experimentos/embeddings.py</code> (y el reordenamiento) con <code>ReordenadorCohere</code>.</p>
+<h2>Estado de la verificación</h2>
+<p>Sin problemas: el registro coincide con el repositorio.</p>

@@ -4,11 +4,12 @@ title: Documentación
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 14:52: los `.md` de `docs/` convertidos a HTML (21 documentos). Se regenera con cada corrida.
+Generado el 20-12-2026 18:29: los `.md` de `docs/` convertidos a HTML (23 documentos). Se regenera con cada corrida.
 
 - [Ambiente final del Proyecto Final (Grupo 3)](/docs/AMBIENTE_FINAL.html)
 - [¿Hace falta LangChain? Qué se gana y qué se pierde](/docs/ANALISIS_LANGCHAIN.html)
 - [Anexo técnico: herramientas y stack tecnológico](/docs/ANEXO_TECNICO.html)
+- [Auditoría de herramientas: qué se menciona y qué se usa de verdad](/docs/AUDITORIA_HERRAMIENTAS.html)
 - [Cumplimiento del requisito oficial y evidencias](/docs/CUMPLIMIENTO_Y_EVIDENCIAS.html)
 - [Diagramas del Proyecto Final (equivalentes a los del Taller 3)](/docs/DIAGRAMAS_PF.html)
 - [Enlaces del Proyecto Final (Grupo 3)](/docs/ENLACES.html)
@@ -19,6 +20,7 @@ Generado el 20-12-2026 14:52: los `.md` de `docs/` convertidos a HTML (21 docume
 - [Propuesta: un golden set común para los seis equipos](/docs/PROPUESTA_GOLDEN_UNICO.html)
 - [Pruebas del agente: qué cubre cada nivel y qué queda sin probar](/docs/PRUEBAS_DEL_AGENTE.html)
 - [Restaurar el ambiente sin perder nada](/docs/RESTAURAR_AMBIENTE.html)
+- [Trazabilidad de la arquitectura: componente → código → pruebas → traza → evidencia](/docs/TRAZABILIDAD_ARQUITECTURA.html)
 - [Tuning del 20-dic: recuperación, generador y agente, con bancos retenidos](/docs/TUNING_20DIC.html)
 - [Validación con el banco de test, tuning y posibles fugas](/docs/VALIDACION_TEST_Y_FUGAS.html)
 - [Experimentos a partir del feedback del profesor (post mortem)](/docs/experimentos_post_mortem.html)
