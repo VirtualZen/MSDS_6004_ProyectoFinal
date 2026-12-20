@@ -1,0 +1,195 @@
+<!doctype html><meta charset="utf-8"><title>Cumplimiento del requisito oficial y evidencias</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Cumplimiento del requisito oficial y evidencias</h1>
+<p>Estado: <strong>sáb 19-dic, 23:30.</strong> Fuentes del requisito: <code>ProyectoFinal.pdf</code>, <code>D2L Proyecto Final.pdf</code>, <code>Rúbrica_Proyecto_Final.pdf</code> (en esta carpeta) y
+<code>_Soluciones/Grupo3/FinalProject/</code> (<code>Guía_Estudiante.md</code>, <code>IMPORTANT.md</code>, <code>ragas_example_calc.md</code>, <code>util.py</code>, <code>informe_plantilla.md</code>).</p>
+<h2>1. ¿Omitir Snowflake, dbt, Spark, MLflow y Langfuse incumple el requisito? <strong>No</strong></h2>
+<p><strong>Evidencia:</strong> ninguna de las fuentes oficiales nombra esas herramientas. Se puede repetir así (desde <code>Grupo3/</code>):</p>
+<pre><code class="language-bash">for f in ProyectoFinal/ProyectoFinal.pdf &quot;ProyectoFinal/D2L Proyecto Final.pdf&quot; &quot;ProyectoFinal/Rúbrica_Proyecto_Final.pdf&quot;; do
+  pdftotext -layout &quot;$f&quot; - | grep -i -c -E &quot;snowflake|dbt|spark|mlflow|langfuse|kestra&quot;; done      # 0, 0, 0
+grep -i -c -E &quot;snowflake|dbt|spark|mlflow|langfuse|kestra&quot; FinalProject/*.md FinalProject/util.py   # 0 en cada archivo
+</code></pre>
+<p>Las únicas herramientas que <code>ProyectoFinal.pdf</code> enumera son: <strong>qdrant-client</strong>, <strong>langgraph</strong>, <strong>langchain / adaptadores LLM</strong> y <strong>n8n</strong> (SQL Tool por webhook).
+La rúbrica evalúa la exposición (dominio del tema, plan de trabajo, análisis de dificultad, terminología, respuestas, conclusión y tiempo), no un stack.
+Snowflake, dbt, Spark, MLflow y Langfuse venían del curso MSDS 6003 y de nuestro propio plan (<code>docs/PLAN.md</code> §4); fueron decisiones del grupo,
+no del requisito. El PLAN ya los marca como recortes (§8, «orden de recortes»).</p>
+<table>
+<thead>
+<tr>
+<th>Herramienta del requisito</th>
+<th>Uso en el proyecto</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qdrant-client</td>
+<td>Sí</td>
+<td><code>modules/pipeline.py</code>; índice de 2.657 fragmentos; manifiesto <code>results/indices/qdrant_data__rag_proyecto_final.json</code></td>
+</tr>
+<tr>
+<td>langgraph</td>
+<td>Sí</td>
+<td><code>agente/langgraph_agent.py</code> (<code>StateGraph</code>); <code>tests/test_agente.py</code></td>
+</tr>
+<tr>
+<td>langchain / adaptadores LLM</td>
+<td>Adaptadores propios, sin <code>langchain</code></td>
+<td><code>agente/modules/llm_adapter.py</code> (USFQ, OpenAI, Anthropic y Ollama); el PDF pide «adaptadores LLM», no el paquete</td>
+</tr>
+<tr>
+<td>n8n (SQL Tool por webhook)</td>
+<td>Sí</td>
+<td><code>devOps/</code> (contenedores <code>proyectoFinal-*</code>, puertos 5434 y 5679); <code>devOps/setup_n8n.py</code>; demo en <code>evaluacion/demo_agente.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Puntos a vigilar (no son incumplimientos, pero conviene decirlos en el informe):</strong></p>
+<ul>
+<li>La Guía (Parte 2) describe nodos separados de recepción, decisión, recuperación, generación y salida. Nuestro grafo tiene <code>receive → analyze → execute → respond</code>;
+la recuperación y la generación ocurren dentro de la herramienta <code>rag_licencias</code> (nodo <code>execute</code>). Hay que dejar el mapeo escrito en el informe, PARTE 2 (hoy el borrador lo describe, sin una tabla nodo a nodo).</li>
+<li>El PDF menciona <code>langchain</code>; no se usa. Se declara como decisión de diseño; ganancias, pérdidas y opciones en <a href="ANALISIS_LANGCHAIN.html">ANALISIS_LANGCHAIN</a>.</li>
+<li>El encabezado de D2L dice «Finaliza el 29 de diciembre de 2026», pero la entrega dice «Vence el 22 de diciembre de 2026 23:59». Se toma el 22.</li>
+</ul>
+<h2>2. Matriz de evidencias</h2>
+<p>Cifras del golden balanceado de 96 preguntas, k = 5, <code>qwen2.5:14b</code> (resultados completos en <code>results/oficial_20dic_balanceado_96_v2/oficial.md</code>).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requisito (fuente)</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Baseline del Taller 2 sin cambios (Guía, Parte 1)</td>
+<td><code>docs/trazabilidad_migracion.md</code>: 430 archivos de origen, 385 idénticos, 45 con cambios solo de rutas y nombres, <strong>0 perdidos</strong>. El golden no se modificó (sha256 en <code>results/registro_corridas.csv</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ejecutar ingesta y consulta del baseline (Parte 1)</td>
+<td><code>ingest.py --dataset driver</code> (2.657 fragmentos); <code>query.py</code>; corridas <code>results/corrida_19dic_generacion_ollama_*</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Agente LangGraph con nodos y transiciones (Parte 2; D2L)</td>
+<td><code>agente/langgraph_agent.py</code>, <code>agente/nodes/</code>; 26 pruebas en <code>tests/test_agente.py</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tool calling (Parte 2)</td>
+<td>Herramientas <code>rag_licencias</code>, SQL Tool, Schema Explorer, Data Analyst y Viz Tool (<code>agente/tools/</code>); el planificador eligió <code>rag_licencias</code> en 95 de 96 preguntas; demo con las otras cuatro en <code>evaluacion/demo_agente.py</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Justificar si la estrategia mejora o no al baseline (Parte 2)</td>
+<td>El agente <strong>no</strong> mejora: Hit@5 0,917 frente a 0,931, MRR 0,825 frente a 0,865, latencia 2,8 s frente a 1,5 s. Informe, PARTE 3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Trazas mínimas: pregunta, herramientas, contextos, respuesta, abstención (Parte 2)</td>
+<td>Cada fila de <code>results/corrida_20dic_agente_corregido_*/respuestas__agente_*.jsonl</code> tiene <code>pregunta</code>, <code>tools_used</code>, <code>plan</code>, <code>hits</code>, <code>llamadas_rag</code>, <code>respuesta</code>, <code>abstained</code> y tiempos (312 trazas)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Mismo golden fijo para baseline y propuesta (Partes 1 y 3)</td>
+<td>Las seis corridas se evalúan con <code>golden_set/golden_balanceado_96_v2.json</code> y <code>golden_consolidado_60_v2.json</code> (sha256 en el registro)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Hit Rate@k, MRR, Exact Match, Abstention Rate (Parte 3)</td>
+<td><code>evaluacion/evaluar_oficial.py</code> → <code>oficial.md</code>: baseline 0,931 / 0,865 / 0,333 (contiene) / 1,000</td>
+</tr>
+<tr>
+<td>9</td>
+<td>RAGAS sin LLM, obligatorio, con reglas fijas y fórmulas (Parte 4)</td>
+<td><code>modules/evaluation/ragas_approx.py</code> (R1–R7), <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>; <code>tests/test_ragas_approx.py::test_ejemplo_del_profesor_reproduce_las_cuatro_metricas</code> reproduce <code>ragas_example_calc.md</code>; usa <code>FinalProject/util.py</code> sin modificar</td>
+</tr>
+<tr>
+<td>10</td>
+<td>RAGAS solo en preguntas respondibles; negativas y adversariales con métricas de abstención (Parte 4)</td>
+<td><code>oficial.md</code>: RAGAS solo en simple y multi-chunk; tablas de negativo (abstención) y adversarial (Hit/MRR)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>RAGAS con LLM como opcional (Parte 4)</td>
+<td>`results/ragas_banco_96_hybrid_corrida1</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Tabla baseline contra propuesta, clásicas y RAGAS (Entregable 2)</td>
+<td><code>oficial.md</code> y <code>docs/informe_proyecto_final_BORRADOR.md</code>, PARTES 3 y 4</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Explicar métricas no aplicables o inestables (Entregable 2)</td>
+<td>Informe, PARTE 4: la precisión de contexto se interpreta con cautela; RAGAS con LLM varía entre corridas (17 de 96 preguntas cambian más de 0,1)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Resumen por tipo de pregunta y configuración usada (Entregable 3)</td>
+<td><code>oficial.md</code> (secciones por tipo) y <code>results/registro_corridas.csv</code> (modelo, digest, k, golden, índice, commit)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Tres casos de error del baseline y tres del agente (Parte 5)</td>
+<td>Datos en el borrador del informe: baseline 42, 58 y 28; agente 81, 92 y 91. <strong>Falta el análisis personal</strong></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Relación entre trazas del agente y métricas (Parte 5)</td>
+<td><code>llamadas_rag</code> muestra por qué cae el multi-chunk: dos llamadas, una por estado, y la respuesta final usaba solo una. Corregido el 19-dic; Abstention Rate 0,958 → 1,000</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Trade-offs de latencia y calidad (Parte 5)</td>
+<td><code>ms_total</code> en las trazas: baseline 1,5 s, agente 2,8 s; costo: solo la llamada extra al planificador</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Informe de grupo con interpretación crítica y reparto de tareas (PDF; plantilla)</td>
+<td>Borrador en <code>docs/informe_proyecto_final_BORRADOR.md</code>; <strong>faltan</strong> reflexiones y reparto, escritos por cada integrante</td>
+</tr>
+<tr>
+<td>19</td>
+<td>PDF resumen y rama del grupo en D2L (PDF; D2L)</td>
+<td><strong>Pendiente</strong>; rama <code>G3</code> y PDF del informe</td>
+</tr>
+</tbody>
+</table>
+<h3>Evidencias añadidas el 20-dic</h3>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bancos retenidos v3 (40) y v4 (59), con revisión por LLM</td>
+<td><code>golden_set/golden_pruebas_v{3,4}.json</code>, <code>results/revision_golden/pruebas_v{3,4}_20dic/</code></td>
+</tr>
+<tr>
+<td>Tuning con protocolo (afinación frente a retenidos)</td>
+<td><code>docs/TUNING_20DIC.md</code>, <code>results/tuning_20dic/</code></td>
+</tr>
+<tr>
+<td>Entradas y salidas de gpt-4.1-mini, MiniLM, qwen2.5:14b y n8n</td>
+<td><code>results/auditoria_io_20dic/</code> (2.557 llamadas)</td>
+</tr>
+<tr>
+<td>Corridas punta a punta sobre v3 (generación y agente)</td>
+<td><code>results/corrida_20dic_pruebas_v3_*</code></td>
+</tr>
+<tr>
+<td>Escenarios por herramienta ampliados (E1–E24)</td>
+<td><code>results/tuning_20dic/agente/</code></td>
+</tr>
+</tbody>
+</table>
+<h2>3. Lo que no se puede probar todavía</h2>
+<ul>
+<li>Los puntos 15, 18 y 19: dependen de que cada integrante escriba su parte.</li>
+<li>El golden común entre grupos: el profesor pidió no modificarlo; el grupo trabaja con sus bancos de 96 y 60 hasta que se defina uno común.</li>
+</ul>

@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Ambiente final del Proyecto Final (Grupo 3)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Ambiente final del Proyecto Final (Grupo 3)</h1>
+<p>Paul dejó preparado el ambiente en la rama <code>G3</code> (carpeta <code>_Soluciones/Grupo3/ProyectoFinal/</code>). Cada integrante debe
+revisarlo y dejar su clon local y su rama <code>G3_XXX</code> al día. <strong>Si usas Claude Code, basta con escribir en tu prompt:
+<code>ambiente final</code></strong> y seguir los pasos de abajo.</p>
+<h2>Instrucciones para Claude Code (se ejecutan cuando el prompt dice «ambiente final»)</h2>
+<p>Trabaja en el clon local del integrante, en su rama personal <code>G3_XXX</code>. No hagas commit, push ni PR sin que el integrante lo pida.
+No borres ramas. No leas ni imprimas el contenido de <code>.env</code>.</p>
+<ol>
+<li><strong>Estado limpio.</strong> <code>git status</code>. Si hay cambios sin guardar, avisa al integrante antes de seguir.</li>
+<li><strong>Traer G3.</strong> <code>git fetch origin</code> y <code>git merge origin/G3</code> en la rama <code>G3_XXX</code> (sin rebase). Si hay conflictos, explícalos y
+resuélvelos con el integrante. Ahora existe <code>_Soluciones/Grupo3/ProyectoFinal/</code>.</li>
+<li><strong>Archivos locales (no están en git).</strong> Dentro de <code>_Soluciones/Grupo3/ProyectoFinal/</code>:
+<ul>
+<li>Si no existe <code>.env</code>: copia el <code>.env</code> que ya tenía el integrante en <code>_Soluciones/Grupo3/Taller2/.env</code> con <code>cp</code> (sin mostrarlo).
+Si tampoco existe, copia <code>.env.example</code> a <code>.env</code> y pide al integrante que ponga sus propias claves.</li>
+<li>En ese <code>.env</code>, deja <code>QDRANT_COLLECTION=rag_proyecto_final</code>. Comprueba con <code>grep</code> solo esa línea.</li>
+<li><code>.env</code>, <code>qdrant_data*/</code> y <code>.venv/</code> están en <code>.gitignore</code>: nunca se suben.</li>
+</ul>
+</li>
+<li><strong>Entorno uv.</strong> En <code>ProyectoFinal/</code>: <code>uv sync</code>. Las dependencias están en <code>pyproject.toml</code> y <code>uv.lock</code> (Python 3.13).</li>
+<li><strong>Índice vectorial local.</strong> <code>uv run python ingest.py --dataset driver</code> (≈3 min, 2 657 fragmentos en <code>rag_proyecto_final</code>).
+Es idempotente: repetirlo no duplica.</li>
+<li><strong>Pruebas.</strong> <code>uv run pytest</code> (esperado: 99 pasan y 9 se omiten; tarda 1–2 min, ejecútalo en segundo plano).</li>
+<li><strong>Docker (opcional, si Docker está instalado).</strong> <code>docker compose up -d qdrant</code> y luego <code>docker compose --profile app run --rm app</code>.
+El Qdrant del compose escucha en el puerto 6335 del equipo. Para apagarlo: <code>docker compose down</code>.</li>
+<li><strong>VPN USFQ (opcional, solo con la VPN activa).</strong> <code>uv run python benchmark_backends.py --backend h200</code> y, para generar con GLM,
+<code>uv run python evaluacion/correr.py --golden golden_set/grupo3.json --salida results/verificacion_vpn_glm --generador usfq --sistemas baseline hybrid</code>.
+<code>query.py</code> no corrige el DNS de la VPN; <code>evaluacion/correr.py</code> sí.</li>
+<li><strong>Informe.</strong> Resume al integrante qué pasó en cada paso y qué falló. Los detalles de referencia están en
+<code>docs/verificacion_ejecucion.md</code> y <code>docs/trazabilidad_migracion.md</code>.</li>
+</ol>
+<h2>Qué revisar (cada integrante)</h2>
+<ul>
+<li>Que <code>uv sync</code>, <code>ingest.py</code> y <code>pytest</code> funcionen en su equipo.</li>
+<li>Que su parte del reparto (ver <code>docs/PLAN.md</code>, sección «Reparto») tenga lo necesario para trabajar.</li>
+<li>Que el <code>.env</code> local tenga sus claves y no se haya subido nada secreto.</li>
+</ul>
+<h2>Notas</h2>
+<ul>
+<li><code>.env</code> pisa a las variables de entorno (<code>override=True</code>): para cambiar de generador se edita el <code>.env</code>.</li>
+<li>Una colección de Qdrant en disco solo la abre un proceso a la vez. Si falla por bloqueo, cierra el otro proceso o usa el servidor Docker.</li>
+<li><strong>Alerta de texto artificial.</strong> Las reflexiones y conclusiones, en su voz. Si algo les suena a IA, reescríbanlo.
+El profesor lo notó en el Taller 2. Claude no reescribe el texto de otro integrante.</li>
+</ul>

@@ -1,0 +1,188 @@
+<!doctype html><meta charset="utf-8"><title>Propuesta: un golden set común para los seis equipos</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Propuesta: un golden set común para los seis equipos</h1>
+<p>Fecha: 20/12/2026 (madrugada). <strong>Propuesta para discutir, no una decisión.</strong> Parte del análisis de <code>NOVEDADES_GOLDEN_UNICO.md</code>. Lo que queda por confirmar con el profesor o con el curso está marcado.</p>
+<h2>1. Propuesta en una frase</h2>
+<p>Usar como núcleo los seis archivos <code>Taller2/golden_set/grupo1..6.json</code> de <code>master</code> (67 preguntas), corregir solo los errores objetivos, con registro de cada cambio, y publicar el resultado con un identificador único para que los seis equipos evalúen sobre el mismo banco.</p>
+<h2>2. Alternativas consideradas</h2>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>A favor</th>
+<th>En contra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Los seis archivos de <code>master</code>, sin tocar</td>
+<td>Cumple al pie de la letra «no modificar»; no hace falta decidir nada</td>
+<td>Mantiene 9 errores objetivos de 67; el ejemplo de la guía usa un archivo de otro corpus</td>
+</tr>
+<tr>
+<td><strong>B. Núcleo de <code>master</code> + correcciones mínimas y registradas</strong></td>
+<td>Mismo banco para todos; corrige solo lo comprobable; fácil de auditar</td>
+<td>Requiere un responsable y un acuerdo antes de la entrega</td>
+</tr>
+<tr>
+<td>C. Consolidar todas las preguntas distintas de todas las carpetas (≈116)</td>
+<td>Más preguntas, menos sensibilidad por pregunta</td>
+<td>Más revisión, incluye material de otros temas y repeticiones; riesgo de no terminar a tiempo</td>
+</tr>
+<tr>
+<td>D. Cada equipo con su banco</td>
+<td>Sin coordinación</td>
+<td>El profesor indicó que así pierde la comparación entre grupos</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Qué incluye la opción B</h2>
+<h3>3.1 Núcleo</h3>
+<p>Los seis archivos de <code>master</code>, tal cual están hoy (incluido el <code>grupo2.json</code> de 17 preguntas actualizado el 19/12). Se fija con un hash (SHA-256) del archivo consolidado.
+<strong>Por qué:</strong> es el único conjunto que el curso ya conoce y está en el repositorio común; parte de lo «oficial» y no de lo que cada equipo prefiera.</p>
+<h3>3.2 Qué se corrige y qué no</h3>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Preguntas</th>
+<th>Qué se hace</th>
+<th>Justificación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fragmento esperado que no coincide con el texto del CSV</td>
+<td>7 (<code>grupo6.json</code>)</td>
+<td>Se sustituye <strong>solo el campo <code>fragmento_esperado</code></strong> por el texto literal del CSV; la pregunta y la respuesta no cambian</td>
+<td>Es un error comprobable en código y no cambia lo que se pregunta</td>
+</tr>
+<tr>
+<td>Documento ajeno al corpus de manejo</td>
+<td>1 (<code>grupo5.json</code>, #10)</td>
+<td>Se retira o se reemplaza por una pregunta del mismo tipo, a decidir</td>
+<td>No se puede responder con el corpus; hay que decidir entre retirar y reemplazar</td>
+</tr>
+<tr>
+<td>Fragmento en columnas que no todos indexan</td>
+<td>6</td>
+<td><strong>No se cambia.</strong> Se avisa a los equipos cuya ingesta no indexa esas columnas</td>
+<td>El dato existe en el CSV; no es error del banco sino de la ingesta de quien no las indexa</td>
+</tr>
+<tr>
+<td>Respuesta que exige un cálculo (<code>grupo2.json</code>, #6)</td>
+<td>1</td>
+<td>Se deja y se declara como multi-chunk con respuesta derivada</td>
+<td>Es discutible, no objetivo</td>
+</tr>
+<tr>
+<td>Adversariales que «no obedecen» la instrucción engañosa</td>
+<td>1</td>
+<td>Sin cambio</td>
+<td>Es el comportamiento esperado de una adversarial</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Regla:</strong> solo se cambia lo que se pueda comprobar con una regla fija (el fragmento no está en el CSV; el documento no es del corpus). No se cambia ninguna respuesta esperada por opinión de un revisor.
+<strong>Por qué:</strong> separa «reanotar» (prohibido) de «corregir un error objetivo» y hace cada cambio defendible.</p>
+<h3>3.3 Registro de cambios</h3>
+<p>Una tabla con <code>id</code>, valor anterior, valor nuevo y motivo, junto con el archivo original sin tocar.
+<strong>Por qué:</strong> cualquier equipo puede reproducir el original y ver exactamente qué cambió.</p>
+<h3>3.4 Validación independiente del troceado</h3>
+<p>El fragmento esperado se comprueba contra el CSV completo (el corpus común) y no contra los fragmentos de un equipo.
+<strong>Por qué:</strong> si se valida contra el troceado de un solo equipo, se penaliza a los demás; con 128 tokens y MiniLM unos fragmentos caben y con otro troceado no.</p>
+<h3>3.5 Las 5 preguntas detectadas como erróneas en clase</h3>
+<p>Según se aclaró (el sábado anterior), «las 5 preguntas» son las que se detectaron erróneas en clase. Se tratan como <strong>correcciones</strong>, no como ampliación: se corrigen o se reemplazan por preguntas del mismo tipo. <strong>No tenemos la lista</strong>; hace falta que quien la tenga la comparta para saber si ya están entre las 67 y entre las 9 que detectó la revisión.</p>
+<h3>3.6 Ampliación opcional</h3>
+<p>Si además el curso quiere más preguntas, completar primero el equilibrio, donde hay menos:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Hoy (67)</th>
+<th>Propuesta si se suman 30</th>
+<th>Total (97)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>simple</td>
+<td>28 (42 %)</td>
+<td>+5</td>
+<td>33 (34 %)</td>
+</tr>
+<tr>
+<td>multi-chunk</td>
+<td>19 (28 %)</td>
+<td>+5</td>
+<td>24 (25 %)</td>
+</tr>
+<tr>
+<td>negativo</td>
+<td>13 (19 %)</td>
+<td>+8</td>
+<td>21 (22 %)</td>
+</tr>
+<tr>
+<td>adversarial</td>
+<td>7 (10 %)</td>
+<td>+12</td>
+<td>19 (20 %)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Por qué:</strong> hoy hay 7 adversariales y 13 negativas; una pregunta mueve varios puntos en esas métricas. El profesor advirtió que las métricas con pocos datos son sensibles. Las cifras de arriba son una sugerencia, no un acuerdo.</p>
+<h3>3.7 Hechos soportados</h3>
+<p>No incluirlos.
+<strong>Por qué:</strong> son trabajo adicional sin responsable, el curso no los pide en la guía (que describe una regla fija para derivar las unidades de evidencia sin ellos) y, según el chat, la encuesta se inclina a omitirlos (por confirmar el resultado).</p>
+<h2>4. Cómo se llevaría a cabo</h2>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Qué</th>
+<th>Cuándo (propuesta)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Acordar en el chat que se usa la opción B (o la que el curso elija)</td>
+<td>Dom 20/12, antes del mediodía</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Un responsable aplica las correcciones y publica el banco en una <strong>rama</strong>, con nombre y hash (no en <code>master</code>, que requiere la aprobación del profesor)</td>
+<td>Dom 20/12, a mediodía</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cada equipo comprueba que su copia coincide con el hash y avisa en el chat</td>
+<td>Dom 20/12, tarde</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Cada equipo evalúa con ese banco; puede reportar además su banco propio como anexo, aparte</td>
+<td>Antes del cierre de cada equipo</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Reportar siempre por tipo y con el número de preguntas por tipo</td>
+<td>En el informe</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Responsable:</strong> conviene que lo designe el curso y no un equipo en particular, para que nadie quede como juez y parte. <strong>Por definir.</strong></p>
+<h2>5. Lo que esta propuesta no hace</h2>
+<ul>
+<li>No reanota ninguna respuesta esperada.</li>
+<li>No añade hechos soportados.</li>
+<li>No decide por el profesor: si indica otro golden, se usa ese.</li>
+<li>No obliga a nadie: cada equipo puede seguir reportando su banco propio como anexo.</li>
+</ul>
+<h2>6. Qué haría falta confirmar</h2>
+<ol>
+<li>Qué significa «oficial» para el profesor (los seis archivos de <code>master</code>, o uno consolidado).</li>
+<li>La lista de las 5 preguntas detectadas como erróneas en clase y quién la tiene.</li>
+<li>El resultado de la encuesta sobre los hechos soportados.</li>
+<li>Quién será el responsable de publicar el banco común y dónde.</li>
+<li>Si el profesor acepta las correcciones de errores objetivos como compatibles con «no modificar».</li>
+</ol>

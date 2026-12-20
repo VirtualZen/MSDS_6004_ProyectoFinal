@@ -1,0 +1,160 @@
+<!doctype html><meta charset="utf-8"><title>Restaurar el ambiente sin perder nada</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Restaurar el ambiente sin perder nada</h1>
+<p>Estado: <strong>20-dic-2026.</strong> Qué se respalda en el repositorio, qué no, y cómo se reconstruye cada pieza. Complementa <code>docs/AMBIENTE_FINAL.md</code>
+(instalación) y <code>orquestacion/README.md</code> (Kestra).</p>
+<h2>1. Qué hay en git y qué no</h2>
+<table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>En git</th>
+<th>Dónde queda la evidencia</th>
+<th>Cómo se recupera</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Código, <code>uv.lock</code>, <code>Dockerfile</code>, compose</td>
+<td>Sí</td>
+<td>Repositorio</td>
+<td><code>git clone</code> y <code>uv sync</code></td>
+</tr>
+<tr>
+<td>Golden sets y su sha256</td>
+<td>Sí</td>
+<td><code>golden_set/</code>, <code>results/registro_corridas.csv</code></td>
+<td>Se verifica el sha256 del registro</td>
+</tr>
+<tr>
+<td>Respuestas y trazas de cada corrida (<code>llamadas_rag</code>)</td>
+<td>Sí</td>
+<td><code>results/corrida_*/</code></td>
+<td>Ya están en el repositorio</td>
+</tr>
+<tr>
+<td>Evaluaciones oficiales y proveniencia (modelo de Ollama, digest, golden, índice, commit)</td>
+<td>Sí</td>
+<td><code>results/oficial_*/</code>, <code>results/corrida_kestra_*/</code></td>
+<td>Ya están en el repositorio</td>
+</tr>
+<tr>
+<td>Registro de corridas y panel</td>
+<td>Sí</td>
+<td><code>results/registro_corridas.csv</code>, <code>results/panel_corridas.html</code></td>
+<td><code>python evaluacion/panel_corridas.py</code></td>
+</tr>
+<tr>
+<td>Manifiesto de los índices de Qdrant</td>
+<td>Sí</td>
+<td><code>results/indices/*.json</code> (modelo, 2.657 fragmentos, sha256 del contenido)</td>
+<td><code>python evaluacion/indices.py verificar</code></td>
+</tr>
+<tr>
+<td><strong>Índice de Qdrant</strong> (<code>qdrant_data*</code>)</td>
+<td><strong>No</strong> (ignorado, pesa)</td>
+<td>Su manifiesto</td>
+<td>Se reconstruye con <code>ingest.py</code> y se compara contra el manifiesto</td>
+</tr>
+<tr>
+<td><strong>Flujos y ejecuciones de Kestra</strong></td>
+<td>Flujos sí; las ejecuciones viven en <code>datos_docker/kestra_postgres/</code> (carpeta local)</td>
+<td><code>orquestacion/flows/</code> y <code>results/kestra/</code> (estados, tiempos, entradas y logs)</td>
+<td><code>python orquestacion/respaldo_kestra.py</code> copia la evidencia a archivos</td>
+</tr>
+<tr>
+<td><strong>Modelo de Ollama (DGX)</strong></td>
+<td>No (servidor remoto)</td>
+<td><code>proveniencia.json</code>: versión del servidor, <strong>digest</strong> del modelo, cuantización, parámetros, plantilla</td>
+<td>Se verifica que el digest sea el mismo</td>
+</tr>
+<tr>
+<td>Credenciales (<code>.env</code>, <code>orquestacion/.env</code>, <code>reportes/.env</code>)</td>
+<td><strong>Nunca</strong></td>
+<td><code>.env.example</code> de cada carpeta</td>
+<td>Cada integrante crea el suyo</td>
+</tr>
+<tr>
+<td>Contenedores de Northwind y n8n</td>
+<td>Compose y flujo en git</td>
+<td><code>devOps/</code>, <code>devOps/n8n_workflows/sql-tool.json</code></td>
+<td><code>docker compose up -d</code> y <code>devOps/setup_n8n.py</code></td>
+</tr>
+<tr>
+<td><strong>Datos de los contenedores</strong> (bases de Kestra, n8n y Northwind)</td>
+<td><strong>No</strong>; carpeta local <code>datos_docker/</code> (ignorada)</td>
+<td>Bind mounts de ambos compose: bajar contenedores o regenerar imágenes no los borra</td>
+<td>Se recrean al levantar; Kestra desde el respaldo (sección 5)</td>
+</tr>
+<tr>
+<td><strong>Respaldo compartido</strong> (Qdrant y volcado de Kestra)</td>
+<td>No (pesa)</td>
+<td>Carpeta de Google Drive <code>MSDS_6004_ProyectoFinal_respaldo</code> (<code>qdrant_data.tar.gz</code>, <code>kestra_db.sql.gz</code>, <code>SHA256SUMS</code>)</td>
+<td>Sección 5</td>
+</tr>
+<tr>
+<td>Paneles</td>
+<td>Código sí</td>
+<td><code>reportes/</code>; sitio en https://virtualzen.github.io/MSDS_6004_ProyectoFinal/; datos en Neon</td>
+<td><code>reportes/ACCESO_NEON_Y_PAGES.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2>2. Reconstrucción paso a paso</h2>
+<pre><code class="language-bash"># 1. Código y entorno
+git clone &lt;repositorio&gt; &amp;&amp; cd &lt;repositorio&gt; &amp;&amp; git checkout G3
+cd _Soluciones/Grupo3/ProyectoFinal
+uv sync
+cp .env.example .env                       # completa las claves que uses (el archivo no se sube)
+
+# 2. Imagen del proyecto (la usan los flujos de Kestra)
+docker build -t proyectofinal-app:latest .
+
+# 3. Índice de Qdrant: se reconstruye y se compara con el manifiesto
+uv run python ingest.py --dataset driver   # 2.657 fragmentos
+uv run python evaluacion/indices.py verificar --qdrant qdrant_data
+cp -R qdrant_data qdrant_data_eval &amp;&amp; uv run python evaluacion/indices.py registrar --qdrant qdrant_data --alias qdrant_data_eval
+
+# 4. Northwind y n8n (SQL Tool del agente)
+(cd devOps &amp;&amp; docker compose up -d &amp;&amp; python3 setup_n8n.py)
+
+# 5. Ollama: túnel SSH al servidor con GPU (usuario y servidor según disponibilidad)
+ssh -f -N -L 11437:127.0.0.1:11436 &lt;usuario&gt;@&lt;servidor-DGX&gt;
+curl -s http://127.0.0.1:11437/api/tags | grep -c qwen2.5:14b      # el digest debe coincidir con proveniencia.json
+
+# 6. Kestra
+cd orquestacion &amp;&amp; cp .env.example .env     # claves de Kestra y rutas REPO_HOST y FINALPROJECT_HOST
+docker compose up -d &amp;&amp; bash subir_flows.sh # http://localhost:8092
+</code></pre>
+<p>Si el digest del modelo o el sha256 del índice no coinciden con lo registrado, las cifras <strong>no</strong> son comparables con las del informe.</p>
+<h2>3. Repetir las corridas oficiales</h2>
+<p>Desde Kestra (<em>Flows → proyectofinal → corrida_completa → Execute</em>) o por API:</p>
+<pre><code class="language-bash">curl -u &quot;$KESTRA_USUARIO:$KESTRA_CLAVE&quot; -X POST http://localhost:8092/api/v1/main/executions/proyectofinal/corrida_completa -F prefijo=kestra_&lt;fecha&gt;
+</code></pre>
+<p>También hay un flujo <code>escenarios_herramientas</code> (ocho preguntas, una por herramienta; salida en <code>results/escenarios_herramientas_20dic/</code>).</p>
+<p>Corre las cuatro combinaciones (golden de 96 y de 60; recuperador baseline e híbrido). Cada una escribe <code>results/corrida_&lt;prefijo&gt;_&lt;golden&gt;_&lt;recuperador&gt;/</code>
+(respuestas con <code>llamadas_rag</code>, <code>oficial/</code>, <code>proveniencia.json</code>) y una fila por sistema en <code>results/registro_corridas.csv</code>. Después:</p>
+<pre><code class="language-bash">python3 orquestacion/respaldo_kestra.py     # copia flujos, ejecuciones y logs a results/kestra/
+</code></pre>
+<p>A mano, sin Kestra: <code>uv run python evaluacion/orquestar_corrida.py --help</code>.</p>
+<h2>4. Pruebas de que el ambiente quedó igual</h2>
+<pre><code class="language-bash">uv run pytest -q                                          # 99 pasan, 9 se omiten
+uv run python evaluacion/indices.py verificar --qdrant qdrant_data_eval
+uv run python evaluacion/panel_corridas.py                # regenera el panel desde el CSV
+</code></pre>
+<h2>5. Datos de los contenedores y respaldo compartido</h2>
+<p><strong>Atajo:</strong> <code>bash setup.sh</code> (en <code>ProyectoFinal/</code>) hace los pasos de las secciones 2 y 5 en orden y sin pisar lo existente; <code>--sin-docker</code>, <code>--reindexar</code> y <code>--verificar</code> están descritos en su cabecera. Comprobado el 20-dic: en un clon limpio (<code>--sin-docker --reindexar</code>) reconstruyó el índice idéntico al manifiesto y pasaron las 99 pruebas; los dos compose validan (<code>docker compose config</code>); con el ambiente existente, la ejecución completa es idempotente y verifica SQL Tool, Kestra y Ollama. Los enlaces están en <a href="ENLACES.html">ENLACES</a>.</p>
+<p><strong>Dónde viven los datos.</strong> Los compose usan carpetas locales en vez de volúmenes con nombre: <code>datos_docker/kestra_postgres</code>, <code>kestra_storage</code>, <code>northwind</code> y <code>n8n</code>
+(ruta cambiable con <code>DATOS_DOCKER</code> en <code>orquestacion/.env</code>). <code>docker compose down</code> (sin <code>-v</code>), <code>docker rmi</code> o reconstruir la imagen no las toca.
+La carpeta no está en git: respáldala (sección siguiente) antes de borrar el equipo o reiniciar Docker Desktop.</p>
+<p><strong>Venir de volúmenes con nombre</strong> (versión anterior): con los contenedores detenidos, <code>bash orquestacion/migrar_volumenes.sh</code>; copia los volúmenes a <code>datos_docker/</code> y no los borra.</p>
+<p><strong>Respaldo para el grupo.</strong> <code>bash orquestacion/respaldo_datos.sh &quot;&lt;carpeta&gt;&quot;</code> genera <code>qdrant_data.tar.gz</code>, <code>kestra_db.sql.gz</code>, <code>SHA256SUMS</code> y un <code>LEEME.md</code>.
+La carpeta de Paul está en Google Drive (subida por el navegador; el cliente de escritorio no se usa) (<code>MSDS_6004_ProyectoFinal_respaldo</code>), accesible a cualquiera con el enlace (solo lectura); enlaces e ids en <a href="ENLACES.html">ENLACES</a>. El índice está en dos partes: <code>cat qdrant_data.tar.gz.parte-00 qdrant_data.tar.gz.parte-01 &gt; qdrant_data.tar.gz</code>.
+No incluye n8n (su carpeta guarda la clave de cifrado; sus flujos están en git), Northwind (viene en la imagen) ni la caché de Hugging Face (se descarga sola).
+El volcado de Kestra incluye el hash (con sal) de su usuario básico, no la clave.</p>
+<p>Restaurar en otra máquina:</p>
+<pre><code class="language-bash">cd &lt;ProyectoFinal&gt;
+(cd &lt;carpeta&gt; &amp;&amp; shasum -a 256 -c SHA256SUMS)
+tar -xzf &lt;carpeta&gt;/qdrant_data.tar.gz                  # qdrant_data/; luego: uv run python evaluacion/indices.py verificar --qdrant qdrant_data
+(cd orquestacion &amp;&amp; docker compose up -d)
+gunzip -c &lt;carpeta&gt;/kestra_db.sql.gz | docker exec -i proyectofinal-kestra-postgres-1 psql -U kestra kestra   # sobre una base vacía
+</code></pre>
+<p>Si ya hay flujos en esa Kestra, es más simple empezar vacía (<code>bash subir_flows.sh</code>) y no restaurar el volcado: la evidencia de las ejecuciones ya está en <code>results/kestra/</code>.</p>

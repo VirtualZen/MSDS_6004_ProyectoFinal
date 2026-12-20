@@ -1,0 +1,1421 @@
+<!doctype html><meta charset="utf-8"><title>Plan del Proyecto Final — Grupo 3</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Plan del Proyecto Final — Grupo 3</h1>
+<p>Borrador del 17-dic-2026, actualizado el 19-dic (indicación del profesor sobre RAGAS, golden set común y calendario). Estructura de la carpeta y entorno <code>uv</code>: ver <a href="../README.md">../README.md</a>. Lo que no está verificado está marcado como <strong>por confirmar</strong>.</p>
+<h2>1. Alcance y supuestos</h2>
+<ul>
+<li><strong>Requisito oficial recibido (19-dic, noche).</strong> Ya se leyeron <code>D2L Proyecto Final.pdf</code>, <code>ProyectoFinal.pdf</code>, la rúbrica y los
+cinco archivos de <code>FinalProject/</code> en <code>master</code>. El análisis está en <code>docs/arquitectura/</code> (índice en
+<code>docs/arquitectura/05_REQUISITO_OFICIAL_Y_CONTRADICCIONES.md</code>). Resumen: baseline del Taller 2 sin cambios contra un agente
+LangGraph con tool calling, mismo golden, métricas clásicas (con Exact Match y Abstention Rate) y RAGAS <strong>sin juez LLM</strong>;
+entrega de un PDF y la rama, <strong>límite 22-dic a las 23:59</strong>. Golden decidido por Paul: los dos <code>_v2</code> (96 y 60). Las secciones
+de abajo que hablan del «alcance asumido» y de RAGAS con LLM quedan superadas por esos documentos donde se contradigan.</li>
+<li><strong>Estado del alcance (19-dic, noche).</strong> Por MSDS20261 llegó un resumen del requisito del profesor: reusar el RAG del Taller 2
+y mejorarlo agregando herramientas con LangGraph; lo nuevo es la evaluación con RAGAS, con un ejemplo de cálculo que debe
+ser <strong>determinista</strong> porque se compararán los resultados de todos los grupos. El requisito formal del D2L todavía no se
+ha leído. <strong>Este plan no cambia hasta analizarlo.</strong> Decisión de Paul: lo que el grupo hizo de más no se descarta; se
+decide qué hacer con ello al leer el requisito, no antes. Las secciones 10 y 11 solo registran el estado.</li>
+<li>El enunciado del Taller 4 sigue sin publicarse. Según el sílabo, el Taller 4 / Proyecto Final evalúa y monitorea el
+agente del Taller 3 (conjunto de referencia, métricas, trazas, guardrails). El grupo decidió asumir otro alcance: <strong>el
+Taller 2 mejorado</strong>. El 19-dic llegó una indicación del profesor que confirma ese alcance y lo precisa (ver 1.1). Si el
+enunciado pide el agente, el RAG mejorado se conecta como herramienta del agente del Taller 3 y el resto del plan se
+mantiene.</li>
+<li><strong>Indicación del profesor (19-dic, reenviada por Paul; está de viaje y mandará detalles; por confirmar con el texto
+original):</strong> el proyecto final implementa las mejoras con lo aprendido; se evalúa en el golden set completo de todos los
+grupos; la recuperación con las métricas del Taller 2 y la generación con RAGAS, para sacar un score general del RAG;
+además del retriever se pueden incorporar herramientas con <em>tool calling</em>. Paul agregó que, con el golden set actual,
+alguna métrica puede no ser factible: hay que identificar cuál y trabajar solo con las que se pueden evaluar.</li>
+<li>Entrega: el límite real del grupo es el <strong>lunes 21 en la noche</strong>. El martes 22 durante el día hay trabajo y es difícil
+continuar. Se pondera 20 % de la nota y se califica con una exposición (rúbrica D2L del 23-nov, sección 5).</li>
+<li><strong>Agente del Taller 3: no se usa todavía</strong>, pero se consideran sus ideas: registrar qué herramienta se usó en cada
+pregunta, límite de pasos, validación estricta de lo que se ejecuta (allí solo <code>SELECT</code>; aquí, solo citas que existan en
+los fragmentos) y tiempo por pregunta. Si el enunciado lo exige, se conecta después.</li>
+<li>No hay que esperar al enunciado para avanzar: lo que sigue sirve con cualquiera de los dos alcances.</li>
+</ul>
+<h3>1.1 Impacto de RAGAS</h3>
+<p><strong>Qué hay hoy (verificado el 19-dic en <code>G3_PGE</code>):</strong></p>
+<ul>
+<li><code>ragas 0.4.4</code> está en <code>pyproject.toml</code> y <code>uv.lock</code>, pero <code>modules/evaluation/ragas_evaluator.py</code> es el esqueleto del
+Taller 2 y lanza <code>NotImplementedError</code>. <strong><code>RagasEvaluator</code> sigue sin implementar</strong>; lo que sí corre desde el 19-dic es <code>evaluacion/ragas_muestra.py</code> (ver 1.4). La versión instalada trae, entre otras,
+Faithfulness, AnswerRelevancy, ContextPrecision, ContextRecall, ContextRelevance, FactualCorrectness, AnswerCorrectness
+y NoiseSensitivity.</li>
+<li>La generación se evalúa hoy con el juez LLM propio (<code>evaluacion/juez_llm.py</code>: correcta, parcial, incorrecta,
+abstención). Nataly lo comparó con su revisión de 40 respuestas: acuerdo 90 %, κ = 0,60, con IC 95 % de 0,18 a 0,91
+(un revisor, n = 40; el intervalo es muy ancho, así que «sustancial» no es una conclusión firme).</li>
+<li>La recuperación se reprodujo el 19-dic sin generador (<code>correr.py --sin-generar</code>), Hit@5 / MRR / Recall@5:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Banco</th>
+<th>Sistema</th>
+<th>Hit@5</th>
+<th>MRR</th>
+<th>Recall@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96 (<code>_v2</code>)</td>
+<td>baseline</td>
+<td>0,931</td>
+<td>0,865</td>
+<td>0,906</td>
+</tr>
+<tr>
+<td>96 (<code>_v2</code>)</td>
+<td>híbrido</td>
+<td>0,944</td>
+<td>0,898</td>
+<td>0,929</td>
+</tr>
+<tr>
+<td>60 (<code>_v2</code>)</td>
+<td>baseline</td>
+<td>0,896</td>
+<td>0,811</td>
+<td>0,869</td>
+</tr>
+<tr>
+<td>60 (<code>_v2</code>)</td>
+<td>híbrido</td>
+<td>0,917</td>
+<td>0,847</td>
+<td>0,893</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Kestra, Snowflake, Langfuse y MLflow aparecen solo en documentos; ninguno está en el código.</li>
+</ul>
+<p><strong>Qué cambia con la indicación del profesor:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Antes</th>
+<th>Ahora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generación</td>
+<td>Juez LLM propio y revisión humana (κ)</td>
+<td>RAGAS da el score general. El juez propio y el κ se conservan para validar al juez (propuesta, por confirmar)</td>
+</tr>
+<tr>
+<td>Golden set</td>
+<td>Bancos propios de 60 y 96</td>
+<td>«Todos los grupos»: hay que fijar cuál (ver 1.2)</td>
+</tr>
+<tr>
+<td>Evaluador</td>
+<td><code>correr.py</code> + <code>metricas.py</code></td>
+<td>Hay que implementar <code>RagasEvaluator</code> y alimentarlo con la salida de <code>correr.py</code> (pregunta, respuesta, contextos recuperados, referencia)</td>
+</tr>
+<tr>
+<td>Costo y tiempo</td>
+<td>Un veredicto por respuesta</td>
+<td>Varias llamadas al LLM por pregunta y por métrica; el orden de magnitud se mide con una muestra de 10 antes de la corrida final</td>
+</tr>
+<tr>
+<td>Reparto</td>
+<td>Nataly: evaluación</td>
+<td>Nataly sigue en evaluación y carga con RAGAS; Paul la apoya con la corrida (ver 8)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué métricas caben con este golden set</strong> (según la documentación general de RAGAS; <strong>por confirmar</strong> al implementarlo en
+la versión 0.4.4):</p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Necesita</th>
+<th>Aplica a</th>
+<th>Observación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Faithfulness</td>
+<td>Pregunta, respuesta, contextos</td>
+<td>Simples, multi-chunk, adversariales</td>
+<td>En negativas el sistema se abstiene y no hay afirmaciones que verificar: puede salir vacía o indefinida</td>
+</tr>
+<tr>
+<td>Answer relevancy</td>
+<td>Pregunta, respuesta (y embeddings)</td>
+<td>Las cuatro</td>
+<td>Una abstención correcta en una negativa puede puntuar bajo aunque sea lo esperado</td>
+</tr>
+<tr>
+<td>Context precision / recall</td>
+<td>Contextos y referencia</td>
+<td>Solo con documento fuente (no negativas)</td>
+<td>Depende de que <code>fragmento_esperado</code> esté en el índice (ver 1.2)</td>
+</tr>
+<tr>
+<td>Factual / answer correctness</td>
+<td>Respuesta y <code>respuesta_esperada</code></td>
+<td>Todas, con cuidado</td>
+<td>Números derivados (diferencias, porcentajes) se juzgan distinto según el modelo</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Riesgos nuevos y qué hacer:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Riesgo</th>
+<th>Mitigación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El juez de RAGAS es un LLM: sesgos y no determinismo; puede compartir sesgos con el generador</td>
+<td>Fijar un modelo y temperatura 0; repetir la corrida y reportar la variación; seguir midiendo el acuerdo con revisión humana</td>
+</tr>
+<tr>
+<td>Las negativas (13 de 67 en el golden común) y las adversariales distorsionan los promedios</td>
+<td>Reportar por tipo; el score general sobre las respondibles y una tabla aparte para la abstención (por confirmar con el grupo)</td>
+</tr>
+<tr>
+<td>Métricas que no se pueden evaluar con este golden set</td>
+<td>Declararlas como no evaluadas y no inventar un valor; es lo que pidió el profesor</td>
+</tr>
+<tr>
+<td>Windows de Nataly bloquea el Python de <code>uv</code></td>
+<td>La corrida final la ejecuta Paul en su equipo; Nataly revisa y escribe la interpretación</td>
+</tr>
+<tr>
+<td>Poco tiempo: cierre el lunes en la noche</td>
+<td>Congelar resultados el domingo (ver 8); recortar primero lo que no es RAGAS</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 Golden set común: estado al 19-dic</h3>
+<p>El golden set común del curso está en <code>master</code>, en <code>Taller2/golden_set/grupoN.json</code>. El Grupo 2 integró su versión de 17
+preguntas el 19-dic a las 00:43 (PR #193). Se comprobó cada pregunta contra el índice real (MiniLM, 128 tokens, 2 657
+fragmentos): ¿el <code>fragmento_esperado</code> existe como texto en algún fragmento de sus documentos fuente? Si no existe, la pregunta
+<strong>no puede acertar</strong> en Hit@5 con esta fragmentación, recupere lo que recupere, y tampoco sirve como contexto de
+referencia para RAGAS.</p>
+<p>Solo traen <code>fragmento_esperado</code> escrito 33 de las 54 preguntas no negativas; las otras 21 (sobre todo multi-chunk) lo dejan
+vacío y se evalúan solo por documento. La comprobación se aplica únicamente a las 33. <em>(Corregido el 19-dic: una versión
+anterior de esta tabla usaba 54 como denominador.)</em></p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Preguntas</th>
+<th>Simples / multi / negativas / adversariales</th>
+<th>No negativas</th>
+<th>Con fragmento</th>
+<th>Fragmento que no aparece</th>
+<th>Otros</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10</td>
+<td>4 / 3 / 2 / 1</td>
+<td>8</td>
+<td>3</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>17</td>
+<td>7 / 4 / 4 / 2</td>
+<td>13</td>
+<td>9</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>10</td>
+<td>4 / 3 / 2 / 1</td>
+<td>8</td>
+<td>4</td>
+<td>0</td>
+<td>2 números derivados</td>
+</tr>
+<tr>
+<td>4</td>
+<td>10</td>
+<td>4 / 3 / 2 / 1</td>
+<td>8</td>
+<td>5</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>10</td>
+<td>5 / 3 / 1 / 1</td>
+<td>9</td>
+<td>5</td>
+<td>0</td>
+<td>1 pregunta cita un documento de otro corpus (Nimbus), que no está en este índice</td>
+</tr>
+<tr>
+<td>6</td>
+<td>10</td>
+<td>4 / 3 / 2 / 1</td>
+<td>8</td>
+<td>7</td>
+<td>7</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>67</strong></td>
+<td><strong>28 / 19 / 13 / 7</strong></td>
+<td><strong>54</strong></td>
+<td><strong>33</strong></td>
+<td><strong>13 de 33 (39 %)</strong></td>
+<td>1 de otro corpus</td>
+</tr>
+</tbody>
+</table>
+<p>La regla de acierto está en <code>modules/evaluation/evaluator.py</code> (<code>acierta</code>): el chunk debe ser de un documento esperado y,
+si hay <code>fragmento_esperado</code>, contenerlo (texto normalizado). Las preguntas sin fragmento aciertan solo por documento.</p>
+<p>Las 13 son del corpus de manejo: el texto esperado no aparece literalmente en el documento que la propia pregunta cita, así
+que no depende de cómo se fragmenta. <strong>La comprobación es textual y no distingue una paráfrasis fiel de un error.</strong> En
+una revisión de 4 preguntas simples del Grupo 6 (ids 1, 2, 3 y 10) el contenido coincide con el documento y lo que difiere
+es la redacción del fragmento: está parafraseado y no copiado. Los demás casos (Grupos 2 y 4, y las multi-chunk del Grupo
+6) no se revisaron uno por uno. Para la métrica de recuperación por fragmento, la corrección es copiar el texto literal del
+documento.</p>
+<ul>
+<li>Versiones mejoradas que <strong>no están en <code>master</code></strong> (solo en ramas de cada grupo): Grupo 2, banco de 71 preguntas con
+separación dev/test (36 y 35) en <code>G2</code>; Grupos 4 y 5, versiones de 15 preguntas de <code>grupo4.json</code> y <code>grupo5.json</code> en
+<code>G4</code> y <code>G5</code>; Grupo 1, consolidado de 55 preguntas más 5 excluidas por referencias inválidas en <code>G1</code>.</li>
+<li>Los bancos propios <code>_v2</code> (60 y 96) no tienen preguntas de ese tipo, pero solo 26 de sus preguntas no negativas traen
+fragmento (en ambos bancos); las demás se evalúan por documento. Se corrigieron contra el índice. Lo que sí marca la
+comprobación son 7 y 9 respuestas con números derivados (diferencias, formatos como «1,000» o porcentajes), que no son
+un error del corpus.</li>
+<li><strong>Propuesta (por confirmar con el grupo y con los demás grupos):</strong> evaluar sobre dos bases y reportar ambas. (a) El
+golden común de <code>master</code> tal cual, marcando las preguntas no evaluables, que es lo que el profesor probablemente
+califique. (b) Nuestro consolidado corregido, como análisis de sensibilidad. Si los demás grupos corrigen sus
+fragmentos, la base (a) mejora sola.</li>
+</ul>
+<h3>1.3 Cómo medir el parafraseo (propuesta; la parte con LLM no se ha ejecutado)</h3>
+<p>La comprobación de 1.2 es literal y no distingue una paráfrasis fiel de un error. Para separarlas:</p>
+<p><strong>Medidas locales, sin LLM (hechas el 19-dic sobre las 33 preguntas con fragmento).</strong> Se miden las palabras del fragmento
+(de 3 letras o más) presentes en el documento citado y si todos los números del fragmento están en el documento.
+Clasificación aproximada, con umbrales 0,80 y 0,55 elegidos a ojo: 19 literales, 6 paráfrasis probables, 5 dudosas,
+2 con respaldo dudoso y 1 de otro corpus. Contra la revisión manual de 4 casos del Grupo 6 (ids 1, 2, 3 y 10), 2 salen como
+paráfrasis probable y 2 como dudosas; ninguna como no respaldada. Estas medidas <strong>no deciden</strong> las dudosas.</p>
+<p><strong>Con otro LLM (propuesto).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Propuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué se llama</td>
+<td>Una llamada por pregunta con fragmento: 33 (o 13 si solo se revisan las no literales)</td>
+</tr>
+<tr>
+<td>Entrada</td>
+<td><code>fragmento_esperado</code>, <code>respuesta_esperada</code> y el texto del documento citado</td>
+</tr>
+<tr>
+<td>Salida</td>
+<td>JSON con una etiqueta (literal, paráfrasis fiel, parcial, no respaldado) y la frase del documento que la respalda</td>
+</tr>
+<tr>
+<td>Modelo</td>
+<td>Distinto del generador (GLM) y, de preferencia, del juez de respuestas; temperatura 0</td>
+</tr>
+<tr>
+<td>Calibración</td>
+<td>Los 4 casos revisados a mano; controles positivos (los 19 literales deben salir «literal»); controles negativos (el mismo fragmento con un número alterado debe salir «no respaldado»); revisión humana de al menos 10</td>
+</tr>
+<tr>
+<td>Antes de usar el resultado</td>
+<td>Reportar la tasa de error sobre los controles</td>
+</tr>
+<tr>
+<td>Costo</td>
+<td>Decenas de miles de tokens en total; depende del backend elegido</td>
+</tr>
+</tbody>
+</table>
+<p>Límite: un LLM también puede aceptar como «paráfrasis fiel» algo que no lo es. Por eso van los controles negativos y la
+revisión humana, y el resultado se presenta como una estimación.</p>
+<h3>1.4 Muestra de RAGAS (19-dic)</h3>
+<p><code>evaluacion/ragas_muestra.py</code> toma las respuestas de <code>correr.py</code>, elige una muestra estratificada por tipo (semilla 42) y
+calcula con RAGAS 0.4.4 y <code>gpt-4.1-mini</code> (temperatura por defecto del cliente) Faithfulness, ContextPrecision y
+ContextRecall. <strong>AnswerRelevancy queda fuera</strong> porque necesita embeddings y falta decidir cuáles.</p>
+<p>Primera corrida: 10 preguntas del golden de 60, respuestas del híbrido con <code>qwen2.5:14b</code> (resultados en
+<code>results/ragas_muestra_10_consolidado_60_v2/</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>n</th>
+<th>Faithfulness</th>
+<th>ContextPrecision</th>
+<th>ContextRecall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>simple</td>
+<td>2</td>
+<td>0,90</td>
+<td>1,00</td>
+<td>1,00</td>
+</tr>
+<tr>
+<td>multi-chunk</td>
+<td>3</td>
+<td>0,75</td>
+<td>0,60</td>
+<td>0,89</td>
+</tr>
+<tr>
+<td>adversarial</td>
+<td>3</td>
+<td>0,61</td>
+<td>0,64</td>
+<td>1,00</td>
+</tr>
+<tr>
+<td>negativo</td>
+<td>2</td>
+<td>0,00</td>
+<td>0,00</td>
+<td>0,00</td>
+</tr>
+<tr>
+<td>todos</td>
+<td>10</td>
+<td>0,59</td>
+<td>0,57</td>
+<td>0,77</td>
+</tr>
+</tbody>
+</table>
+<p>Con 2 o 3 preguntas por tipo es una prueba de que el flujo funciona, no un resultado. Las negativas salen en 0 porque su
+referencia es una abstención; hay que reportarlas aparte. Falta: elegir embeddings para AnswerRelevancy, correr sobre
+todo el banco, repetir con temperatura 0 para medir la variación, y decidir si <code>RagasEvaluator</code> envuelve este script.</p>
+<p><strong>Temperatura y determinismo (19-dic noche).</strong> El juez de RAGAS se fijó en temperatura 0 (<code>llm_factory(..., temperature=0)</code>).
+El generador del RAG ya usaba temperatura 0 en los backends <code>usfq</code>, <code>openai</code> y <code>ollama</code>; el de Anthropic no admite
+temperatura (la API la rechaza). Las validaciones de los golden sets (<code>juez_llm.py</code>, <code>revisar_golden_openai.py</code>) no se
+tocaron. <strong>Temperatura 0 no bastó para la reproducibilidad:</strong> dos corridas seguidas con las mismas 4 preguntas dieron valores
+distintos en una métrica (id 28, ContextPrecision 0,45 y 0,20). Para el requisito de determinismo hay que ver el ejemplo
+del profesor; opciones por evaluar: semilla, caché de las respuestas del juez, o repetir y tomar la mediana.</p>
+<h3>1.5 Bancos para tuning, test y prueba de sobreajuste (revisión del 19-dic)</h3>
+<p><strong>Lo que se midió</strong> (similitud de coseno de preguntas con MiniLM; <code>correr.py --sin-generar</code>; <code>verificar_contra_indice.py</code>):</p>
+<ul>
+<li><strong>El banco de 60 está contenido en el de 96</strong>: las 60 preguntas tienen un vecino con similitud ≥ 0,90 en el 96. No son
+dos bancos independientes; usar «ambos» no da una segunda muestra. La unión tiene 96 preguntas.</li>
+<li><strong>El borrador de test (<code>golden_set/golden_test_40_v1.json</code>, 40 preguntas, de otra sesión de trabajo)</strong> frente a
+las 96: 2 preguntas con similitud ≥ 0,90, 7 entre 0,80 y 0,90, 10 entre 0,70 y 0,80 y 21 por debajo de 0,70. 25 de las 40
+comparten con el tuning la ficha de un estado (<code>state_driver_tests.csv@XX</code>), que es un documento grande; compartirla
+no implica el mismo hecho.</li>
+<li><strong>El borrador no sirve todavía como instrumento</strong>: en 12 de sus preguntas (ids 003, 005, 007, 017, 018, 019, 020, 031,
+032, 033, 035, 038) el <code>fragmento_esperado</code> no aparece en ningún fragmento del índice, así que no pueden acertar. Otras
+3 tienen números de la respuesta que no están en sus documentos (014, 018, 032). 16 de las 40 no traen fragmento.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Recuperación (Hit@5)</th>
+<th>n</th>
+<th>baseline</th>
+<th>híbrido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Banco de 96 (tuning)</td>
+<td>72 no negativas</td>
+<td>0,931</td>
+<td>0,944</td>
+</tr>
+<tr>
+<td>Test borrador completo</td>
+<td>30 no negativas</td>
+<td>0,400</td>
+<td>0,533</td>
+</tr>
+<tr>
+<td>Test borrador sin las 12 inalcanzables</td>
+<td>18 no negativas</td>
+<td>0,667</td>
+<td>0,889</td>
+</tr>
+</tbody>
+</table>
+<p>Las negativas no cuentan en Hit@5 (N/A en <code>metricas.py</code>); por eso son 30 y 72 preguntas.</p>
+<p><strong>Lectura que sostienen los datos:</strong> la brecha grande del test completo es en buena parte un defecto del banco, no
+sobreajuste. Quitadas las inalcanzables, el híbrido queda cerca del banco de tuning (0,889 frente a 0,944) y el
+baseline más lejos (0,667 frente a 0,931), con solo 18 preguntas, así que no se puede afirmar que haya sobreajuste ni
+descartarlo.</p>
+<p><strong>Propuesta de roles (por confirmar):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Banco</th>
+<th>Condición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuning</td>
+<td>Banco de 96 (el 60 es un subconjunto)</td>
+<td>Se puede tocar al afinar</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>Las preguntas del borrador que cumplan: fragmento presente en el índice, sin solape de contenido con el 96, revisada una por una</td>
+<td>Congelado: nadie afina con él; se corre una vez, al final</td>
+</tr>
+<tr>
+<td>Prueba de sobreajuste</td>
+<td>Misma métrica en tuning y en test</td>
+<td>Si el híbrido baja mucho más que el baseline al pasar de tuning a test, hay sobreajuste; con n pequeño se reporta como estimación</td>
+</tr>
+</tbody>
+</table>
+<p>Pendiente: corregir o descartar los fragmentos de las 12 preguntas inalcanzables, revisar las 21 generadas con Claude, y
+acordar quién guarda el test.</p>
+<p><strong>Golden de test v2 (<code>golden_set/golden_test_40_v2.json</code>).</strong> Quedan 36 preguntas (9 simples, 9 multi-chunk,
+10 negativas, 8 adversariales): 9 corregidas, 4 descartadas (005, 014, 032, 033). La causa de fondo de las inalcanzables es
+que la ingesta <strong>no indexa</strong> la columna <code>questions_scoring_details_es</code> del CSV, de donde salían varios datos del borrador.
+No se decidió indexarla (cambiaría las cifras de todos los bancos). Los fragmentos con piezas unidas por « | » no pueden
+acertar: <code>acierta</code> y <code>verificar_contra_indice.py</code> los tratan como una sola cadena. Las 21 preguntas generadas con Claude
+siguen pendientes de revisión; <strong>no habrá revisión a mano: la hace un LLM de OpenAI por API</strong> (decisión de Paul).</p>
+<p><strong>Revisión con <code>gpt-4.1-mini</code> contra el índice</strong> (<code>results/revision_golden/2026-12-19_indice/</code>, 132 preguntas; veredicto de
+un LLM, no humano; la comprobación de que el fragmento cabe en el índice se hace en código):</p>
+<table>
+<thead>
+<tr>
+<th>Banco</th>
+<th>ok</th>
+<th>corregir</th>
+<th>fragmento no cabe en el índice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Candidatas (v2)</td>
+<td>34</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Banco de 96</td>
+<td>33</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Banco de 60</td>
+<td>57</td>
+<td>3</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>De las 8 marcadas, lectura de Claude, sin confirmar: <code>test-015</code> es un problema real (la respuesta sobre Oregon no se sostiene con los
+fragmentos). En 5 la sugerencia del LLM repite la respuesta esperada que ya tienen, así que parecen falsos positivos (las
+adversariales 55, 62, 70 y 76 y <code>test-038</code>). Los ids 4 y 30 del banco de 60 quedan dudosos (30 es una resta implícita). Nada
+de esto está confirmado por una persona.</p>
+<h3>1.6 Primera comparación oficial: baseline, híbrido y agente (19-dic, noche)</h3>
+<p><code>evaluacion/evaluar_oficial.py</code> sobre las respuestas de <code>qwen2.5:14b</code> (k = 5, mismo golden, temperatura 0). El agente usa
+la recuperación del baseline dentro de <code>rag_licencias</code>. Resultados en <code>results/oficial_19dic_*_v2/oficial.md</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Golden</th>
+<th>Sistema</th>
+<th>Hit@5</th>
+<th>MRR</th>
+<th>EM contiene</th>
+<th>Abstention Rate</th>
+<th>Abstención indebida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96</td>
+<td>baseline</td>
+<td>0,931</td>
+<td>0,865</td>
+<td>0,333</td>
+<td>1,000</td>
+<td>0,042</td>
+</tr>
+<tr>
+<td>96</td>
+<td>híbrido</td>
+<td>0,944</td>
+<td>0,898</td>
+<td>0,312</td>
+<td>1,000</td>
+<td>0,021</td>
+</tr>
+<tr>
+<td>96</td>
+<td>agente</td>
+<td>0,917</td>
+<td>0,825</td>
+<td>0,333</td>
+<td>0,958</td>
+<td>0,042</td>
+</tr>
+<tr>
+<td>60</td>
+<td>baseline</td>
+<td>0,896</td>
+<td>0,811</td>
+<td>0,381</td>
+<td>1,000</td>
+<td>0,024</td>
+</tr>
+<tr>
+<td>60</td>
+<td>híbrido</td>
+<td>0,917</td>
+<td>0,847</td>
+<td>0,357</td>
+<td>1,000</td>
+<td>0,024</td>
+</tr>
+<tr>
+<td>60</td>
+<td>agente</td>
+<td>0,896</td>
+<td>0,805</td>
+<td>0,381</td>
+<td>1,000</td>
+<td>0,024</td>
+</tr>
+</tbody>
+</table>
+<p>El agente no supera al baseline y tarda cerca del doble (3,3 s frente a 1,5 s por pregunta en el 96). En el 96 falló en la
+pregunta 81 (negativa: no llamó a ninguna herramienta y respondió «No pude procesar tu pregunta») y llamó dos veces a
+<code>rag_licencias</code> en las preguntas 91 a 96 (multi-chunk). Material para el análisis de casos del informe. Las otras herramientas se probaron aparte con 5 preguntas (esquema, SQL, gráfico, ranking y una de licencias). Hecho después: agente con el recuperador híbrido (sección 9).</p>
+<h3>1.7 RAGAS con LLM sobre el banco completo y repetido (20-dic)</h3>
+<p>Complemento (no es el RAGAS obligatorio, que es sin LLM): <code>evaluacion/ragas_muestra.py --n 0</code> con juez <code>gpt-4.1-mini</code> a temperatura 0 y AnswerRelevancy con los embeddings MiniLM del proyecto, sobre las 96 respuestas del híbrido, dos corridas idénticas (<code>results/ragas_banco_96_hybrid_corrida1</code> y <code>corrida2</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Media corrida 1</th>
+<th>Media corrida 2</th>
+<th>Diferencia de medias</th>
+<th>Diferencia media por pregunta</th>
+<th>Preguntas que cambian más de 0,1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>faithfulness</td>
+<td>0,614</td>
+<td>0,622</td>
+<td>0,008</td>
+<td>0,025</td>
+<td>6 de 96</td>
+</tr>
+<tr>
+<td>context_precision</td>
+<td>0,567</td>
+<td>0,587</td>
+<td>0,020</td>
+<td>0,074</td>
+<td>17 de 96</td>
+</tr>
+<tr>
+<td>context_recall</td>
+<td>0,880</td>
+<td>0,866</td>
+<td>0,014</td>
+<td>0,056</td>
+<td>6 de 96</td>
+</tr>
+<tr>
+<td>answer_relevancy</td>
+<td>0,469</td>
+<td>0,451</td>
+<td>0,019</td>
+<td>0,020</td>
+<td>4 de 96</td>
+</tr>
+</tbody>
+</table>
+<p>Lectura: con las 96 preguntas la media global casi no se mueve (2 puntos como máximo), pero a nivel de pregunta <code>context_precision</code> cambia en 17 de 96. Con la muestra de 10 la variación era mucho mayor; el banco completo la reduce. Por tipo (corrida 1): simples 0,96/0,92/1,00/0,82 y negativas 0,08/0,11/0,67/0,00 (faithfulness, precision, recall, relevancy); en las negativas la referencia es una abstención y esas métricas no son comparables con las del resto. Por eso la comparación oficial usa las reglas sin LLM (<code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>).</p>
+<h2>2. Qué se trae del post mortem (ya medido)</h2>
+<p>Detalle y reproducción en <a href="experimentos_post_mortem.html">experimentos_post_mortem.md</a>; scripts en <code>experimentos/</code> y resultados en <code>results/post_mortem/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Mejora</th>
+<th>Resultado medido (banco de 96, 72 respondibles)</th>
+<th>Estado en el código</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bge-m3 como embedding, sin BM25, k = 5</td>
+<td>Hit@5 0,972 contra 0,931 entregado; 10 veces más lento</td>
+<td>Solo en scripts del post mortem</td>
+</tr>
+<tr>
+<td>Umbral de coseno 0,60 para abstenerse</td>
+<td>Filtra 8 de 24 negativas sin perder ninguna buena; la primera pérdida está por encima de 0,660</td>
+<td>Solo medido</td>
+</tr>
+<tr>
+<td>Ingesta idempotente (<code>uuid5</code> por contenido)</td>
+<td>Entregada: borra todo al agregar documentos por lotes (Hit@5 0,222); ID aleatorio: duplica al repetir</td>
+<td>Solo medido</td>
+</tr>
+<tr>
+<td>Colección por configuración</td>
+<td>El barrido ya usa <code>minilm_tok{N}_ov{P}</code></td>
+<td>Solo en el script de barrido</td>
+</tr>
+<tr>
+<td>Golden sets nuevos (60 y 96, versión <code>_v2</code>)</td>
+<td>Con juez y revisión simulada</td>
+<td>En <code>golden_set/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Pendiente del grupo, no del código: Cohere (falta API key; no bloquea), la conclusión PreTaller → Taller (&quot;depende del
+corpus&quot;) y las reflexiones de cada integrante.</p>
+<h2>3. Refactorización</h2>
+<p><strong>Objetivos:</strong> la ingesta se puede repetir sin duplicar ni borrar lo anterior, y cada corrida de cada modelo vive en su
+propia colección, sin mezclarse.</p>
+<p>Diseño propuesto (a discutir):</p>
+<ol>
+<li><strong>Nombre de colección determinista:</strong> <code>{corpus}_{modelo}_tok{N}_ov{P}_{hash8}</code>, donde <code>hash8</code> sale del contenido del
+corpus y la configuración. Misma configuración → misma colección; configuración distinta → colección nueva.</li>
+<li><strong>ID de punto con <code>uuid5</code></strong> sobre (colección, ID del fragmento, hash del texto). La ingesta hace <code>upsert</code>: repetirla no
+duplica, y agregar documentos no borra los anteriores. Se elimina el <code>delete_collection</code> de <code>pipeline.py</code>.</li>
+<li><strong>Manifiesto de ingesta</strong> por colección (modelo, versión, tokens, overlap, hash del corpus, fecha, número de puntos).
+Antes de ingerir se compara con el manifiesto; si coincide, no se hace nada.</li>
+<li><strong>Selección de colección</strong> por configuración en <code>config.py</code> y en el CLI (<code>ingest.py</code>, <code>query.py</code>, <code>comparar_llm.py</code>).</li>
+<li><strong>Umbral de coseno como una variación más</strong>: <code>min_score</code> es parámetro de corrida, junto con modelo, chunking, k y
+peso de BM25 (0,60 por defecto; se prueba también 0,55, 0,65 y sin umbral). No cambia la colección, porque filtra
+después de recuperar. La abstención queda registrada en la traza.
+Una <strong>corrida</strong> queda definida por (colección, k, peso BM25, umbral, golden set, generador).</li>
+<li><strong>Pruebas:</strong> repetir la ingesta no cambia el número de puntos; dos modelos no comparten colección; el umbral filtra
+lo esperado. Se conservan los 32 tests existentes.</li>
+</ol>
+<p>La migración se hace en <code>modules/</code> de esta carpeta. El código entregado en <code>Grupo3/Taller2/</code> no se modifica.</p>
+<h2>4. Herramientas de MSDS 6003 (decididas)</h2>
+<p>Dos necesidades fijas: <strong>guardar y documentar cada corrida</strong>, y <strong>bases vectoriales separadas</strong> para que no entren
+fragmentos de otro modelo o de otra corrida.</p>
+<table>
+<thead>
+<tr>
+<th>Necesidad</th>
+<th>Herramienta</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orquestar ingesta y evaluación</td>
+<td>Kestra</td>
+<td>Un flujo con parámetros (modelo, tokens, overlap, k, peso, umbral): ingesta, evaluación y registro</td>
+</tr>
+<tr>
+<td>Guardar y documentar corridas</td>
+<td>Snowflake</td>
+<td>Tablas <code>corridas</code> (configuración, métricas, latencia, costo, versión del código) y <code>ingestas</code> (manifiesto por colección)</td>
+</tr>
+<tr>
+<td>Comparar corridas</td>
+<td>dbt</td>
+<td>Modelos sobre esas tablas: comparación contra la configuración entregada, por tipo de pregunta, por modelo</td>
+</tr>
+<tr>
+<td>Bases vectoriales separadas</td>
+<td>Qdrant en Docker (servidor)</td>
+<td>Una colección por configuración; ninguna corrida escribe en otra. Permite correr dos procesos sin bloquear el archivo</td>
+</tr>
+<tr>
+<td>Respaldo si Snowflake no está disponible</td>
+<td>MLflow local</td>
+<td>Mismo registro de corridas; no se corre junto con Kestra (límite de memoria visto en 6003)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Estado al 20-dic:</strong> Kestra propio en <code>orquestacion/</code> (probado de punta a punta); el registro de corridas es el CSV versionado
+<code>results/registro_corridas.csv</code> con su panel HTML (Snowflake y dbt quedan como opcionales; MLflow no se usa en este proyecto);
+cada colección de Qdrant tiene manifiesto en <code>results/indices/</code> y no se pisa. Ver <code>orquestacion/README.md</code>.</p>
+<p>Credenciales de Snowflake solo en <code>.env</code> local o en los secretos de Kestra; nunca en git. Las tablas se crean con scripts
+versionados, para poder repetirlas desde cero.</p>
+<h2>5. Semana 4 (parte del alcance, no opcional)</h2>
+<p>La rúbrica no pide un entregable concreto: pide exponer con dominio, plan, análisis de dificultad, terminología y defensa.
+El material de la semana 4 sugiere cuatro bloques que cubren lo que se supone evalúa el Taller 4:</p>
+<table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Qué se haría con el RAG mejorado</th>
+<th>Material</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evaluación</td>
+<td>Golden sets nuevos, métricas de recuperación y de generación, juez LLM con acuerdo medido frente a revisor</td>
+<td>S4_01</td>
+</tr>
+<tr>
+<td>Observabilidad</td>
+<td>Trazas por consulta (entrada, fragmentos, puntajes, salida, latencia, costo) y un panel simple</td>
+<td>S4_02</td>
+</tr>
+<tr>
+<td>Guardrails</td>
+<td>Umbral de coseno (abstención), validación de que la respuesta cita fragmentos, filtro de entradas fuera del dominio</td>
+<td>S4_03</td>
+</tr>
+<tr>
+<td>Optimización</td>
+<td>Costo contra calidad: bge-m3 contra MiniLM, k, caché de embeddings; prompts versionados</td>
+<td>S4_04</td>
+</tr>
+</tbody>
+</table>
+<p>Herramientas de 6004 para estos bloques: Langfuse para las trazas (la principal del curso) y RAGAS para la evaluación del
+RAG, junto al registro de corridas de la sección 4. Las trazas y las corridas se enlazan por el identificador de la corrida.</p>
+<p><strong>Dificultades y riesgos que habrá que exponer</strong> (con su mitigación, como pide el criterio de la rúbrica):</p>
+<table>
+<thead>
+<tr>
+<th>Riesgo</th>
+<th>Mitigación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>72 preguntas respondibles: una mueve 1,4 puntos de Hit@5</td>
+<td>No presentar diferencias de 1 a 5 preguntas como firmes; repetir con otra partición</td>
+</tr>
+<tr>
+<td>Elegir la mejor combinación sobre el mismo banco sobreajusta (visto en el barrido: 91,4 % contra 93,0 %)</td>
+<td>Elegir en una mitad y medir en la otra</td>
+</tr>
+<tr>
+<td>El juez LLM comparte sesgos con el generador; la revisión humana fue simulada</td>
+<td>Rotularlo así en toda tabla; revisión humana de una muestra</td>
+</tr>
+<tr>
+<td>bge-m3 es 10 veces más lento</td>
+<td>Medir latencia y costo junto con calidad; decidir según uso</td>
+</tr>
+<tr>
+<td>Un umbral alto pierde preguntas buenas (desde 0,660)</td>
+<td>Fijarlo en 0,60 y reportar la curva</td>
+</tr>
+<tr>
+<td>Qdrant local no admite dos procesos</td>
+<td>Servicio con Docker</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Reglas de redacción y alerta de texto artificial</h2>
+<p>Se mantienen las reglas del <code>CLAUDE.md</code> del grupo (sección 2): la IA no redacta la interpretación de métricas ni las
+conclusiones, y la declaración de uso de IAG se actualiza.</p>
+<p>Alerta: antes de integrar una sección, se revisa y, si suena artificial, se avisa al integrante por su nombre y con la frase
+concreta. Señales que ya nos señaló el profesor o que vimos en el Taller 3:</p>
+<ul>
+<li>no hay dudas, tropiezos ni cosas que no se entendieron;</li>
+<li>todo funciona a la primera y no hay una limitación sin su recomendación;</li>
+<li>frases genéricas o simétricas (&quot;no solo X sino también Y&quot;), listas de tres elementos, cierres que resumen sin decir nada;</li>
+<li>cifras con más precisión de la que justifica el tamaño de la muestra;</li>
+<li>conclusiones que no aparecen en los datos de la sección.</li>
+</ul>
+<p>El aviso va al autor para que reescriba con sus palabras. Claude no corrige el texto de otro integrante.</p>
+<p><strong>Recordatorio al equipo:</strong> se repite cada vez que se pueda: al iniciar y al cerrar cada sesión de trabajo, al integrar
+cada sección y en el mensaje de entrega. Texto fijo: &quot;Las reflexiones y conclusiones, en su voz. Si algo les suena a IA,
+reescríbanlo. El profesor lo notó en el Taller 2&quot;.</p>
+<h2>7. Reparto</h2>
+<p>Los talleres anteriores se repartieron por componente (base e ingesta, golden set, evaluador, extensión). Esta vez el reparto
+es <strong>por etapa del problema, rotando a cada integrante hacia un área que no tocó antes</strong>, y cada uno expone lo que construyó.
+<strong>Reparto confirmado el 18-dic-2026.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Integrante</th>
+<th>Antes (T2 / T3)</th>
+<th>Ahora</th>
+<th>Expone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edwin Ortega</td>
+<td>Hybrid Search; infraestructura y SQL</td>
+<td>Ingesta idempotente y colecciones por configuración</td>
+<td>El problema de la ingesta repetida y su solución</td>
+</tr>
+<tr>
+<td>Nataly Cuichán</td>
+<td>Base e ingesta; Viz Tool</td>
+<td>Evaluación: golden sets nuevos, juez, métricas</td>
+<td>Cómo se mide y por qué un banco chico engaña</td>
+</tr>
+<tr>
+<td>Ronnie Almeida</td>
+<td>Evaluador; integración</td>
+<td>Guardrails: umbral de coseno, abstención, entradas fuera de dominio</td>
+<td>Qué hace el sistema cuando no sabe</td>
+</tr>
+<tr>
+<td>Paul Gómez</td>
+<td>Golden set y organización; Schema Explorer</td>
+<td>Observabilidad y orquestación (Kestra/trazas), ensamblaje</td>
+<td>Cómo se ve y se repite una corrida</td>
+</tr>
+</tbody>
+</table>
+<p>Mapa de tiempos: se define cuando se conozca la duración de la exposición (por confirmar). Se parte de una participación
+pareja y se prepara una versión corta. Cada expositor cierra con una conclusión de una frase y da paso al siguiente por su
+nombre (rúbrica, criterio &quot;dominio del tema&quot;).</p>
+<h3>7.1 Reparto provisional con el requisito oficial (19-dic, noche; por confirmar con el grupo)</h3>
+<p>Detalle, dependencias y definición de «hecho» en <code>docs/arquitectura/03_DEPENDENCIAS_EQUIPO.md</code>; Gantt en
+<code>docs/arquitectura/04_AVANCE_Y_GANTT.md</code>. Criterio: la ruta crítica queda en Paul y Nataly; Edwin y Ronnie reciben trabajo
+útil que no bloquea (si llega a tiempo se integra; si no, se entrega igual).</p>
+<table>
+<thead>
+<tr>
+<th>Persona</th>
+<th>Ruta crítica</th>
+<th>Fuera de la ruta crítica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paul</td>
+<td>Reglas por escrito (con Nataly), log estructurado y corrida del baseline, herramienta <code>rag_licencias</code> con router y trazas, corrida de baseline / híbrido / agente, análisis de fallos (con Nataly), PDF y entrega</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Nataly</td>
+<td>Reglas (con Paul), módulo RAGAS approx + Exact Match + Abstention Rate con pruebas, análisis de fallos, informe</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Edwin</td>
+<td>—</td>
+<td>Regresión del Taller 3, script de armado del PDF, <code>consulta_estructurada</code> sobre el CSV (opcional)</td>
+</tr>
+<tr>
+<td>Ronnie</td>
+<td>—</td>
+<td>Guardrail o umbral de abstención (flag apagado), guion y diapositivas, revisión de texto artificial</td>
+</tr>
+<tr>
+<td>Todos</td>
+<td>Reflexiones y conclusiones, cada uno en su voz</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Plazo de integración de lo opcional: domingo 20, 14:00. Resultados congelados el domingo a las 18:00.</p>
+<h2>8. Calendario (cierre el lunes 21 en la noche)</h2>
+<p><strong>Actualizado el 19-dic. Propuesta, por confirmar con el grupo.</strong> Entre semana no hay avance durante el día por
+obligaciones laborales: se trabaja de noche, y el sábado y el domingo se aprovechan completos. El martes 22 durante el día
+hay trabajo y es difícil continuar, así que <strong>no se planifica nada ese día</strong>: el cierre es el lunes en la noche.</p>
+<table>
+<thead>
+<tr>
+<th>Cuándo</th>
+<th>Qué</th>
+<th>Estado al 19-dic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jue 17 (noche)</td>
+<td>Carpeta y rama creadas; plan y reparto acordados</td>
+<td>Hecho</td>
+</tr>
+<tr>
+<td>Vie 18 (noche)</td>
+<td>Colecciones por configuración y <code>uuid5</code> (Edwin); evaluación sobre los golden sets nuevos (Nataly)</td>
+<td>Nataly: subió el acuerdo humano-juez (κ = 0,60) a <code>G3_NCO</code>. Edwin: sin commits propios en el remoto</td>
+</tr>
+<tr>
+<td>Sáb 19 (día completo)</td>
+<td>Nataly: segundo revisor y corrida final (la ejecuta Paul). Ronnie: umbral y guardrails. Edwin: ingesta idempotente. Paul: <code>RagasEvaluator</code> con una muestra de 10 preguntas y decisión del golden común (1.2)</td>
+<td>En curso. <code>G3_PGE</code> y <code>G3</code> locales ya traen el commit de Nataly; la recuperación de 60 y 96 está corrida</td>
+</tr>
+<tr>
+<td>Sáb 19 (noche)</td>
+<td>Primera corrida de punta a punta: recuperación, generación y RAGAS sobre la muestra</td>
+<td>Hecha con <code>qwen2.5:14b</code> (DGX por SSH), juez <code>gpt-4.1-mini</code> y muestra RAGAS de 10 (1.4); revisión de los golden con OpenAI (1.5). Además, agente con <code>rag_licencias</code> y evaluador oficial sobre los dos golden (1.6); <code>pytest</code> 56 pasan, 9 omitidos</td>
+</tr>
+<tr>
+<td>Dom 20 (día completo)</td>
+<td>Corrida final con RAGAS sobre el golden definido; tablas y figuras (las corridas del agente ya están hechas el 19-dic; falta la corrida con RAGAS con LLM si se decide). <strong>Resultados congelados el domingo a las 18:00.</strong> Cada integrante escribe sus reflexiones, en su voz</td>
+<td></td>
+</tr>
+<tr>
+<td>Lun 21 (noche)</td>
+<td>Presentación, ensayo de tiempos, banco de preguntas posibles, revisión de texto artificial, PR a G3 y entrega. <strong>Lo que no esté congelado el domingo no entra</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Mar 22</td>
+<td>Sin trabajo planificado; solo contingencia si hay que comprobar algo de la entrega</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Orden de recortes si algo se retrasa</strong> (propuesta): primero dbt y Langfuse; luego Snowflake y Kestra (el registro de
+corridas se queda en MLflow local o en CSV); no se recortan las colecciones separadas, el registro de corridas, RAGAS ni el
+golden común. Con la indicación del profesor, RAGAS pasa por delante de Kestra, Snowflake y las trazas.</p>
+<h2>9. Pendientes que no bloquean</h2>
+<ul>
+<li>Cohere: se agrega si aparece una API key; si no, se declara como no probado.</li>
+<li>Mensaje al equipo: se prepara cuando todo esté en <code>G3</code>, con el recordatorio de la sección 6.</li>
+<li>Conclusión PreTaller → Taller: la redacta Paul.</li>
+<li>Revisión humana real de una muestra del golden set: si no hay tiempo, queda declarada como limitación.</li>
+</ul>
+<h3>Pendientes del agente tras la revisión de fallos (20-dic)</h3>
+<ul>
+<li><strong>Revisar</strong> (casos del informe): 81 (plan vacío), 92 (un solo estado) y 91 (abstención por llamada sin fragmento).</li>
+<li><strong>Verificadas el 20-dic</strong> (identificación de estados): 93 y 96 correctas; 94 parcial (el híbrido atribuye a Arizona el dato de Utah); 95 con fallo de identificación (las dos llamadas recuperan lo mismo y la respuesta «de Utah» sale de Virginia). Quedan en el informe como casos 7 a 10, con el análisis personal en blanco. Causa común: cuando la pregunta enviada no lleva el nombre del estado (94 y 95), la recuperación no distingue estados.</li>
+<li><strong>Escenarios por herramienta</strong> (20-dic, flujo <code>escenarios_herramientas</code> de Kestra, <code>results/escenarios_herramientas_20dic/</code>): el plan coincide con lo esperado en 4 de 8. SQL y ranking añaden <code>viz_tool</code> sin que se pida; el análisis no usa <code>data_analyst</code>; una pregunta fuera de dominio va a <code>rag_licencias</code> (y se abstiene); en una pregunta mixta (SQL más licencias) la abstención de <code>rag_licencias</code> sustituye toda la respuesta y se pierde el resultado de SQL. Defectos por revisar, sin corregir.</li>
+<li>Hecho el 20-dic: pruebas unitarias del agente (<code>tests/test_agente.py</code>) y las dos correcciones (plan vacío y combinación de respuestas).</li>
+<li>Hecho el 20-dic: segunda corrida del agente con las correcciones (<code>results/corrida_20dic_agente_corregido_*</code>) y evaluación con la R6 de Nataly (<code>results/oficial_20dic_*_v2</code>). Efecto: Abstention Rate del agente 0,958 → 1,000; Hit@5, MRR y EM sin cambio.</li>
+<li>Hecho: cada traza del agente guarda <code>llamadas_rag</code> (pregunta enviada, fragmentos, respuesta y abstención de cada llamada). <code>hits</code> sigue siendo el de la primera llamada para que Hit@k y MRR sigan comparables con el baseline.</li>
+</ul>
+<h3>Infraestructura y reproducibilidad (20-dic, madrugada)</h3>
+<table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Estado</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corrida completa en Kestra (golden 96 y 60 × baseline e híbrido)</td>
+<td>Hecha, 4 SUCCESS</td>
+<td><code>results/corrida_kestra_20dic_*</code>, <code>results/kestra/</code>, 24 filas en <code>results/registro_corridas.csv</code></td>
+</tr>
+<tr>
+<td>Escenarios por herramienta (8)</td>
+<td>Hechos en Kestra; el plan coincide en 4</td>
+<td><code>results/escenarios_herramientas_20dic/</code></td>
+</tr>
+<tr>
+<td>Neon como base compartida</td>
+<td>Conectado; ramas <code>g3-pge</code>, <code>g3-oed</code>, <code>g3-nco</code>, <code>g3-rac</code>; regla de una rama por integrante, Paul incluido; invitaciones enviadas (Editor)</td>
+<td><code>reportes/ACCESO_NEON_Y_PAGES.md</code></td>
+</tr>
+<tr>
+<td>Sitio en GitHub Pages</td>
+<td>Publicado</td>
+<td>https://virtualzen.github.io/MSDS_6004_ProyectoFinal/</td>
+</tr>
+<tr>
+<td><code>setup.sh</code></td>
+<td>Verificado en clon limpio (<code>--sin-docker --reindexar</code>) y de forma idempotente sobre el ambiente actual</td>
+<td><code>docs/RESTAURAR_AMBIENTE.md</code>, sección 5</td>
+</tr>
+<tr>
+<td>Datos de contenedores</td>
+<td>En <code>datos_docker/</code> (bind mounts); contenedores del Taller 3 detenidos</td>
+<td><code>orquestacion/migrar_volumenes.sh</code></td>
+</tr>
+<tr>
+<td>Respaldo en Google Drive</td>
+<td><strong>Publicado</strong> (20-dic) por el navegador, cualquiera con el enlace, en dos partes; el cliente de escritorio de Drive no funciona y no se reparó</td>
+<td><code>docs/ENLACES.md</code>, <code>setup.sh</code></td>
+</tr>
+<tr>
+<td>Banco de test (<code>golden_test_40_v2</code>)</td>
+<td>Corrido una vez con la configuración congelada: Hit@5 baseline 0,731 y híbrido 0,885 (96: 0,931 y 0,944); auditoría de fugas sin hallazgos de código o prompts</td>
+<td><code>docs/VALIDACION_TEST_Y_FUGAS.md</code></td>
+</tr>
+<tr>
+<td>LangChain</td>
+<td>Analizado: no se importa en el código propio; opciones A, B y C por decidir con el grupo</td>
+<td><code>docs/ANALISIS_LANGCHAIN.md</code></td>
+</tr>
+<tr>
+<td>Diagramas del Proyecto Final</td>
+<td>Hechos (<code>.mmd</code>, PNG y SVG): dependencias, estado por integrante y flujo de ramas</td>
+<td><code>docs/DIAGRAMAS_PF.md</code></td>
+</tr>
+<tr>
+<td>Enlaces documentados</td>
+<td>Hecho</td>
+<td><code>docs/ENLACES.md</code></td>
+</tr>
+<tr>
+<td>PRs</td>
+<td>#211 integrado a <code>G3</code>; #212 (setup.sh, enlaces, escenarios, casos 93 a 96)</td>
+<td>GitHub</td>
+</tr>
+</tbody>
+</table>
+<p>Pendientes nuevos: rotar la clave de <code>neondb_owner</code> (Paul decidió no hacerlo todavía); confirmar que Edwin, Nataly y Ronnie aceptan la invitación de Neon;
+decidir si se corrigen los defectos de los escenarios por herramienta (<code>viz_tool</code> sin pedirlo, <code>data_analyst</code> sin uso, abstención que sustituye el resultado de SQL).</p>
+<h2>10. Avance de tareas y dependencias (estado al sáb 19-dic, 23:00)</h2>
+<p>Solo estado; no cambia el reparto de la sección 7 ni el calendario de la 8. Un «sin avance visible» significa que no hay
+commits en el remoto: puede haber trabajo local.</p>
+<p><strong>Tareas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tarea</th>
+<th>Responsable</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recuperación con las métricas del Taller 2 en los bancos de 60 y 96</td>
+<td>Paul</td>
+<td>Hecha (Hit@5 0,896/0,917 y 0,931/0,944, baseline/híbrido)</td>
+</tr>
+<tr>
+<td>Generación con <code>qwen2.5:14b</code> sobre ambos bancos</td>
+<td>Paul</td>
+<td>Hecha, 312 respuestas (PR #197)</td>
+</tr>
+<tr>
+<td>Juez <code>gpt-4.1-mini</code> sobre esas generaciones</td>
+<td>Paul</td>
+<td>Hecho (PR #199)</td>
+</tr>
+<tr>
+<td>Acuerdo humano-juez, bancos de 96 y de 60</td>
+<td>Nataly</td>
+<td>Hecho (PR #194 y #198): 94 % y κ = 0,76 en el de 60</td>
+</tr>
+<tr>
+<td>Segundo revisor humano (<code>revision_revisor2.csv</code>, dos hojas)</td>
+<td>Paul (dicho en el chat)</td>
+<td>Pendiente, en blanco</td>
+</tr>
+<tr>
+<td>RAGAS: script y muestra de 10</td>
+<td>Paul</td>
+<td>Hecho (PR #200); falta el banco completo y medir la variación</td>
+</tr>
+<tr>
+<td>RAGAS sin LLM (<code>modules/evaluation/ragas_approx.py</code>, reglas R1 a R7 en <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>)</td>
+<td>Paul</td>
+<td>Hecho, con 7 pruebas; el <code>RagasEvaluator</code> con LLM sigue como esqueleto (complemento)</td>
+</tr>
+<tr>
+<td>Evaluador oficial (<code>evaluacion/evaluar_oficial.py</code>): Hit@k, MRR, Exact Match, Abstention Rate y RAGAS approx</td>
+<td>Paul</td>
+<td>Hecho; corrido sobre baseline, híbrido y agente en los dos golden</td>
+</tr>
+<tr>
+<td>Golden de test v2 y revisión contra el índice</td>
+<td>Paul</td>
+<td>Hecho (subido como WIP); pendiente decidir roles (1.5)</td>
+</tr>
+<tr>
+<td>Ingesta idempotente y colecciones por configuración</td>
+<td>Edwin</td>
+<td>Sin avance visible en el remoto (<code>G3_OED</code>, último commit 16-dic). Parte cubierta por Paul: manifiesto por colección que impide pisar un índice (<code>modules/indice_huella.py</code>). Falta lo propio de Edwin: ids deterministas (<code>uuid5</code>) y una colección por configuración</td>
+</tr>
+<tr>
+<td>Umbral y guardrails</td>
+<td>Ronnie</td>
+<td>Sin avance visible en el remoto (<code>G3_RAC</code>, último commit 15-dic)</td>
+</tr>
+<tr>
+<td>Agente LangGraph con la herramienta <code>rag_licencias</code> (<code>agente/</code>, <code>evaluacion/correr_agente.py</code>)</td>
+<td>Paul</td>
+<td>Hecho y corrido sobre los dos golden (1.6); las cuatro herramientas de datos se ejercitaron con 5 preguntas de prueba (<code>evaluacion/demo_agente.py</code>), sin golden</td>
+</tr>
+<tr>
+<td>Stack Northwind y n8n propio (<code>devOps/</code>, contenedores <code>proyectoFinal-*</code>, puertos 5434 y 5679)</td>
+<td>Paul</td>
+<td>Hecho; levantado y provisionado con <code>devOps/setup_n8n.py</code> (SQL Tool operativa, rechaza <code>DELETE</code>)</td>
+</tr>
+<tr>
+<td>Diagramas en Mermaid y Structurizr, anexo técnico</td>
+<td>Paul</td>
+<td>Hechos (<code>docs/arquitectura/07_*</code>, <code>structurizr/</code>, <code>docs/ANEXO_TECNICO.md</code>); el anexo es borrador</td>
+</tr>
+<tr>
+<td>Casos y datos: baseline 42, 58 y 28; agente 81, 92 y 91 (93 a 96 por verificar)</td>
+<td>Paul</td>
+<td>Hecho, en <code>docs/informe_proyecto_final_BORRADOR.md</code></td>
+</tr>
+<tr>
+<td>Análisis personal de cada caso, informe en la plantilla y PDF</td>
+<td>Paul y Nataly</td>
+<td>Pendiente (el análisis lo escribe cada uno en su voz)</td>
+</tr>
+<tr>
+<td>Correcciones del agente (plan vacío, respuestas combinadas) con 26 pruebas</td>
+<td>Paul</td>
+<td>Hecho (PR #209); Abstention Rate del agente 0,958 a 1,000</td>
+</tr>
+<tr>
+<td>Evidencia de todas las llamadas del agente (<code>llamadas_rag</code> en cada traza)</td>
+<td>Paul</td>
+<td>Hecho: código con 3 pruebas y corrida regenerada (4 corridas, 312 trazas con <code>llamadas_rag</code>; las respuestas coinciden con las anteriores en 312 de 312)</td>
+</tr>
+<tr>
+<td>R6 de RAGAS approx: abstención solo si la respuesta empieza con la frase</td>
+<td>Nataly</td>
+<td>Hecho (PR #208); las evaluaciones del 20-dic la usan</td>
+</tr>
+<tr>
+<td>Kestra propio (<code>orquestacion/</code>), registro CSV de corridas, panel HTML, proveniencia de Ollama y manifiestos de Qdrant</td>
+<td>Paul</td>
+<td>Hecho (PR #209); Kestra probado de punta a punta</td>
+</tr>
+<tr>
+<td>Snowflake, dbt, Langfuse</td>
+<td>Sin asignar</td>
+<td>Solo en el plan. Snowflake y dbt quedan opcionales; MLflow no se usa. Decidido: Neon como base compartida (conectado, con una rama por integrante) y Evidence para los paneles (<code>reportes/</code>), publicados desde el repositorio de Paul <code>MSDS_6004_ProyectoFinal</code> (creado y publicado); MotherDuck, Supabase y Metabase descartados por ahora</td>
+</tr>
+<tr>
+<td>Presentación y entrega</td>
+<td>Todos</td>
+<td>Lunes 21 en la noche</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dependencias</strong></p>
+<table>
+<thead>
+<tr>
+<th>Depende de</th>
+<th>Lo necesitan</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ambiente <code>uv</code>, Qdrant local, <code>ragas</code> 0.4.4</td>
+<td>Todo</td>
+<td>Listo: <code>pytest</code> 99 pasan y 9 omitidos (lista en <code>docs/arquitectura/04_AVANCE_Y_GANTT.md</code>); 2.657 fragmentos</td>
+</tr>
+<tr>
+<td>DGX de la USFQ por SSH (contenedor <code>g3-ollama-gpu</code>, GPU 3, túnel al puerto 11436)</td>
+<td>Generación con Ollama</td>
+<td>En uso; el servidor, la GPU y el puerto cambian según disponibilidad</td>
+</tr>
+<tr>
+<td>OpenAI por API (<code>OPENAI_API_KEY</code>, organización «Personal A»)</td>
+<td>Juez, RAGAS, revisión de golden</td>
+<td>Funciona desde que se recargó el crédito; un 429 «sin crédito» ocurrió antes</td>
+</tr>
+<tr>
+<td>VPN USFQ</td>
+<td>Solo el generador GLM del portal</td>
+<td>Sin conectar; no bloquea mientras se use Ollama</td>
+</tr>
+<tr>
+<td>Ejemplo de cálculo de RAGAS del D2L</td>
+<td>Hacer determinista la evaluación</td>
+<td>Leído; reglas R1 a R7 fijadas e implementadas</td>
+</tr>
+<tr>
+<td>Segundo revisor</td>
+<td>Reportar κ con dos revisores</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>Decisión de embeddings</td>
+<td>AnswerRelevancy</td>
+<td>Sin decidir</td>
+</tr>
+<tr>
+<td>Decisión de roles de los bancos (1.5)</td>
+<td>Congelar el test</td>
+<td>Por confirmar con el grupo</td>
+</tr>
+</tbody>
+</table>
+<h3>Cumplimiento del requisito oficial (sáb 19, 23:00)</h3>
+<p>Evidencias punto por punto, y por qué omitir Snowflake, dbt, Spark, MLflow y Langfuse no incumple: <code>docs/CUMPLIMIENTO_Y_EVIDENCIAS.md</code>.</p>
+<p>Fuente: <code>docs/arquitectura/05_REQUISITO_OFICIAL_Y_CONTRADICCIONES.md</code> y <code>fuentes/</code> del profesor. <strong>10 de 14 cumplidos, 2 parciales, 2 pendientes.</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requisito</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Baseline del Taller 2 reutilizado sin cambios</td>
+<td>Cumplido</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Agente LangGraph</td>
+<td>Cumplido (<code>agente/</code>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tool calling con la recuperación como herramienta</td>
+<td>Cumplido (<code>rag_licencias</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mismo golden fijo y sin reanotar para todos los sistemas</td>
+<td>Cumplido (golden 96 y 60); el golden común entre grupos sigue en discusión</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Hit Rate@k y MRR</td>
+<td>Cumplido</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Exact Match</td>
+<td>Cumplido (estricto y contiene)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Abstention Rate</td>
+<td>Cumplido</td>
+</tr>
+<tr>
+<td>8</td>
+<td>RAGAS approx sin juez LLM</td>
+<td>Cumplido (R1 a R7)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Trazas mínimas por pregunta</td>
+<td>Cumplido (con <code>llamadas_rag</code> de cada llamada)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Comparativa baseline contra propuesta, global y por tipo</td>
+<td>Cumplido (<code>results/oficial_20dic_*</code>)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Análisis de 3 fallos del baseline y 3 casos del agente</td>
+<td><strong>Parcial</strong>: datos y casos hechos; falta el análisis personal</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Informe en la plantilla del profesor</td>
+<td><strong>Parcial</strong>: borrador con cifras; faltan reflexiones y conclusiones de cada uno</td>
+</tr>
+<tr>
+<td>13</td>
+<td>PDF del informe y rama para la entrega en D2L</td>
+<td>Pendiente (meta lunes 21 noche; límite martes 22 23:59)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Distribución de tareas y reflexiones de cada integrante</td>
+<td>Pendiente</td>
+</tr>
+</tbody>
+</table>
+<p>Fuera del requisito, hechos: Kestra propio, registro de corridas con panel, proveniencia de Ollama, manifiestos de Qdrant, RAGAS con LLM
+(muestra y banco de 96), revisión de golden y acuerdo humano-juez.</p>
+<h3>Pendientes por integrante</h3>
+<table>
+<thead>
+<tr>
+<th>Integrante</th>
+<th>Pendiente</th>
+<th>Plazo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Paul</strong></td>
+<td>Escribir su análisis de los casos (incluidos 93 a 96, ya verificados) y sus reflexiones; segundo revisor (<code>revision_revisor2.csv</code>, en blanco); decidir con el grupo el perfil por defecto (entregada o ajustada) y revisar a mano una muestra de v3 y v4; armar el PDF y entregar; conclusión PreTaller a Taller</td>
+<td>Casos y reflexiones: dom 20 noche; PDF y entrega: lun 21 noche</td>
+</tr>
+<tr>
+<td><strong>Nataly</strong></td>
+<td>Análisis de los fallos, con Paul; informe en la plantilla; sus reflexiones; revisar la nueva R6 contra su acuerdo humano-juez</td>
+<td>Dom 20 noche</td>
+</tr>
+<tr>
+<td><strong>Edwin</strong></td>
+<td>Ingesta idempotente (<code>uuid5</code>) y una colección por configuración (lo del manifiesto ya existe); regresión del Taller 3; script de armado del PDF; <code>consulta_estructurada</code> (opcional); sus reflexiones</td>
+<td>Integración: dom 20, 14:00</td>
+</tr>
+<tr>
+<td><strong>Ronnie</strong></td>
+<td>Guardrail o umbral de abstención (flag apagado); guion y diapositivas; revisión de texto artificial; sus reflexiones</td>
+<td>Integración: dom 20, 14:00; revisión: lun 21, 19:00</td>
+</tr>
+<tr>
+<td><strong>Todos</strong></td>
+<td>Reflexiones y conclusiones, cada uno en su voz; confirmar presencia y tareas (&quot;tomo E_ / R_&quot; o &quot;no puedo&quot;)</td>
+<td>Dom 20, 12:00 para confirmar</td>
+</tr>
+</tbody>
+</table>
+<p>Edwin y Ronnie no tienen commits de Proyecto Final en el remoto. Según la regla del reparto, sin confirmación el domingo a las 12:00 sus
+tareas se dan por no tomadas y se declara en el informe.</p>
+<h2>11. Arquitectura de la solución (estado actual)</h2>
+<pre><code>CSV de manejo (1.453 documentos)
+  -&gt; Ingesta (modules/ingestion): fragmentos de 128 tokens -&gt; 2.657 fragmentos
+  -&gt; Codificador (modules/encoder): paraphrase-multilingual-MiniLM-L12-v2
+  -&gt; Qdrant local (colección rag_proyecto_final)
+  -&gt; Recuperación (modules/retrieval): baseline vectorial o híbrido con BM25, k = 5
+  -&gt; Generación (modules/generation): Ollama (qwen2.5:14b en la DGX), GLM del portal USFQ, OpenAI o Anthropic
+  -&gt; Evaluación
+       recuperación: Hit@5, MRR, Recall@5            (evaluacion/correr.py, metricas.py; modules/evaluation/evaluator.py)
+       generación:   juez LLM propio y acuerdo κ      (evaluacion/juez_llm.py, acuerdo_jueces.py)
+       generación:   RAGAS, muestra                   (evaluacion/ragas_muestra.py; RagasEvaluator sin implementar)
+       golden sets:  verificación contra el índice    (golden_set/verificar_contra_indice.py, golden_set/revisar_golden_openai.py)
+</code></pre>
+<ul>
+<li>Los resultados de cada corrida van a <code>results/&lt;carpeta&gt;/</code> con un <code>.jsonl</code> por sistema y un <code>.meta.json</code>.</li>
+<li>La regla de acierto (<code>acierta</code>) exige un documento esperado y, si hay fragmento, que un solo fragmento del índice lo
+contenga.</li>
+<li><strong>Límite conocido de la ingesta:</strong> no indexa todas las columnas del CSV (por ejemplo <code>questions_scoring_details_es</code>);
+una pregunta cuyo dato esté solo ahí no se puede responder con este índice.</li>
+<li><strong>Agente (<code>agente/</code>):</strong> grafo LangGraph con nodos receive, analyze, execute y respond. Herramientas: <code>rag_licencias</code>
+(recuperación y generación del baseline), SQL Tool (n8n y Northwind en <code>devOps/</code>), Schema Explorer, Data Analyst y
+Viz Tool. <code>evaluacion/correr_agente.py</code> guarda la traza por pregunta (<code>tools_used</code>, <code>plan</code>, <code>abstained</code>, contextos).</li>
+<li><strong>Evaluación oficial:</strong> <code>evaluacion/evaluar_oficial.py</code> compara sistemas con el mismo golden (reglas en
+<code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>). Diagramas: <code>docs/arquitectura/</code> (graphviz, Mermaid y Structurizr).</li>
+</ul>
+<h2>Tuning, bancos nuevos y registro de llamadas (20-dic, madrugada)</h2>
+<ul>
+<li>Bancos nuevos <code>golden_pruebas_v3</code> (40) y <code>golden_pruebas_v4</code> (59), construidos con <code>golden_set/construir_pruebas_v3.py</code> y revisados con gpt-4.1-mini; sirven como bancos retenidos junto con <code>golden_test_40_v2</code>.</li>
+<li>Tuning de recuperación (overlap 30 %, BM25 0,5), prompt p1 y planes a1/a2 del agente, elegidos solo con el banco de 96 y medidos en los retenidos: ver <code>docs/TUNING_20DIC.md</code>. Perfil <code>RAG_PERFIL=ajustada</code> disponible; el perfil entregada sigue por defecto (decisión del grupo pendiente).</li>
+<li>Todas las llamadas a gpt-4.1-mini, MiniLM, qwen2.5:14b y n8n quedan grabadas con <code>AUDIT_IO</code> en <code>results/auditoria_io_20dic/</code>.</li>
+<li>Justificación de no usar LangChain por reproducibilidad: <code>docs/ANALISIS_LANGCHAIN.md</code>, sección 6.</li>
+</ul>
+<h3>Cierre de la madrugada del 20-dic</h3>
+<ul>
+<li>PR #215 integrado a <code>G3</code> con merge commit (<code>84b555d</code>); clones sincronizados.</li>
+<li><code>production</code> de Neon recargada desde el CSV (44 filas), ramas <code>g3-pge</code>, <code>g3-oed</code>, <code>g3-nco</code> y <code>g3-rac</code> reseteadas contra ella; repo de Pages actualizado y sitio verificado con un navegador (la tabla de corridas informa 44 filas).</li>
+<li>Mensaje al grupo enviado a las 06:00 con los pasos de rotación de claves.</li>
+<li>Pendiente de decisión del grupo: perfil entregada o ajustada por defecto (ver <code>docs/TUNING_20DIC.md</code>, sección 5); revisión humana de una muestra de v3 y v4.</li>
+</ul>
+<h3>Sitio de reportes ampliado e integrado al proceso (20-dic)</h3>
+<ul>
+<li><code>reportes/etl/generar_sitio.py</code> genera desde el repositorio las páginas <strong>Estado y pendientes</strong> (tablas de este PLAN y estado de las ramas), <strong>Diagramas</strong>, <strong>Resultados, golden sets y modelos</strong> (inventarios derivados del registro), <strong>Informe</strong> (marcadores [PERSONAL] por sección) y <strong>Documentación</strong> (los <code>.md</code> de <code>docs/</code> en HTML).</li>
+<li>Se ejecuta solo al final de cada corrida orquestada (<code>evaluacion/orquestar_corrida.py</code>) y en el flujo de Kestra <code>panel_corridas</code>; para publicar en Pages: <code>PAGES_REPO=&lt;clon&gt; reportes/etl/publicar_pages.sh</code>.</li>
+<li>Consecuencia para el grupo: al cambiar el PLAN, el informe o el registro y volver a correr, el sitio refleja el cambio sin editar páginas a mano.</li>
+</ul>

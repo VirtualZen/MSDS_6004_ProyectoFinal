@@ -23,7 +23,7 @@ Node.js 18 o superior y npm. Python 3.11 o superior solo para los scripts de `et
 ```bash
 cd reportes
 npm install
-python3 etl/sincronizar_registro.py     # copia results/registro_corridas.csv a sources/registro/
+cd .. && uv run python reportes/etl/generar_sitio.py && cd reportes   # registro, inventarios y páginas de estado, diagramas, resultados, informe y documentación
 npm run sources:local                   # solo el origen registro
 npm run dev                             # http://localhost:3000
 ```
@@ -64,3 +64,9 @@ reportes/
   pages/                index.md, corridas.md y integrantes/<nombre>.md
   deploy.yml.ejemplo    flujo de Actions (no activo)
 ```
+
+## Páginas generadas y publicación
+
+`etl/generar_sitio.py` (desde `ProyectoFinal/`) escribe, a partir del repositorio, `sources/registro/` (registro e inventarios de golden sets y modelos), `static/docs/` y `static/img/` (documentación e imágenes) y las páginas `estado`, `diagramas`, `resultados`, `informe` y `documentacion`.
+No se editan a mano ni se versionan (están en `.gitignore`); se regeneran con cada corrida orquestada (`evaluacion/orquestar_corrida.py`, flujo `panel_corridas` de Kestra).
+Para publicar: `PAGES_REPO=/ruta/al/clon reportes/etl/publicar_pages.sh` (regenera, copia, hace commit y push; `--sin-push` solo comita).

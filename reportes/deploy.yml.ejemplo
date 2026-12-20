@@ -1,0 +1,50 @@
+# EJEMPLO, NO ACTIVO. Para activarlo debe estar en la raíz de un repositorio como .github/workflows/deploy.yml.
+# El repositorio del curso (Borreguin/USFQ_Workshop2026) es compartido por todos los grupos: no se activa ahí.
+# Úsalo en el repositorio VirtualZen/MSDS_6004_ProyectoFinal, con los secretos de Neon en Settings -> Secrets and variables -> Actions
+# (EVIDENCE_SOURCE__neon__host, __database, __user, __password, __port, __ssl) y GitHub Pages en "GitHub Actions".
+name: Desplegar reportes
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: reportes   # ajusta a la carpeta donde esté el proyecto
+    env:
+      EVIDENCE_SOURCE__neon__host: ${{ secrets.EVIDENCE_SOURCE__neon__host }}
+      EVIDENCE_SOURCE__neon__database: ${{ secrets.EVIDENCE_SOURCE__neon__database }}
+      EVIDENCE_SOURCE__neon__user: ${{ secrets.EVIDENCE_SOURCE__neon__user }}
+      EVIDENCE_SOURCE__neon__password: ${{ secrets.EVIDENCE_SOURCE__neon__password }}
+      EVIDENCE_SOURCE__neon__port: ${{ secrets.EVIDENCE_SOURCE__neon__port }}
+      EVIDENCE_SOURCE__neon__ssl: ${{ secrets.EVIDENCE_SOURCE__neon__ssl }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: reportes/package-lock.json
+      - run: npm ci
+      - run: npm run sources
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: reportes/build
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

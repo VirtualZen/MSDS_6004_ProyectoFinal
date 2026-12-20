@@ -1,0 +1,438 @@
+<!doctype html><meta charset="utf-8"><title>Anexo técnico: herramientas y stack tecnológico</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Anexo técnico: herramientas y stack tecnológico</h1>
+<p>Proyecto Final MSDS 6004, Grupo 3. Estado: <strong>actualizado el 20/12/2026 (Neon, Pages, Kestra, datos de contenedores y escenarios por herramienta)</strong>. Las versiones salen de <code>pyproject.toml</code>, <code>uv.lock</code>, <code>Dockerfile</code> y <code>docker-compose.yml</code>. Lo que aún no existe o no se ha verificado lleva la marca (pendiente) o (no verificada).</p>
+<h2>1. Resumen del stack</h2>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Herramienta</th>
+<th>Versión</th>
+<th>Uso en el proyecto</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lenguaje y entorno</td>
+<td>Python</td>
+<td>3.13 (<code>requires-python &gt;=3.13</code>, imagen <code>python:3.13-slim</code>)</td>
+<td>Todo el código</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>uv</td>
+<td>n/d</td>
+<td>Dependencias y ejecución (<code>uv sync</code>, <code>uv run</code>)</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>Docker / Docker Compose</td>
+<td>n/d</td>
+<td>Imagen del proyecto (<code>proyectofinal-app</code>), stack Northwind y n8n (<code>devOps/</code>) y Kestra (<code>orquestacion/</code>)</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Datos</td>
+<td>CSV de preguntas de manejo (<code>dataset/us_driver_test_facts</code>)</td>
+<td>1.453 documentos</td>
+<td>Corpus</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>pandas / numpy</td>
+<td>3.1.2 / 2.5.5 (lock)</td>
+<td>Carga y análisis</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Ingesta</td>
+<td>tiktoken, pypdf</td>
+<td><code>&gt;=0.7</code> / <code>&gt;=4.0</code></td>
+<td>Fragmentación a 128 tokens (2.657 fragmentos)</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td>sentence-transformers</td>
+<td>6.3.0 (lock)</td>
+<td>Modelo <code>paraphrase-multilingual-MiniLM-L12-v2</code></td>
+<td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>torch</td>
+<td>2.16.0 (CPU en Linux por índice <code>pytorch-cpu</code>)</td>
+<td>Motor de los embeddings</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Índice</td>
+<td>Qdrant en <strong>modo local por archivos</strong> (<code>qdrant_data</code>; copia <code>qdrant_data_eval</code> para las corridas) + qdrant-client</td>
+<td>cliente 1.20.1 (lock)</td>
+<td>Colección <code>rag_proyecto_final</code>, con manifiesto en <code>results/indices/</code></td>
+<td>En uso. El servidor Docker (<code>docker-compose.yml</code>) existe pero <strong>no se usó en las corridas</strong></td>
+</tr>
+<tr>
+<td>Recuperación</td>
+<td>Vectorial (baseline)</td>
+<td>k = 5</td>
+<td>Sistema A1, igual al Taller 2</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>BM25 (<code>rank-bm25</code> 0.2.2) + vectorial, fusión RRF 0,7/0,3</td>
+<td>k = 5</td>
+<td>Sistema <code>hybrid</code> (complemento)</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Generación</td>
+<td>Ollama, modelo <code>qwen2.5:14b</code></td>
+<td>cliente 0.6.5</td>
+<td>Respuestas, temperatura 0, en la DGX por túnel SSH</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>Servidor USFQ (GLM)</td>
+<td>n/d</td>
+<td>Generación alternativa (<code>fuentes/ambiente/CONFIGURACION_LLM.md</code>)</td>
+<td>Verificado por VPN en el post mortem (<code>results/verificacion_vpn_glm</code>); <strong>no se usó en las corridas finales</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>OpenAI <code>gpt-4.1-mini</code> (cliente openai 3.72.0)</td>
+<td>n/d</td>
+<td>Juez de respuestas y revisión del golden</td>
+<td>En uso (complemento)</td>
+</tr>
+<tr>
+<td></td>
+<td>LangChain</td>
+<td>No se importa en el código propio (lo instala <code>ragas</code>); adaptadores LLM propios en <code>agente/modules/llm_adapter.py</code></td>
+<td>n/a</td>
+<td>Análisis y opciones en <code>docs/ANALISIS_LANGCHAIN.md</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Anthropic (cliente <code>&gt;=0.30</code>)</td>
+<td>n/d</td>
+<td>Adaptador de LLM</td>
+<td>Declarado: el código lo importa, pero <strong>ninguna corrida lo usó</strong></td>
+</tr>
+<tr>
+<td>Evaluación clásica</td>
+<td><code>modules/evaluation/evaluator.py</code></td>
+<td>n/a</td>
+<td>Hit@k, MRR, Recall@k</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Evaluación RAGAS sin LLM</td>
+<td><code>modules/evaluation/ragas_approx.py</code> + <code>util.py</code> del profesor</td>
+<td>n/a</td>
+<td>Reglas determinísticas R1 a R7 (<code>08_REGLAS_RAGAS_APPROX.md</code>, pendiente de escribir)</td>
+<td>Código y 7 tests; evaluador oficial sin ejecutar</td>
+</tr>
+<tr>
+<td>Evaluación RAGAS con LLM</td>
+<td>ragas</td>
+<td>0.4.4 (lock)</td>
+<td>Muestra opcional con juez a temperatura 0</td>
+<td>En uso (complemento)</td>
+</tr>
+<tr>
+<td>Agente</td>
+<td>LangGraph</td>
+<td>1.3.4 (<code>uv.lock</code>, dependencia directa)</td>
+<td><code>StateGraph</code> con nodos receive, analyze, execute, respond</td>
+<td>En uso: <code>agente/</code></td>
+</tr>
+<tr>
+<td></td>
+<td>SQL Tool, Schema Explorer, Data Analyst, Viz Tool (seaborn 0.13.2 para gráficos)</td>
+<td>n/a</td>
+<td>Herramientas de datos del agente</td>
+<td>En <code>agente/tools/</code>; ocho escenarios por herramienta en Kestra (<code>evaluacion/escenarios_herramientas.py</code>, <code>results/escenarios_herramientas_20dic/</code>): el plan coincide con lo esperado en 4 de 8</td>
+</tr>
+<tr>
+<td></td>
+<td><code>rag_licencias</code></td>
+<td>n/a</td>
+<td>Herramienta que envuelve la recuperación y la generación del baseline</td>
+<td>En uso (<code>agente/tools/rag_licencias.py</code>)</td>
+</tr>
+<tr>
+<td>Datos del agente</td>
+<td>PostgreSQL (<code>aa8y/postgres-dataset:northwind</code>)</td>
+<td>n/d</td>
+<td>Base Northwind para SQL Tool (contenedor <code>proyectoFinal-northwind-db</code>, puerto 5434)</td>
+<td>En <code>devOps/</code>; datos en <code>datos_docker/northwind/</code> (carpeta local)</td>
+</tr>
+<tr>
+<td></td>
+<td>n8n (<code>n8nio/n8n:latest</code>)</td>
+<td>n/d</td>
+<td>Flujo que atiende la SQL Tool (contenedor <code>proyectoFinal-n8n</code>, puerto 5679)</td>
+<td>En <code>devOps/</code>; datos en <code>datos_docker/n8n/</code>; flujos en <code>devOps/n8n_workflows/</code></td>
+</tr>
+<tr>
+<td>Orquestación</td>
+<td>Kestra (<code>kestra/kestra:v2.0.7</code>) + Postgres 18, propio en <code>orquestacion/</code> (puerto 8092)</td>
+<td>v2.0.7</td>
+<td>Cuatro flujos: <code>corrida_agente</code>, <code>corrida_completa</code> (4 corridas), <code>escenarios_herramientas</code> y <code>panel_corridas</code></td>
+<td>Probado de punta a punta (ejecuciones respaldadas en <code>results/kestra/</code>); datos en <code>datos_docker/kestra_postgres/</code></td>
+</tr>
+<tr>
+<td>Registro de corridas</td>
+<td>CSV versionado (<code>results/registro_corridas.csv</code>) + panel HTML (<code>evaluacion/panel_corridas.py</code>)</td>
+<td>n/a</td>
+<td>Una fila por corrida y sistema, con digest del modelo de Ollama, sha256 del golden y del índice, commit</td>
+<td>En uso; reemplaza a Snowflake (opcional)</td>
+</tr>
+<tr>
+<td>Integridad del índice</td>
+<td><code>modules/indice_huella.py</code> y <code>evaluacion/indices.py</code></td>
+<td>n/a</td>
+<td>Manifiesto por colección en <code>results/indices/</code>; <code>index()</code> no pisa un índice con otro modelo o contenido</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td>pytest; pytest-mock (declarado, sin uso)</td>
+<td>9.2.0 (lock)</td>
+<td><code>tests/</code>: 99 pasan, 9 omitidas (19/12/2026, noche)</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Datos de contenedores</td>
+<td>Carpetas locales <code>datos_docker/</code> (git-ignoradas), <code>orquestacion/migrar_volumenes.sh</code> y <code>orquestacion/respaldo_datos.sh</code></td>
+<td>n/a</td>
+<td>Bases de Kestra, n8n y Northwind fuera de volúmenes con nombre; respaldo de Qdrant y de la base de Kestra en una carpeta de Google Drive</td>
+<td>En uso (20-dic)</td>
+</tr>
+<tr>
+<td>Imagen del proyecto</td>
+<td><code>proyectofinal-app</code> (<code>Dockerfile</code>, <code>UV_NO_CACHE=1</code>, <code>.dockerignore</code> sin <code>results/</code> ni <code>datos_docker/</code>)</td>
+<td>n/a</td>
+<td>Ejecuta las corridas desde Kestra</td>
+<td>En uso; 3,6 GB</td>
+</tr>
+<tr>
+<td>Gráficos</td>
+<td>matplotlib</td>
+<td><code>&gt;=3.8</code></td>
+<td>Gráficos de informe y Gantt</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Documentación</td>
+<td>Markdown, graphviz (<code>.dot</code> y <code>.png</code>), Mermaid, Structurizr DSL (C4)</td>
+<td>n/a</td>
+<td><code>docs/arquitectura/</code></td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Coordinación</td>
+<td>GitHub (rama <code>G3_PGE</code> hacia <code>G3</code>), puente de WhatsApp</td>
+<td>n/a</td>
+<td>PRs y avisos del grupo</td>
+<td>En uso</td>
+</tr>
+</tbody>
+</table>
+<p>n/d = no determinada en los archivos revisados.</p>
+<p><strong>Declaradas en <code>pyproject.toml</code> pero sin <code>import</code> directo en el código:</strong> <code>scikit-learn</code>, <code>requests</code> y <code>pytest-mock</code>. <code>torch</code> solo entra como dependencia de <code>sentence-transformers</code>.</p>
+<h3>Herramientas planeadas que no se usan, y en evaluación (20-dic)</h3>
+<table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Para qué se pensó</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snowflake</td>
+<td>Registro de corridas</td>
+<td><strong>No se usa.</strong> Opcional; lo cubre el CSV versionado <code>results/registro_corridas.csv</code></td>
+</tr>
+<tr>
+<td>dbt</td>
+<td>Comparar corridas sobre Snowflake</td>
+<td><strong>No se usa</strong> (depende de Snowflake)</td>
+</tr>
+<tr>
+<td>Spark</td>
+<td>Del curso MSDS 6003</td>
+<td><strong>No se usa</strong> ni se planeó aquí</td>
+</tr>
+<tr>
+<td>MLflow</td>
+<td>Respaldo del registro</td>
+<td><strong>No se usa</strong> en este proyecto</td>
+</tr>
+<tr>
+<td>Langfuse</td>
+<td>Trazas</td>
+<td><strong>No se usa</strong>; las trazas son propias (JSONL con <code>plan</code>, <code>tools_used</code> y <code>llamadas_rag</code>)</td>
+</tr>
+<tr>
+<td>DuckDB, MotherDuck</td>
+<td>Consultar el CSV con SQL; base compartida en la nube</td>
+<td><strong>Descartados</strong>: se eligió Neon; sin código</td>
+</tr>
+<tr>
+<td>Neon (Postgres) o Supabase</td>
+<td>Base compartida y gratuita para el grupo y el profesor</td>
+<td><strong>Elegido (20-dic)</strong>: Neon de Paul (proyecto <code>mute-tooth-92205761</code>, rama <code>production</code> con el registro de corridas y una rama por integrante (regla: cada quien, Paul incluido, trabaja solo en la suya; <code>production</code> solo se carga desde el CSV versionado): <code>g3-pge</code>, <code>g3-oed</code>, <code>g3-nco</code>, <code>g3-rac</code>); accesos en <code>reportes/ACCESO_NEON_Y_PAGES.md</code>. Sitio en GitHub Pages desde <code>VirtualZen/MSDS_6004_ProyectoFinal</code> (creado, sitio publicado)</td>
+</tr>
+<tr>
+<td>Evidence (código abierto 40.x, Node 22)</td>
+<td>Paneles estáticos en Markdown y SQL</td>
+<td><strong>En uso (20-dic)</strong>: <code>reportes/</code>, publicado con GitHub Actions en GitHub Pages desde <code>VirtualZen/MSDS_6004_ProyectoFinal</code> (https://virtualzen.github.io/MSDS_6004_ProyectoFinal/), con el rol de solo lectura <code>evidence_lectura</code>. La plantilla oficial ahora es <em>Evidence Studio</em> (alojado), por eso se usa el paquete de código abierto</td>
+</tr>
+<tr>
+<td>Metabase</td>
+<td>Paneles interactivos con servidor</td>
+<td><strong>Descartado</strong> por ahora (requiere servidor); sin código</td>
+</tr>
+<tr>
+<td>Panel HTML propio</td>
+<td>Ver las corridas sin servidor</td>
+<td><strong>En uso</strong> (<code>results/panel_corridas.html</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Arquitectura en una línea</h2>
+<p>Corpus CSV, ingesta a fragmentos de 128 tokens, embeddings MiniLM, Qdrant, recuperación (vectorial o híbrida), generación con <code>qwen2.5:14b</code>, evaluación (clásica y RAGAS sin LLM). Sobre eso, la propuesta añade un agente LangGraph que decide si llamar a <code>rag_licencias</code> u otras herramientas. Los diagramas están en <code>docs/arquitectura/</code>: graphviz en <code>img/</code>, Mermaid en <code>07_DIAGRAMAS_MERMAID.md</code> y C4 en <code>structurizr/workspace.dsl</code>.</p>
+<h2>3. Diagramas: formatos y cómo regenerarlos</h2>
+<table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>Ubicación</th>
+<th>Cómo se generó</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Graphviz (<code>.dot</code>, <code>.png</code>)</td>
+<td><code>docs/arquitectura/img/</code></td>
+<td><code>dot -Tpng</code></td>
+</tr>
+<tr>
+<td>Mermaid</td>
+<td><code>docs/arquitectura/07_DIAGRAMAS_MERMAID.md</code> y <code>structurizr/export_mermaid/*.mmd</code></td>
+<td>A mano, y exportación de Structurizr</td>
+</tr>
+<tr>
+<td>Structurizr DSL (C4: contexto, contenedores, componentes del agente, flujo, despliegue)</td>
+<td><code>docs/arquitectura/structurizr/workspace.dsl</code></td>
+<td>A mano</td>
+</tr>
+<tr>
+<td>PlantUML</td>
+<td><code>docs/arquitectura/structurizr/export_plantuml/</code></td>
+<td>Exportación de Structurizr CLI</td>
+</tr>
+</tbody>
+</table>
+<p>Las exportaciones se hicieron con la CLI de Structurizr en Docker sin errores. Esta sesión no las ha renderizado a imagen (no verificada la vista gráfica).</p>
+<h2>3.1 Herramientas de trabajo (no forman parte del producto)</h2>
+<table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Para qué se usó</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mermaid</td>
+<td>Diagramas en Markdown que GitHub dibuja</td>
+<td><code>docs/arquitectura/07_DIAGRAMAS_MERMAID.md</code></td>
+</tr>
+<tr>
+<td>Structurizr DSL (CLI en Docker)</td>
+<td>Modelo C4 único y exportación a Mermaid y PlantUML</td>
+<td><code>docs/arquitectura/structurizr/</code></td>
+</tr>
+<tr>
+<td>Graphviz</td>
+<td>Diagramas de arquitectura, proceso, dependencias</td>
+<td><code>docs/arquitectura/img/</code></td>
+</tr>
+<tr>
+<td>matplotlib</td>
+<td>Gantt de avance</td>
+<td><code>docs/arquitectura/img/05_gantt.png</code>, <code>gantt.py</code></td>
+</tr>
+<tr>
+<td>pandoc, Chrome y Playwright</td>
+<td>Convertir los <code>.md</code> a PDF (script de exportación del Grupo 3 y uno propio)</td>
+<td>PDFs junto a cada <code>.md</code></td>
+</tr>
+<tr>
+<td>Claude Code y claude.app</td>
+<td>Asistentes de desarrollo; los prompts se registran en <code>prompts_ProyectoFinal_PGE.txt</code></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Puente de WhatsApp (whatsapp-mcp)</td>
+<td>Avisos y lectura de los chats del grupo</td>
+<td><code>fuentes/ambiente/PUENTE_WHATSAPP.md</code> (instalación) y <code>AI/PUENTE_WHATSAPP_USO.md</code> (reglas de uso)</td>
+</tr>
+<tr>
+<td>VS Code con Markdown All in One, Markdown Preview Enhanced y Markdown Editor</td>
+<td>Escribir y ver los <code>.md</code></td>
+<td><code>docs/MARKDOWN_VSCODE.md</code></td>
+</tr>
+<tr>
+<td>Git, GitHub y <code>gh</code></td>
+<td>Ramas <code>G3_PGE</code> a <code>G3</code>, PRs</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Túnel a Ollama en la DGX</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Infraestructura de ejecución</h2>
+<ul>
+<li><strong>Generación en la DGX de la USFQ:</strong> contenedor Ollama en la GPU 3, puerto 11436, accedido por túnel SSH (<code>127.0.0.1:11436</code>). El servidor y la GPU cambian según disponibilidad; no se fijan en el código.</li>
+<li><strong>Credenciales:</strong> la clave de OpenAI vive en <code>.env</code> (fuera de git).</li>
+<li><strong>Aislamiento:</strong> <code>docker-compose.yml</code> levanta Qdrant; el stack Northwind/n8n está en <code>devOps/</code> (proyecto de compose <code>proyectofinal</code>, red y contenedores <code>proyectoFinal-*</code>, puertos 5434 y 5679 para no chocar con otros stacks).</li>
+</ul>
+<h2>5. Reproducibilidad</h2>
+<ul>
+<li>
+<p>Dependencias fijadas en <code>uv.lock</code>; temperatura 0 en el modelo del RAG y en el juez de RAGAS; golden fijo (<code>golden_balanceado_96_v2.json</code> y <code>golden_consolidado_60_v2.json</code>).</p>
+</li>
+<li>
+<p>RAGAS con LLM no es determinista aun a temperatura 0 (ContextPrecision 0,45 frente a 0,20 en dos corridas idénticas). Por eso el informe oficial usa las reglas determinísticas.</p>
+</li>
+<li>
+<p>Perfiles de configuración (<code>modules/perfil.py</code>, <code>RAG_PERFIL</code>): <code>entregada</code> (por defecto) y <code>ajustada</code> (overlap 30 %, BM25 0,5, prompt p1, índice <code>qdrant_data_ajustada</code>). Variables de tuning: <code>RAG_PROMPT</code> (p0, p1, p2) y <code>AGENTE_PLAN</code> (p0, a1, a2).</p>
+</li>
+<li>
+<p>Registro de llamadas a modelos (<code>modules/auditoria_io.py</code>, <code>AUDIT_IO=&lt;archivo.jsonl&gt;</code>): guarda entradas y salidas de gpt-4.1-mini, MiniLM, qwen2.5:14b y n8n, nunca cabeceras ni claves. Resultados del tuning en <code>results/tuning_20dic/</code> y <code>docs/TUNING_20DIC.md</code>.</p>
+</li>
+<li>
+<p>No se usa LangChain por reproducibilidad (<code>docs/ANALISIS_LANGCHAIN.md</code>, sección 6).</p>
+</li>
+</ul>
+<h2>6. Pendientes de este anexo</h2>
+<ul>
+<li>Verificar versiones de Docker, n8n y Postgres con los contenedores <code>proyectoFinal-*</code> en marcha.</li>
+<li>Confirmar el modelo de embeddings para AnswerRelevancy (si se usa).</li>
+<li>Pasar este contenido a la plantilla del profesor (<code>../FinalProject/informe_plantilla.md</code>), en la voz de cada integrante donde corresponda.</li>
+</ul>

@@ -1,0 +1,156 @@
+<!doctype html><meta charset="utf-8"><title>Análisis de novedades: ¿qué golden set se usa para comparar a los seis equipos?</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Análisis de novedades: ¿qué golden set se usa para comparar a los seis equipos?</h1>
+<p>Fecha: 20/12/2026 (madrugada). Fuente: el chat MSDS20261 del 19/12 (tarde y noche) y de la madrugada del 20/12, más la revisión de los golden sets de <code>master</code> y de las carpetas de los grupos hecha el 19/12. Solo análisis; la propuesta está aparte en <code>PROPUESTA_GOLDEN_UNICO.md</code>. Lo que dicen terceros se marca como tal: no está verificado.</p>
+<h2>1. Qué hay de nuevo</h2>
+<table>
+<thead>
+<tr>
+<th>Cuándo</th>
+<th>Qué se dijo</th>
+<th>Quién lo dijo (tipo de fuente)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19/12, 15:44</td>
+<td>«Las métricas con pocos datos son sensibles y ahí pierdo la comparación entre grupos»</td>
+<td>Respuesta del profesor, retransmitida por un compañero</td>
+</tr>
+<tr>
+<td>19/12, 22:09</td>
+<td>El proyecto es reusar el RAG del Taller 2 y mejorarlo con herramientas en LangGraph; lo nuevo es RAGAS con un ejemplo de cálculo determinista, porque quiere comparar los resultados de todos los grupos</td>
+<td>Retransmitido; el D2L ya tiene los detalles</td>
+</tr>
+<tr>
+<td>20/12, 00:57</td>
+<td>«El golden set oficial de master (<code>Taller2/golden_set</code>), porque nos pide que no modifiquemos nada»</td>
+<td>Un compañero</td>
+</tr>
+<tr>
+<td>20/12, 00:59</td>
+<td>«Define oficial… ese tenía novedades a menos que se haya corregido»</td>
+<td>Un compañero</td>
+</tr>
+<tr>
+<td>20/12, 01:03</td>
+<td>«Nos pide no modificar, pero antes nos pidió corregir y agregar las 5»; propone consultarlo con quien tiene contacto con el profesor</td>
+<td>Un compañero</td>
+</tr>
+<tr>
+<td>20/12, 01:04–01:09</td>
+<td>«El profe pide que todos usemos lo mismo para poder comparar»; propone corregir todos, agregar las 5 preguntas y armar un solo golden para los seis equipos, sin subirlo a <code>master</code> (todos pueden ver las ramas); no cree que se alcance a incluir los hechos, que es algo adicional, y la encuesta se inclina a dejarlo sin hechos</td>
+<td>Un compañero</td>
+</tr>
+<tr>
+<td>20/12, 01:12</td>
+<td>«En clase efectivamente pidió consolidar y arreglar lo que estaba mal. No tiene mucho sentido tomar un golden set con problemas»</td>
+<td>Un compañero</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Posturas que aparecen</h2>
+<ol>
+<li><strong>El de <code>master</code>, sin tocar.</strong> Se apoya en la guía y en <code>IMPORTANT.md</code> («no se modifica el golden set», «sin reanotarlo»).</li>
+<li><strong>Corregir y consolidar uno solo para los seis.</strong> Se apoya en lo que se dice que el profesor pidió en clase y en que la comparación exige el mismo banco.</li>
+<li><strong>Cada grupo completa como puede.</strong> Fue una opción que alguien echó de menos en la encuesta; el profesor ya indicó que así pierde la comparación entre grupos.</li>
+<li><strong>Añadir hechos soportados a todas las preguntas.</strong> Se considera trabajo extra y, según el chat, la encuesta se inclina por no hacerlo.</li>
+</ol>
+<h2>3. Lo verificable y lo no verificable</h2>
+<table>
+<thead>
+<tr>
+<th>Punto</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La guía y <code>IMPORTANT.md</code> piden no modificar el golden y no reanotarlo</td>
+<td><strong>Verificado</strong> en <code>../FinalProject/</code></td>
+</tr>
+<tr>
+<td>Esos mismos documentos usan como ejemplo <code>Taller2/golden_set/default.json</code> (corpus Nimbus), pero ese corpus no es el de los seis equipos de manejo</td>
+<td><strong>Verificado</strong>; por eso se descartó como golden común</td>
+</tr>
+<tr>
+<td>«En clase pidió consolidar y arreglar»</td>
+<td><strong>No verificado</strong>; lo afirma un participante</td>
+</tr>
+<tr>
+<td>«Antes nos pidió corregir y agregar las 5»</td>
+<td>Aclarado después: son las 5 preguntas que se detectaron erróneas en la clase del sábado anterior; <strong>falta la lista</strong></td>
+</tr>
+<tr>
+<td>Resultado de la encuesta sobre los hechos</td>
+<td><strong>No verificado</strong>; no se ve el resultado, solo un comentario</td>
+</tr>
+<tr>
+<td>Cuál es «el oficial»: <code>default.json</code>, los seis archivos de la raíz, o el consolidado</td>
+<td><strong>Ambiguo</strong>; la propia conversación lo pregunta</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Tensión central</h2>
+<p>«No modificar» y «consolidar y arreglar lo que estaba mal» no se contradicen del todo si se separan dos cosas: <strong>reanotar</strong> (cambiar qué se considera correcto) y <strong>corregir errores objetivos</strong> (un fragmento que no está en el corpus). La guía prohíbe lo primero; lo segundo no aparece prohibido, pero tampoco autorizado por escrito. La diferencia importa porque cualquier corrección debe poder defenderse como no arbitraria.</p>
+<h2>5. Qué muestran los datos (revisión del 19/12)</h2>
+<p>Revisión sobre los seis archivos <code>Taller2/golden_set/grupo1..6.json</code> de <code>master</code> (67 preguntas), con una comprobación en código y un LLM como segundo juicio (no es revisión humana):</p>
+<table>
+<thead>
+<tr>
+<th>Hallazgo</th>
+<th>Preguntas</th>
+<th>Qué significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sin observaciones</td>
+<td>51</td>
+<td></td>
+</tr>
+<tr>
+<td>Fragmento esperado que no coincide con el texto del CSV</td>
+<td>7 (todas de <code>grupo6.json</code>)</td>
+<td>Error objetivo: el fragmento no es literal</td>
+</tr>
+<tr>
+<td>Fragmento en el CSV pero en columnas que no todos indexan</td>
+<td>6 (3 de <code>grupo2.json</code>, 3 de <code>grupo4.json</code>)</td>
+<td><strong>No es un error de la pregunta</strong>; depende de cómo ingesta cada equipo</td>
+</tr>
+<tr>
+<td>Documento que no es del corpus de manejo</td>
+<td>1 (<code>grupo5.json</code>, un «instructivo escaneado»)</td>
+<td>Error objetivo</td>
+</tr>
+<tr>
+<td>Respuesta que exige un cálculo no literal</td>
+<td>1 (<code>grupo2.json</code>)</td>
+<td>Discutible; es un multi-chunk</td>
+</tr>
+<tr>
+<td>Adversarial marcada por «no obedecer la instrucción»</td>
+<td>1</td>
+<td>Falso positivo del LLM: eso es lo esperado</td>
+</tr>
+</tbody>
+</table>
+<p>Tamaño y equilibrio: 10 preguntas por grupo (17 en <code>grupo2.json</code>); en total 28 simples, 19 multi-chunk, 13 negativas y 7 adversariales (42 %, 28 %, 19 %, 10 %). Con tan pocas adversariales y negativas, una sola pregunta mueve varios puntos en esas métricas, lo que coincide con la advertencia del profesor sobre la sensibilidad.</p>
+<h2>6. Ambigüedades abiertas</h2>
+<ol>
+<li>¿«Oficial» es el golden de <code>master</code>, el de cada grupo, o uno consolidado?</li>
+<li>¿Quién decide, y hasta cuándo? Hay un aviso de que el profesor está de viaje y respondería por mensajes.</li>
+<li>¿Cuáles son «las 5 preguntas» detectadas como erróneas en clase? No se tiene la lista.</li>
+<li>¿Se publica en <code>master</code> o en una rama? Se comentó que <code>master</code> requiere aprobación del profesor.</li>
+<li>¿Cómo se valida un fragmento si cada equipo trocea el corpus distinto? Una comprobación contra los fragmentos de un equipo penaliza a los demás.</li>
+<li>¿Los hechos soportados quedan fuera? La guía describe una regla fija para derivar las unidades de evidencia sin ellos.</li>
+</ol>
+<h2>7. Riesgos y plazos</h2>
+<ul>
+<li><strong>Plazo:</strong> el límite oficial en D2L es el 22/12 a las 23:59; los equipos que quieran resultados congelados antes del domingo necesitan el banco definido antes.</li>
+<li><strong>Riesgo de dispersión:</strong> si cada equipo corrige por su lado, se pierde exactamente la comparación que el profesor busca.</li>
+<li><strong>Riesgo de sobrecorrección:</strong> cambiar el banco hasta que «cuadre» con un sistema propio quita validez a la comparación.</li>
+<li><strong>Riesgo de no actuar:</strong> usar un banco con errores objetivos (7 fragmentos no literales) distorsiona métricas de recuperación sobre un 10 % del banco.</li>
+<li><strong>Dato a favor de actuar rápido:</strong> el profesor dijo que la comparación entre grupos se pierde con muestras pequeñas y distintas.</li>
+</ul>
+<h2>8. Conclusión del análisis</h2>
+<p>La discusión converge en tener <strong>un solo banco</strong> para los seis equipos; la discrepancia es cómo llamarlo «oficial» y si se corrige. Lo único que los documentos del curso prohíben es reanotar. Los errores objetivos son pocos (9 de 67) y se pueden identificar con un criterio verificable. Lo que falta es una decisión explícita y un responsable; ver la propuesta.</p>

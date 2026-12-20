@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8"><title>Estructura del Proyecto Final y cómo levantar el entorno</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Estructura del Proyecto Final y cómo levantar el entorno</h1>
+<p>Proyecto Final del Grupo 3 (MSDS 6004), entrega 21–22 de diciembre de 2026. Los cambios del proyecto se hacen solo en esta
+carpeta. Reglas del grupo: <a href="../AI/REGLAS.md">AI/REGLAS.md</a>. Requisito oficial y cómo lo cumplimos:
+<a href="./arquitectura/05_REQUISITO_OFICIAL_Y_CONTRADICCIONES.md">arquitectura/05_REQUISITO_OFICIAL_Y_CONTRADICCIONES.md</a> y
+<a href="PLAN.html">PLAN.md</a>.</p>
+<h2>Qué hay aquí</h2>
+<table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modules/</code></td>
+<td>Código del RAG: ingesta, recuperación (incluye <code>reordenador.py</code>), generación y evaluación (<code>ragas_approx.py</code>)</td>
+</tr>
+<tr>
+<td><code>agente/</code></td>
+<td>Agente LangGraph con herramientas: <code>rag_licencias</code>, SQL Tool, Schema Explorer, Data Analyst y Viz Tool</td>
+</tr>
+<tr>
+<td><code>docs/VALIDACION_TEST_Y_FUGAS.md</code></td>
+<td>Hiperparámetros ajustados en el post mortem, corrida del golden de test y auditoría de fugas</td>
+</tr>
+<tr>
+<td><code>docs/ANALISIS_LANGCHAIN.md</code></td>
+<td>Si hace falta LangChain: ganancias, pérdidas y opciones</td>
+</tr>
+<tr>
+<td><code>docs/DIAGRAMAS_PF.md</code></td>
+<td>Diagramas de dependencias, estado por integrante y flujo de ramas (<code>.mmd</code>, PNG y SVG; equivalentes a los del Taller 3)</td>
+</tr>
+<tr>
+<td><code>datos_docker/</code></td>
+<td>Datos locales de los contenedores (Kestra, n8n, Northwind); ignorada por git; ver <a href="RESTAURAR_AMBIENTE.html">RESTAURAR_AMBIENTE</a></td>
+</tr>
+<tr>
+<td><code>reportes/</code></td>
+<td>Paneles con Evidence de código abierto: origen <code>registro</code> (CSV, sin credenciales) y origen <code>neon</code> (conectado al Neon de Paul); guía de accesos en <a href="../reportes/ACCESO_NEON_Y_PAGES.md">ACCESO_NEON_Y_PAGES</a>; ver su <a href="../reportes/README.md">README</a></td>
+</tr>
+<tr>
+<td><code>orquestacion/</code></td>
+<td>Kestra propio (puerto 8092): flujos <code>corrida_agente</code>, <code>corrida_completa</code>, <code>escenarios_herramientas</code> y <code>panel_corridas</code>, <code>respaldo_kestra.py</code>, <code>respaldo_datos.sh</code> y <code>migrar_volumenes.sh</code>; ver su <a href="../orquestacion/README.md">README</a></td>
+</tr>
+<tr>
+<td><code>devOps/</code></td>
+<td>Stack de Northwind y n8n para la SQL Tool (contenedores <code>proyectoFinal-*</code>, puertos 5434 y 5679)</td>
+</tr>
+<tr>
+<td><code>ingest.py</code>, <code>query.py</code>, <code>comparar_llm.py</code>, <code>benchmark_backends.py</code></td>
+<td>Programas de línea de comandos</td>
+</tr>
+<tr>
+<td><code>evaluacion/</code></td>
+<td>Corridas y evaluación: <code>correr.py</code>, <code>correr_agente.py</code>, <code>evaluar_oficial.py</code>, <code>juez_llm.py</code>, <code>metricas.py</code>, <code>auditar_respuestas.py</code>, <code>comun.py</code>, <code>orquestar_corrida.py</code>, <code>proveniencia.py</code>, <code>registro_corridas.py</code>, <code>panel_corridas.py</code>, <code>indices.py</code></td>
+</tr>
+<tr>
+<td><code>experimentos/</code></td>
+<td>Umbral de coseno, barrido, idempotencia, embeddings, combinaciones, ingesta de columnas</td>
+</tr>
+<tr>
+<td><code>golden_set/</code></td>
+<td>Bancos (60 y 96 preguntas y sus <code>_v2</code>, test de 40), construcción y revisión</td>
+</tr>
+<tr>
+<td><code>results/</code></td>
+<td>Resultados de las corridas; <code>registro_corridas.csv</code> y <code>panel_corridas.html</code> (registro y panel), <code>indices/</code> (manifiestos de Qdrant); los del post mortem están en <code>results/post_mortem/</code></td>
+</tr>
+<tr>
+<td><code>dataset/</code>, <code>tests/</code></td>
+<td>Corpus y pruebas</td>
+</tr>
+<tr>
+<td><code>fuentes/</code></td>
+<td>Material del profesor sin modificar: <code>instrucciones/</code> (enunciado del Taller 2); el requisito vigente y <code>util.py</code> están en <code>_Soluciones/Grupo3/FinalProject/</code>, <code>ambiente/</code> (incluye el <a href="../fuentes/ambiente/PUENTE_WHATSAPP.md">puente de WhatsApp</a> del grupo)</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Documentación del grupo: <a href="PLAN.html">PLAN.md</a>, <a href="./arquitectura/">arquitectura</a>, <a href="ANEXO_TECNICO.html">anexo técnico</a>, <a href="AMBIENTE_FINAL.html">ambiente final</a>, <a href="experimentos_post_mortem.html">experimentos</a>, <a href="herramientas_evaluacion.html">herramientas</a>, <a href="proceso_golden_set.html">proceso del golden set</a>, <a href="trazabilidad_migracion.html">trazabilidad de la migración</a>, <a href="verificacion_ejecucion.html">verificación de ejecución</a>, <a href="MARKDOWN_VSCODE.html">Markdown en VS Code</a></td>
+</tr>
+<tr>
+<td><code>AI/</code></td>
+<td>Relevo entre asistentes (Claude Code, Claude.app y otros): estado, reglas y uso del puente de WhatsApp</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code>, <code>uv.lock</code></td>
+<td>Entorno propio con <code>uv</code></td>
+</tr>
+<tr>
+<td><code>Dockerfile</code>, <code>docker-compose.yml</code></td>
+<td>Imagen del RAG y Qdrant como servidor (<code>docker compose up -d qdrant</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Planes y prompts del proyecto están en la carpeta superior (<code>_Soluciones/Grupo3/</code>): <code>plan_ProyectoFinal_G3.txt</code>,
+<code>plan_ProyectoFinal_PGE.txt</code>, <code>prompts_ProyectoFinal_G3.txt</code> y <code>prompts_ProyectoFinal_PGE.txt</code>.</p>
+<h2>Cómo levantar el entorno</h2>
+<p>Requiere <a href="https://docs.astral.sh/uv/">uv</a> (macOS: <code>brew install uv</code>). Desde la raíz de esta carpeta:</p>
+<pre><code class="language-sh">uv sync
+cp .env.example .env
+</code></pre>
+<p>Se crea <code>.venv</code> con Python 3.13 y las versiones de <code>uv.lock</code>. Después se completan en <code>.env</code> las claves del backend de LLM
+que se vaya a usar (el archivo no se sube a git). No hacen falta claves para las pruebas ni para la recuperación sin LLM.</p>
+<pre><code class="language-sh">uv run pytest -q
+uv run python ingest.py
+uv run python query.py --help
+uv run python experimentos/umbral_coseno.py
+</code></pre>
+<p>Las bases vectoriales locales (<code>qdrant_data*/</code>) se generan al ingerir y están en <code>.gitignore</code>.
+Las dependencias nuevas se agregan con <code>uv add &lt;paquete&gt;</code> desde la raíz de esta carpeta.</p>
+<p>Para el agente con la SQL Tool, levantar el stack de <code>devOps/</code> (ver <code>devOps/DevOps_Setup1.md</code>) y definir en <code>.env</code> las
+variables <code>N8N_SQL_WEBHOOK_URL</code> y <code>POSTGRES_*</code> (hay un ejemplo en <code>devOps/.env.example</code>).</p>
+<h2>Añadidos del 20-dic (tuning y registro de llamadas)</h2>
+<table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modules/perfil.py</code></td>
+<td>Perfiles <code>entregada</code> / <code>ajustada</code> (<code>RAG_PERFIL</code>)</td>
+</tr>
+<tr>
+<td><code>modules/auditoria_io.py</code></td>
+<td>Registro de entradas y salidas de modelos (<code>AUDIT_IO</code>)</td>
+</tr>
+<tr>
+<td><code>golden_set/construir_pruebas_v3.py</code>, <code>golden_pruebas_v3.json</code>, <code>golden_pruebas_v4.json</code></td>
+<td>Bancos retenidos nuevos</td>
+</tr>
+<tr>
+<td><code>experimentos/tuning_protocolo.py</code>, <code>indexar_perfil.py</code>, <code>resumen_tuning.py</code></td>
+<td>Tuning con bancos retenidos</td>
+</tr>
+<tr>
+<td><code>results/tuning_20dic/</code>, <code>results/auditoria_io_20dic/</code></td>
+<td>Resultados del tuning y registro de llamadas</td>
+</tr>
+<tr>
+<td><code>docs/TUNING_20DIC.md</code></td>
+<td>Protocolo, resultados y decisiones pendientes</td>
+</tr>
+<tr>
+<td><code>reportes/etl/generar_sitio.py</code>, <code>reportes/etl/publicar_pages.sh</code></td>
+<td>Genera y publica las páginas de estado, diagramas, resultados, informe y documentación del sitio</td>
+</tr>
+</tbody>
+</table>

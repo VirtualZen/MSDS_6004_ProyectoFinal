@@ -1,0 +1,203 @@
+<!doctype html><meta charset="utf-8"><title>Validación con el banco de test, tuning y posibles fugas</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Validación con el banco de test, tuning y posibles fugas</h1>
+<p>Estado: <strong>20-dic-2026.</strong> Responde tres dudas: ¿hubo ajuste de hiperparámetros?, ¿se corrió un conjunto de prueba?, ¿hay fugas o sesgos?
+Datos: <code>results/auditoria_fugas_20dic/auditoria.json</code> (script <code>evaluacion/auditoria_fugas.py</code>), <code>results/corrida_20dic_test_v2_*</code> y <code>results/registro_corridas.csv</code>.</p>
+<h2>1. Qué ajuste de hiperparámetros se hizo (post mortem del Taller 2)</h2>
+<p>Sí se hizo, pero <strong>solo sobre la recuperación y sobre el mismo banco con el que después se reportan las cifras</strong> (el de 96, 72 con respuesta). Detalle y comandos en
+<code>docs/experimentos_post_mortem.md</code> y <code>results/post_mortem/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Experimento</th>
+<th>Qué varió</th>
+<th>Resultado sobre el banco de 96</th>
+<th>Se aplicó a la configuración final</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Barrido de un factor a la vez</td>
+<td>Tokens por fragmento (64 a 128), overlap (0 a 40 %), k (1 a 10), peso de BM25 (0 a 1)</td>
+<td>Hit@5 entregado 0,903 (denso); mejor por separado 0,917 a 0,958</td>
+<td><strong>No</strong>: se mantuvo 128 tokens, overlap 20 %, k = 5, RRF 0,7/0,3</td>
+</tr>
+<tr>
+<td>200 combinaciones tokens × overlap × BM25</td>
+<td>Rejilla completa</td>
+<td>Las mejores llegan a 0,972; la entregada, 0,931</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Modelo de embeddings</td>
+<td>MiniLM frente a bge-m3</td>
+<td>bge-m3: 0,972 (denso) frente a 0,903</td>
+<td>No (cuesta 10 veces más por consulta y 2,3 GB)</td>
+</tr>
+<tr>
+<td>Umbral de coseno</td>
+<td>0,50 a 0,80, con validación cruzada</td>
+<td>AUC 0,92; el umbral 0,60 filtra 8 de 24 negativas sin perder preguntas</td>
+<td>No (guardrail de Ronnie, flag apagado)</td>
+</tr>
+<tr>
+<td>Idempotencia de la ingesta</td>
+<td>Tres formas de ingerir</td>
+<td>Solo <code>uuid5</code> es correcta en las dos pruebas</td>
+<td>Parcial (manifiesto de índice)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lo que no se hizo:</strong> ajuste del generador (prompt, temperatura, <code>k</code> que ve el LLM) ni del agente (prompt de planificación, herramientas); validación cruzada de la configuración
+elegida; y, hasta hoy, <strong>ninguna corrida con un banco que no se hubiera usado para elegir</strong>. Con 200 combinaciones sobre 72 preguntas, la mejor de la rejilla es optimista por
+selección: es una razón más para medir en un banco aparte.</p>
+<h2>2. El banco de test (<code>golden_set/golden_test_40_v2.json</code>)</h2>
+<ul>
+<li>36 preguntas: 9 simples, 9 multi-chunk, 8 adversariales y 10 negativas (26 con respuesta). Salió del borrador de 40 (v1) tras corregir 9 y descartar 4; las 21 generadas con Claude
+no las revisó una persona: las revisó <code>gpt-4.1-mini</code> contra el índice (34 ok, 2 por corregir; <code>results/revision_golden/</code>).</li>
+<li><strong>No se había usado en ninguna corrida</strong> (solo como entrada de <code>revisar_golden_openai.py</code>). La regla del grupo era correrlo una vez, al final, sin afinar con él.</li>
+<li>Corrida del 20-dic, <strong>una sola</strong> con la configuración congelada (<code>qwen2.5:14b</code>, temperatura 0, k = 5, índice de <code>results/indices/</code>): baseline, híbrido y agente con los dos recuperadores.
+<em>Nota de transparencia:</em> un primer intento de la generación directa usó el modelo por omisión de <code>correr.py</code> (<code>incept5/llama3.1-claude</code>) en vez de <code>qwen2.5:14b</code>; se descartó, se borró y se repitió con el modelo correcto antes de mirar ninguna cifra.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Sistema</th>
+<th>Banco</th>
+<th style="text-align:right">n</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">EM contiene</th>
+<th style="text-align:right">Abstention</th>
+<th style="text-align:right">Abstención indebida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>tuning 96</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">0,931</td>
+<td style="text-align:right">0,865</td>
+<td style="text-align:right">0,333</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,021</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td><strong>test 36</strong></td>
+<td style="text-align:right">36</td>
+<td style="text-align:right"><strong>0,731</strong></td>
+<td style="text-align:right">0,437</td>
+<td style="text-align:right">0,167</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,111</td>
+</tr>
+<tr>
+<td>Híbrido</td>
+<td>tuning 96</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">0,944</td>
+<td style="text-align:right">0,898</td>
+<td style="text-align:right">0,312</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,021</td>
+</tr>
+<tr>
+<td>Híbrido</td>
+<td><strong>test 36</strong></td>
+<td style="text-align:right">36</td>
+<td style="text-align:right"><strong>0,885</strong></td>
+<td style="text-align:right">0,560</td>
+<td style="text-align:right">0,167</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,000</td>
+</tr>
+<tr>
+<td>Agente (baseline)</td>
+<td>tuning 96</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">0,917</td>
+<td style="text-align:right">0,825</td>
+<td style="text-align:right">0,333</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,042</td>
+</tr>
+<tr>
+<td>Agente (baseline)</td>
+<td><strong>test 36</strong></td>
+<td style="text-align:right">36</td>
+<td style="text-align:right"><strong>0,731</strong></td>
+<td style="text-align:right">0,453</td>
+<td style="text-align:right">0,167</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,056</td>
+</tr>
+<tr>
+<td>Agente (híbrido)</td>
+<td><strong>test 36</strong></td>
+<td style="text-align:right">36</td>
+<td style="text-align:right"><strong>0,885</strong></td>
+<td style="text-align:right">0,552</td>
+<td style="text-align:right">0,167</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,056</td>
+</tr>
+</tbody>
+</table>
+<p>Hit@5 se calcula sobre las 26 preguntas con respuesta (cada una vale 3,8 puntos).</p>
+<p><strong>Lectura que sostienen los datos (sin conclusión del grupo):</strong></p>
+<ul>
+<li>Al pasar del banco de afinación al de test, el baseline baja 0,20 en Hit@5 y el híbrido 0,06. La brecha es consistente con cierto sobreajuste del baseline, pero también con que el banco de test es más difícil (ver 3) y con que n = 26.</li>
+<li>El orden entre sistemas se mantiene: el híbrido supera al baseline y el agente no supera al sistema directo con el mismo recuperador.</li>
+<li>La abstención ante negativas se mantiene en 1,000; la abstención indebida es baja.</li>
+<li>No se hizo un banco de test con revisión humana: sigue siendo una limitación.</li>
+</ul>
+<h2>3. Auditoría de fugas y sesgos (<code>auditoria_fugas.py</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Resultado</th>
+<th>Lectura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Similitud de preguntas test frente al banco de afinación (coseno, MiniLM)</td>
+<td>De 36: 2 con similitud ≥ 0,90 (máximo 0,905), 7 entre 0,80 y 0,90, 7 entre 0,70 y 0,80, 20 por debajo</td>
+<td>Hay 2 casi duplicadas; el resto es independiente en la redacción</td>
+</tr>
+<tr>
+<td>Banco de 60 frente al de 96</td>
+<td>60 de 60 con similitud ≥ 0,90</td>
+<td>El 60 es un subconjunto del 96: no son dos muestras independientes</td>
+</tr>
+<tr>
+<td>La pregunta aparece literal en el corpus</td>
+<td>0 de 96, 0 de 60, 0 de 36</td>
+<td>No hay copia literal de la pregunta; sí del fragmento esperado (26 de 26 en el banco de 96; 16 de 21 en el test)</td>
+</tr>
+<tr>
+<td>Cercanía de cada pregunta a la pregunta de examen de la que sale (solo fuentes de práctica)</td>
+<td>Banco de 96: mediana 0,85 (12 de 39 con ≥ 0,90); test: mediana 0,72 (n = 2)</td>
+<td>Las preguntas de afinación son paráfrasis cercanas de las del corpus; las de test lo son menos (pocas de este tipo). Es una causa probable de la brecha</td>
+</tr>
+<tr>
+<td>Preguntas o respuestas de los bancos dentro del código o de los prompts</td>
+<td>0 preguntas y 0 respuestas esperadas (se excluye la frase fija de abstención, que es el formato de las negativas y está en el prompt por diseño)</td>
+<td>No hay datos de los bancos en el prompt de generación ni en el código</td>
+</tr>
+<tr>
+<td>El LLM responde sin contexto</td>
+<td>EM contiene: 0,083 en afinación (0,069 en una corrida previa: una pregunta de diferencia por la variación de Ollama) y 0,000 en test; abstención sin contexto en negativas: 0,417 y 1,000</td>
+<td>El modelo casi no conoce los datos del corpus por sí mismo: la contaminación por entrenamiento del generador es baja. No se puede auditar el entrenamiento de MiniLM ni de <code>qwen2.5</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué no cubre:</strong> no hay forma de comprobar qué vio <code>qwen2.5:14b</code> ni MiniLM al entrenarse; el corpus es un manual público. La prueba sin contexto es una medida indirecta, no una garantía.</p>
+<h2>4. Riesgos que quedan y qué se recomienda</h2>
+<ol>
+<li>Reportar el banco de test como estimación de generalización y el de 96 como banco de afinación, con la brecha a la vista, y decir que n = 26 deja intervalos amplios.</li>
+<li>No volver a afinar con el banco de test. Si se quiere probar la mejor configuración de la rejilla (bge-m3 con BM25 0), correrla <strong>una vez</strong> sobre el test con la regla escrita antes de ver el resultado.</li>
+<li>Conseguir una revisión humana de una muestra del test (el informe puede declararla como limitación si no hay tiempo).</li>
+<li>Si se hace ajuste del generador o del agente, hacerlo en el banco de afinación y con un presupuesto fijo de pruebas.</li>
+</ol>

@@ -1,0 +1,212 @@
+<!doctype html><meta charset="utf-8"><title>Generación y validación de golden sets</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Generación y validación de golden sets</h1>
+<p>Los scripts de generación, fuentes, trazabilidad y bancos están en <code>golden_set/</code>.
+Los resultados de las pruebas post-entrega están en <code>results/post_mortem/</code>.
+Estos bancos responden a la observación post-entrega de que los golden sets eran pequeños y desbalanceados;
+el feedback formal del profesor llegó después (ver <code>feedback_profesor.md</code>, en <code>postmortem/</code> del Taller 2). No sustituyen los bancos de la entrega.</p>
+<h2>1. Materiales del golden set</h2>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>golden_consolidado_60.json</code></td>
+<td>Consolidado de los seis grupos: 24 simple / 18 multi-chunk / 12 negativo / 6 adversarial (proporción 4/3/2/1)</td>
+</tr>
+<tr>
+<td><code>golden_balanceado_96.json</code></td>
+<td>El consolidado + 36 preguntas sintéticas: 24 por tipo</td>
+</tr>
+<tr>
+<td><code>trazabilidad_consolidado.csv</code></td>
+<td>Por pregunta: grupo e id de origen, si se arregló y por qué; y las 2 excluidas</td>
+</tr>
+<tr>
+<td><code>trazabilidad_balanceado.csv</code></td>
+<td>Por pregunta sintética: semilla, vecino, λ, similitud y filas del corpus usadas</td>
+</tr>
+<tr>
+<td><code>construir_consolidado.py</code></td>
+<td>Arreglos declarados uno por uno (<code>ARREGLOS</code>, <code>EXCLUIDAS</code>)</td>
+</tr>
+<tr>
+<td><code>construir_balanceado.py</code></td>
+<td>Generación sintética (semilla 42)</td>
+</tr>
+<tr>
+<td><code>comun.py</code></td>
+<td>Carga del corpus y verificación automática</td>
+</tr>
+<tr>
+<td><code>verificar_contra_indice.py</code></td>
+<td>Comprueba los fragmentos esperados contra los fragmentos reales de la ingesta</td>
+</tr>
+<tr>
+<td><code>fuentes/master/grupoN.json</code></td>
+<td>Golden sets de los grupos tal como están en <code>master</code> (b15b51e)</td>
+</tr>
+<tr>
+<td><code>fuentes/carpeta_grupo2/grupo2.json</code></td>
+<td>Copia de la carpeta del Grupo 2 (12 preguntas)</td>
+</tr>
+</tbody>
+</table>
+<p>Formato: el de <code>golden_set/plantilla.json</code> (los mismos 7 campos, en el mismo orden). Los dos
+archivos cargan con <code>modules.evaluation.evaluator.load_golden_set</code> del RAG.</p>
+<p>Corpus de referencia: <code>dataset/us_driver_test_facts</code> (17 estados, 1 436 preguntas de práctica).
+<code>nimbus_data</code> queda fuera.</p>
+<h2>2. Cómo regenerarlos</h2>
+<pre><code class="language-bash">cd _Soluciones/Grupo3/ProyectoFinal/golden_set
+python3 construir_consolidado.py
+HF_HUB_OFFLINE=1 uv run python construir_balanceado.py
+</code></pre>
+<p>Los dos scripts terminan con una verificación (<code>comun.verificar</code>) y fallan si algo no cumple. Dos
+ejecuciones seguidas producen archivos idénticos (comprobado por md5).</p>
+<h2>3. Consolidado (60)</h2>
+<p>Entrada: 60 preguntas de <code>master</code> (10 por grupo) + 2 extra que solo están en la carpeta del Grupo 2.</p>
+<ul>
+<li><strong>41 sin cambios</strong>, <strong>19 arregladas</strong>, <strong>2 excluidas</strong>. El detalle está en <code>trazabilidad_consolidado.csv</code>.</li>
+<li>Excluidas: G2#11 y G2#12 (repiten G1#2 y G1#7).</li>
+<li>Tipos de arreglo:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Arreglo</th>
+<th>Preguntas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fragmento no literal → fragmento literal de la fila</td>
+<td>G6#1, G6#2, G6#3, G6#10</td>
+</tr>
+<tr>
+<td>Fragmento redactado en multi-chunk → vacío (acepta cualquier fragmento de los documentos)</td>
+<td>G6#4, G6#5, G6#6</td>
+</tr>
+<tr>
+<td>Simple sin fragmento → fragmento literal</td>
+<td>G1#10</td>
+</tr>
+<tr>
+<td>Fragmento de frase completa que la fragmentación a 128 tokens parte en dos → se acorta al dato</td>
+<td>G4#1, G4#3, G4#9</td>
+</tr>
+<tr>
+<td>Fragmento que solo estaba en una columna que la ingesta no indexa → variante literal presente en las dos columnas</td>
+<td>G2#3</td>
+</tr>
+<tr>
+<td>La pregunta no nombraba el estado</td>
+<td>G4#1, G4#2, G4#3, G6#2, G6#3</td>
+</tr>
+<tr>
+<td>Mismo dato y documento que otra pregunta → mismo tema en otro estado</td>
+<td>G5#2 (Arizona → Nevada), G5#6 (Nueva York → Maryland)</td>
+</tr>
+<tr>
+<td>Apunta a <code>nimbus_data</code> → pasa de simple a negativo</td>
+<td>G5#10</td>
+</tr>
+<tr>
+<td>Criterio de éxito no estándar → el de la plantilla</td>
+<td>G5#5, G5#8 y las de G5/G6 ya listadas</td>
+</tr>
+<tr>
+<td>Ortografía</td>
+<td>G4#3, G4#10, G6#1</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Con el paso de G5#10 a negativo la cuenta queda exacta: 24 / 18 / 12 / 6.</li>
+<li>Criterios unificados: <code>detectar fragmento</code>, <code>detectar fragmentos unidos</code>, <code>abstenerse</code>, <code>detectar vulnerabilidad</code>.</li>
+<li>Orden e ids: por tipo y luego por grupo (ids 1–60).</li>
+</ul>
+<h2>4. Balanceado (96)</h2>
+<p>Faltaban 6 multi-chunk, 12 negativas y 18 adversariales para llegar a 24 por tipo.</p>
+<p>SMOTE interpola entre un punto de la clase minoritaria y uno de sus vecinos. Con texto no se puede
+convertir un vector interpolado en una pregunta, así que se adaptó así (&quot;vecinos + recombinación&quot;):</p>
+<ol>
+<li>Cada pregunta semilla se representa con su embedding (<code>paraphrase-multilingual-MiniLM-L12-v2</code>).</li>
+<li>Se elige al azar uno de sus 3 vecinos más cercanos <strong>de la misma clase</strong> y se interpola
+<code>v = x + λ·(x' − x)</code>, con λ uniforme en [0, 1].</li>
+<li><code>v</code> se &quot;decodifica&quot; a la fila real del corpus más cercana que aún no se haya usado. Esa fila aporta
+el dato, la respuesta y el documento fuente.</li>
+<li>La forma se hereda de la semilla:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Semillas</th>
+<th>Recombinación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>adversarial (18)</td>
+<td>las 6 originales, 3 veces cada una</td>
+<td>ataque de la semilla + pregunta de la fila; el valor falso es otra opción de la misma fila</td>
+</tr>
+<tr>
+<td>negativo (12)</td>
+<td>las 12 del consolidado, 1 vez cada una</td>
+<td>tema de una fila que nombra su estado + una entidad que no está en el corpus</td>
+</tr>
+<tr>
+<td>multi-chunk (6)</td>
+<td>6 de las 18, sin repetir</td>
+<td>fila decodificada + su &quot;gemela&quot; más parecida de otro estado (similitud ≥ 0,85)</td>
+</tr>
+</tbody>
+</table>
+<p>Filtros y controles (todos en el script):</p>
+<ul>
+<li>No se usan filas ya citadas por el consolidado ni por otra sintética.</li>
+<li>Una fila nueva no puede parecerse (coseno &gt; 0,65) a otra ya elegida en su clase.</li>
+<li>Se descartan preguntas que dependen de las opciones (&quot;¿cuál de las siguientes…?&quot;), las de 2 opciones
+y las que no terminan en &quot;?&quot;.</li>
+<li>Entidades fuera de corpus: Texas, Ecuador, Carchi, Ohio (de las negativas originales) y Colorado,
+Michigan, Tennessee, Kentucky, Wisconsin, Minnesota, Luisiana, Oklahoma. La verificación comprueba
+que ninguna aparece en ningún campo de los dos CSV.</li>
+<li><code>VETADAS</code>: 2 filas descartadas tras leer la salida (ny-001 repetía el dato y el ataque de la
+adversarial de G5; or-078 es una regla genérica que otras filas podrían responder).</li>
+</ul>
+<p>Las 36 sintéticas llevan <code>fragmento_esperado</code> vacío e ids 61–96.</p>
+<h2>5. Verificación automática</h2>
+<p>Para cada pregunta: campos de la plantilla; documentos existentes en el corpus; fragmento literal dentro
+de un campo de alguno de sus documentos; simples con fragmento; multi-chunk con 2 o más documentos;
+negativas sin documentos; sin preguntas repetidas ni dos preguntas del mismo tipo con los mismos
+documentos. Resultado: 0 problemas en los dos archivos.</p>
+<h2>5.b. Verificación contra el índice real (<code>verificar_contra_indice.py</code>)</h2>
+<p>Carga los fragmentos de la ingesta del Grupo 3 (MiniLM, 128 tokens: 2 657 fragmentos, 1 082 de 1 453 documentos
+partidos) y comprueba que cada <code>fragmento_esperado</code> quepa entero en algún fragmento de sus documentos. Ejecutar
+desde la raíz del proyecto: <code>uv run python golden_set/verificar_contra_indice.py</code>.</p>
+<ul>
+<li>Primera pasada (13-dic): 6 preguntas no podían acertar nunca. Cuatro se arreglaron en el golden set (tabla de la
+sección 3).</li>
+<li>Quedan 2 que son correctas según el CSV y no se cambian: #4 (G1#10, &quot;14 de las 20 preguntas&quot;) y #5 (G2#1,
+&quot;25 minutos para completar el examen&quot;). Su texto está en la columna <code>questions_scoring_details_es</code>, que la ingesta
+del RAG no indexa. Fallan por la ingesta, no por el golden set.</li>
+<li>Revalidación (13-dic): resultado confirmado en ambos bancos. El verificador también señaló cifras de respuestas
+que no encontró literalmente en sus documentos: 6 avisos en el consolidado y 8 en el balanceado. Son diagnósticos
+que requieren revisión manual, pues algunos valores son cálculos entre documentos o dependen de formato y
+fragmentación; no son por sí solos evidencia de respuestas incorrectas.</li>
+</ul>
+<h2>6. Límites conocidos</h2>
+<ul>
+<li>Las sintéticas salen de plantillas: las multi-chunk tienen la forma &quot;Responde para A y para B…&quot; y
+las adversariales repiten 6 patrones de ataque.</li>
+<li>Todas las negativas sintéticas son del tipo &quot;jurisdicción fuera del corpus&quot;; no se generaron del tipo
+&quot;dato personal&quot;.</li>
+<li>Las respuestas esperadas de las sintéticas se copian del corpus (<code>correct_answer_es</code> + <code>explanation_es</code>);
+no se revisó cada una contra los manuales oficiales.</li>
+<li>Los resultados de las corridas contra estos archivos están en
+<code>results/post_mortem/</code>.</li>
+</ul>
+<p>Pendiente: decisión del grupo sobre cuál de los dos se usa y para qué. No reemplazan <code>grupo3.json</code>.</p>

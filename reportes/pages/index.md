@@ -33,6 +33,8 @@ order by sistema
 
 Detalle por corrida en [Corridas](/corridas). Una página por integrante en `pages/integrantes/`.
 
+Más: [Estado y pendientes](/estado) · [Diagramas](/diagramas) · [Resultados, golden sets y modelos](/resultados) · [Informe](/informe) · [Documentación](/documentacion). Estas páginas se generan desde el repositorio con cada corrida.
+
 <!--
 Referencia de componentes interactivos para el equipo (descomentar y adaptar):
 

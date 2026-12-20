@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><title>Herramientas de evaluación y corridas</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Herramientas de evaluación y corridas</h1>
+<p>Ejecutar desde <code>_Soluciones/Grupo3/ProyectoFinal/</code> con <code>uv run python &lt;ruta&gt;</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evaluacion/</code></td>
+<td><code>comun.py</code> (manifiestos, JSONL, huellas), <code>correr.py</code>, <code>juez_llm.py</code>, <code>metricas.py</code>, <code>auditar_respuestas.py</code></td>
+</tr>
+<tr>
+<td><code>experimentos/</code></td>
+<td><code>umbral_coseno.py</code>, <code>barrido.py</code>, <code>idempotencia.py</code>, <code>embeddings.py</code>, <code>combinaciones.py</code>, <code>ingest_columnas.py</code></td>
+</tr>
+<tr>
+<td><code>golden_set/</code></td>
+<td>Bancos, construcción, <code>verificar_contra_indice.py</code>, <code>revisar_golden.py</code>, <code>corregir_golden.py</code>, <code>revision_simulada.py</code></td>
+</tr>
+<tr>
+<td><code>results/post_mortem/</code></td>
+<td>Resultados de las corridas y experimentos</td>
+</tr>
+</tbody>
+</table>
+<p>El proceso del golden set está en <a href="proceso_golden_set.html">proceso_golden_set.md</a> y los experimentos en
+<a href="experimentos_post_mortem.html">experimentos_post_mortem.md</a>.</p>
+<h2>Reanudación y errores</h2>
+<p>Cada archivo de respuestas nuevo tiene un <code>.meta.json</code> con huellas del banco, configuración,
+código e índice, además de sistema, generador y K. La configuración se guarda como hash, sin claves.
+Una incompatibilidad exige otra carpeta de salida; los JSONL históricos sin manifiesto no se reutilizan.
+El hash del índice se calcula antes de abrir Qdrant: cerrar otros escritores antes de ejecutar.</p>
+<p>Los errores de generación, <code>error_juez</code> y <code>sin_veredicto</code> se reintentan al relanzar.
+Los intentos se conservan en el JSONL; métricas y resúmenes usan el último por ID.
+El juez también verifica el banco, las respuestas y sus instrucciones antes de reanudar.
+Si cambian las respuestas, usar otra salida para el juez.</p>
+<h2>Métricas y latencias</h2>
+<p>K se registra por respuesta y se usa en los nombres Hit@K y Recall@K.
+Para archivos históricos sin K es obligatorio indicar <code>--k-historico 5</code> (si esa fue la K real).
+La primera consulta de cada sistema en cada arranque se marca como calentamiento y se excluye
+solo de la latencia, no de las métricas de calidad. En históricos solo se puede excluir la primera
+fila: no es posible identificar reinicios pasados. Los errores de generación se cuentan y sus
+respuestas vacías siguen penalizando la calidad; se excluyen del promedio de latencia de generación.
+Las tablas históricas no se regeneraron con estas correcciones.</p>
+<h2>Pruebas sin modelos ni servicios</h2>
+<pre><code class="language-sh">uv run pytest -q tests/test_evaluacion.py tests/test_revisar_golden.py
+</code></pre>
+<p>Las corridas previas de <code>comparar_llm.py</code> generaron 312 respuestas con <code>incept5/llama3.1-claude</code> en Metal para
+baseline e híbrido en los dos bancos. El tiempo total registrado fue 787,4 s para el banco de 60 y 1 659,8 s
+para el de 96. Sus métricas de calidad y latencia están resumidas en
+<code>Grupo3/docs/postmortem/Observaciones_Taller2.md</code>.</p>
+<p>Eso no valida <code>correr.py</code> de extremo a extremo con sus correcciones recientes: falta ejecutar generación con ese
+script. La auditoría autorizada de los 96 casos del golden ya se completó: 94 correctos y 2 incorrectos según el
+juez; 25 requieren revisión humana. Los resultados reproducibles están en
+<code>results/post_mortem/revision_golden_openai_gpt-4.1-mini_v3/</code> y el informe consolidado en
+<code>Grupo3/docs/postmortem/Reporte_Taller2_Grupo3-post-mortem.md</code>.</p>
+<h2>Revisión asistida del golden set con OpenAI</h2>
+<p>El script <code>revisar_golden.py</code> revisa los 96 casos de <code>golden_balanceado_96.json</code> contra los documentos
+declarados y candidatos léxicos del corpus. Usa <code>OPENAI_API_KEY</code> desde <code>.env</code> o el entorno, sin imprimirla;
+cada llamada puede generar costo de API. Solo se envían el caso y extractos del corpus necesarios para la revisión.</p>
+<pre><code class="language-sh">uv run python golden_set/revisar_golden.py --modelo gpt-4.1-mini
+</code></pre>
+<p>La salida local conserva un JSONL reanudable, manifiesto, tiempos y tokens; <code>resumen.md</code> tabula veredictos por tipo y
+señala los casos que requieren revisión humana. El conjunto quedó completo (96/96, sin errores de llamada); el juez
+señaló 11 casos negativos sin citas literales válidas. En los casos negativos, la búsqueda BM25 no prueba ausencia de
+un dato en todo el corpus. Los veredictos del LLM son auxiliares, no conclusiones del grupo.</p>

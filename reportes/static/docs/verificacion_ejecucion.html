@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>Verificación de ejecución de ProyectoFinal (17-dic-2026)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Verificación de ejecución de ProyectoFinal (17-dic-2026)</h1>
+<p>Se corrió el proyecto completo después de moverlo, en tres entornos. Máquina: Mac con Apple Silicon. Los resultados de
+calidad se compararon con los publicados en <code>results/post_mortem/</code>.</p>
+<h2>Resultado por entorno</h2>
+<table>
+<thead>
+<tr>
+<th>Entorno</th>
+<th>Qué se corrió</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local, CPU/Metal</td>
+<td><code>uv sync</code>; <code>pytest</code> (40 pasan, 9 omitidos); <code>ingest.py --dataset driver</code> (2 657 fragmentos); <code>query.py</code> con generación en Ollama nativo (<code>incept5/llama3.1-claude</code>, Metal)</td>
+<td>Funciona. La respuesta salió &quot;El corpus no contiene información suficiente&quot; para una pregunta sobre Texas</td>
+</tr>
+<tr>
+<td>Local, experimentos</td>
+<td><code>idempotencia.py</code>, <code>embeddings.py</code>, <code>combinaciones.py</code>, <code>barrido.py</code> (25 configuraciones y 200 combinaciones)</td>
+<td>Las cifras de calidad coinciden con las publicadas. En <code>barrido</code> el archivo <code>combinaciones.json</code> es idéntico byte a byte</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>Imagen <code>proyectofinal-app</code> (Python 3.13, torch CPU); Qdrant como servidor (<code>docker compose up -d qdrant</code>); <code>pytest</code>; <code>ingest.py</code> dos veces; <code>query.py</code> con Ollama del anfitrión</td>
+<td>40 pasan y 9 omitidos, igual que en el Mac. La colección tuvo 2 657 puntos tras la primera y tras la segunda ingesta. Ollama del Mac respondió desde el contenedor</td>
+</tr>
+<tr>
+<td>VPN USFQ</td>
+<td><code>benchmark_backends.py --backend h200</code> (bge-m3 en la H200); <code>evaluacion/correr.py</code> con GLM-5.3-Flash del portal, 10 preguntas con baseline e híbrido</td>
+<td>H200: 1 453 documentos, Hit@5 1,00 sobre las 8 preguntas respondibles. GLM: 20 respuestas, 0 errores. Hit@5 baseline 0,875 e híbrido 1,000, igual que lo entregado</td>
+</tr>
+</tbody>
+</table>
+<h2>Qué se vio al correr</h2>
+<ul>
+<li><strong>Latencias distintas en <code>embeddings</code>.</strong> Hit@5, MRR y Recall@5 salieron iguales. Las latencias y los tiempos de índice
+no: esta corrida se hizo con la máquina ocupada (construcción de la imagen Docker y otras corridas a la vez). Se
+conservó la tabla original, medida sin carga, y la de esta corrida queda en <code>results/verificacion_local/embeddings_con_carga.md</code>.</li>
+<li><strong>Un error de ruta al migrar.</strong> <code>benchmark_backends.py</code> escribía <code>docs/backends.csv</code> en la carpeta superior
+(<code>Grupo3/docs/</code>), fuera de ProyectoFinal. Se detectó porque apareció un archivo sin seguimiento fuera de la carpeta; se
+movió a <code>docs/backends.csv</code> de esta carpeta y se corrigió el código.</li>
+<li><strong><code>.env</code> pisa las variables de entorno.</strong> <code>config_manager</code> carga <code>.env</code> con <code>override=True</code>, así que
+<code>GENERATION_BACKEND=ollama uv run python query.py</code> no cambia el generador. Hay que editar el <code>.env</code>. Ya era así en el
+Taller 2.</li>
+<li><strong><code>query.py</code> no corrige el DNS de la VPN.</strong> Con la VPN activa el portal de la USFQ resuelve a una IP interna que no
+contesta y la generación con <code>usfq</code> agota el tiempo. <code>evaluacion/comun.py</code> tiene <code>fijar_dns_usfq()</code> y <code>correr.py</code> la
+usa; <code>query.py</code> e <code>ingest.py</code> no. Por eso la prueba con GLM se hizo con <code>correr.py</code>.</li>
+<li><strong>Qdrant en disco admite un solo proceso.</strong> Las bases <code>qdrant_data*</code> quedan bloqueadas mientras otro proceso las usa;
+el servidor de Docker evita eso.</li>
+</ul>
+<h2>Qué no se probó</h2>
+<ul>
+<li>Docker hablando con la H200 o con el portal de la USFQ por la VPN: la prueba con la VPN se hizo desde el Mac.</li>
+<li>Generación con GLM de las 96 preguntas: solo las 10 del banco <code>grupo3.json</code>.</li>
+<li>Kestra, Snowflake, dbt, Langfuse y MLflow: todavía no están en el proyecto.</li>
+</ul>
+<h2>Cómo repetirlo</h2>
+<pre><code class="language-sh">uv sync &amp;&amp; cp .env.example .env
+uv run pytest -q
+docker compose up -d qdrant
+docker compose --profile app run --rm app
+</code></pre>

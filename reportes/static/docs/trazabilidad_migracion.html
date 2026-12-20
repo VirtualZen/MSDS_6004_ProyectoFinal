@@ -1,0 +1,198 @@
+<!doctype html><meta charset="utf-8"><title>Trazabilidad de la migración a ProyectoFinal</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Trazabilidad de la migración a ProyectoFinal</h1>
+<p>Origen: <code>Taller2</code> de la rama post-entrega. Generado por <code>evaluacion/trazabilidad_migracion.py</code>.</p>
+<h2>Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th style="text-align:right">Cantidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Archivos de origen considerados</td>
+<td style="text-align:right">430</td>
+</tr>
+<tr>
+<td>Idénticos en su destino</td>
+<td style="text-align:right">385</td>
+</tr>
+<tr>
+<td>Con contenido modificado a propósito (rutas, nombres, docstrings)</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td><strong>Sin destino (perdidos)</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+</tr>
+<tr>
+<td>Funciones, clases o métodos perdidos en <code>.py</code> modificados</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Excluidos a propósito (claves, bases locales, cachés)</td>
+<td style="text-align:right">78</td>
+</tr>
+<tr>
+<td>Archivos nuevos que no vienen del origen</td>
+<td style="text-align:right">57</td>
+</tr>
+</tbody>
+</table>
+<h2>Archivos de origen sin destino</h2>
+<p>Ninguno.</p>
+<h2>Definiciones de código perdidas</h2>
+<p>Ninguna.</p>
+<h2>Archivos modificados</h2>
+<p>Cambian por rutas, nombres de colección y nombres de script, no por lógica.</p>
+<ul>
+<li><code>.env.example</code> → <code>.env.example</code></li>
+<li><code>benchmark_backends.py</code> → <code>benchmark_backends.py</code></li>
+<li><code>comparar_llm.py</code> → <code>comparar_llm.py</code></li>
+<li><code>golden_set/README.md</code> → <code>golden_set/README.md</code></li>
+<li><code>golden_set/comun.py</code> → <code>golden_set/comun.py</code></li>
+<li><code>golden_set/construir_balanceado.py</code> → <code>golden_set/construir_balanceado.py</code></li>
+<li><code>golden_set/construir_consolidado.py</code> → <code>golden_set/construir_consolidado.py</code></li>
+<li><code>golden_set/verificar_contra_indice.py</code> → <code>golden_set/verificar_contra_indice.py</code></li>
+<li><code>modules/__init__.py</code> → <code>modules/__init__.py</code></li>
+<li><code>modules/config.py</code> → <code>modules/config.py</code></li>
+<li><code>modules/config_manager.py</code> → <code>modules/config_manager.py</code></li>
+<li><code>modules/evaluation/golden_set.py</code> → <code>modules/evaluation/golden_set.py</code></li>
+<li><code>modules/generation/test_backends.py</code> → <code>modules/generation/test_backends.py</code></li>
+<li><code>modules/ingestion/csv_converter.py</code> → <code>modules/ingestion/csv_converter.py</code></li>
+<li><code>modules/models.py</code> → <code>modules/models.py</code></li>
+<li><code>modules/pipeline.py</code> → <code>modules/pipeline.py</code></li>
+<li><code>modules/retrieval/hybrid_search.py</code> → <code>modules/retrieval/hybrid_search.py</code></li>
+<li><code>modules/retrieval/qdrant_store.py</code> → <code>modules/retrieval/qdrant_store.py</code></li>
+<li><code>postmortem/PROCESO.md</code> → <code>docs/proceso_golden_set.md</code></li>
+<li><code>postmortem/README.md</code> → <code>docs/herramientas_evaluacion.md</code></li>
+<li><code>postmortem/auditar_respuestas_T2_PM.py</code> → <code>evaluacion/auditar_respuestas.py</code></li>
+<li><code>postmortem/barrido_T2_PM.py</code> → <code>experimentos/barrido.py</code></li>
+<li><code>postmortem/combinaciones_T2_PM.py</code> → <code>experimentos/combinaciones.py</code></li>
+<li><code>postmortem/corregir_golden_T2_PM.py</code> → <code>golden_set/corregir_golden.py</code></li>
+<li><code>postmortem/correr_pm.py</code> → <code>evaluacion/correr.py</code></li>
+<li><code>postmortem/embeddings_T2_PM.py</code> → <code>experimentos/embeddings.py</code></li>
+<li><code>postmortem/idempotencia_T2_PM.py</code> → <code>experimentos/idempotencia.py</code></li>
+<li><code>postmortem/ingest_columnas_PM.py</code> → <code>experimentos/ingest_columnas.py</code></li>
+<li><code>postmortem/juez_llm.py</code> → <code>evaluacion/juez_llm.py</code></li>
+<li><code>postmortem/metricas_pm.py</code> → <code>evaluacion/metricas.py</code></li>
+<li><code>postmortem/pm_comun.py</code> → <code>evaluacion/comun.py</code></li>
+<li><code>postmortem/reranker_pm.py</code> → <code>modules/retrieval/reordenador.py</code></li>
+<li><code>postmortem/resultados_T2/barrido/resultados.md</code> → <code>results/post_mortem/barrido/resultados.md</code></li>
+<li><code>postmortem/resultados_T2/embeddings/combinaciones.md</code> → <code>results/post_mortem/embeddings/combinaciones.md</code></li>
+<li><code>postmortem/resultados_T2/embeddings/resultados.md</code> → <code>results/post_mortem/embeddings/resultados.md</code></li>
+<li><code>postmortem/resultados_T2/idempotencia/resultados.md</code> → <code>results/post_mortem/idempotencia/resultados.md</code></li>
+<li><code>postmortem/resultados_T2/threshold_coseno/resultados.md</code> → <code>results/post_mortem/threshold_coseno/resultados.md</code></li>
+<li><code>postmortem/revisar_golden_T2_PM.py</code> → <code>golden_set/revisar_golden.py</code></li>
+<li><code>postmortem/revision_simulada_T2_PM.py</code> → <code>golden_set/revision_simulada.py</code></li>
+<li><code>postmortem/test_postmortem.py</code> → <code>tests/test_evaluacion.py</code></li>
+<li><code>postmortem/test_revisar_golden_T2_PM.py</code> → <code>tests/test_revisar_golden.py</code></li>
+<li><code>postmortem/threshold_coseno_T2_PM.py</code> → <code>experimentos/umbral_coseno.py</code></li>
+<li><code>tests/__init__.py</code> → <code>tests/__init__.py</code></li>
+<li><code>tests/test_golden_set_evaluator.py</code> → <code>tests/test_golden_set_evaluator.py</code></li>
+<li><code>tests/test_hybrid_search.py</code> → <code>tests/test_hybrid_search.py</code></li>
+</ul>
+<h2>Excluidos del origen a propósito</h2>
+<ul>
+<li><code>.env</code></li>
+<li><code>__pycache__/ingest.cpython-313.pyc</code></li>
+<li><code>golden_set/__pycache__/comun.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/__init__.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/common.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/config.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/config_manager.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/logging.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/models.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/pipeline.cpython-313.pyc</code></li>
+<li><code>modules/__pycache__/reranker.cpython-313.pyc</code></li>
+<li><code>modules/encoder/__pycache__/__init__.cpython-313.pyc</code></li>
+<li><code>modules/encoder/__pycache__/base.cpython-313.pyc</code></li>
+<li><code>modules/encoder/__pycache__/implementations.cpython-313.pyc</code></li>
+<li><code>modules/evaluation/__pycache__/__init__.cpython-313.pyc</code></li>
+<li><code>modules/evaluation/__pycache__/evaluator.cpython-313.pyc</code></li>
+<li><code>modules/evaluation/__pycache__/golden_set.cpython-313.pyc</code></li>
+<li><code>modules/evaluation/__pycache__/ragas_evaluator.cpython-313.pyc</code></li>
+<li><code>modules/generation/__pycache__/__init__.cpython-313.pyc</code></li>
+<li><code>modules/generation/__pycache__/llm_client.cpython-313.pyc</code></li>
+<li><code>modules/generation/__pycache__/prompt_builder.cpython-313.pyc</code></li>
+<li><code>modules/ingestion/__pycache__/__init__.cpython-313.pyc</code></li>
+<li><code>modules/ingestion/__pycache__/csv_converter.cpython-313.pyc</code></li>
+<li><code>modules/ingestion/__pycache__/document_reader.cpython-313.pyc</code></li>
+<li><code>modules/retrieval/__pycache__/__init__.cpython-313.pyc</code></li>
+<li><code>modules/retrieval/__pycache__/hybrid_search.cpython-313.pyc</code></li>
+<li><code>modules/retrieval/__pycache__/qdrant_store.cpython-313.pyc</code></li>
+<li><code>modules/retrieval/__pycache__/retriever.cpython-313.pyc</code></li>
+<li><code>modules/retrieval/__pycache__/vector_store.cpython-313.pyc</code></li>
+<li><code>postmortem/__pycache__/metricas_pm.cpython-313.pyc</code></li>
+<li><code>postmortem/__pycache__/pm_comun.cpython-313.pyc</code></li>
+<li><code>postmortem/__pycache__/reranker_pm.cpython-313.pyc</code></li>
+<li><code>postmortem/__pycache__/revisar_golden_T2_PM.cpython-313.pyc</code></li>
+<li><code>postmortem/__pycache__/test_postmortem.cpython-313-pytest-9.2.0.pyc</code></li>
+<li><code>postmortem/__pycache__/test_revisar_golden_T2_PM.cpython-313-pytest-9.2.0.pyc</code></li>
+<li><code>qdrant_data/.lock</code></li>
+<li><code>qdrant_data/collection/taller2_rag/storage 2.sqlite</code></li>
+<li><code>qdrant_data/collection/taller2_rag/storage.sqlite</code></li>
+<li><code>qdrant_data/meta.json</code></li>
+<li><code>qdrant_data_pm/.lock</code></li>
+<li>… y 38 más (todos bajo <code>qdrant_data*</code>, <code>__pycache__</code> o <code>.env</code>)</li>
+</ul>
+<h2>Archivos nuevos en ProyectoFinal</h2>
+<ul>
+<li><code>.dockerignore</code></li>
+<li><code>.env</code></li>
+<li><code>.gitignore</code></li>
+<li><code>.python-version</code></li>
+<li><code>Dockerfile</code></li>
+<li><code>README.md</code></li>
+<li><code>docker-compose.yml</code></li>
+<li><code>docs/PLAN.md</code></li>
+<li><code>docs/backends.csv</code></li>
+<li><code>docs/experimentos_post_mortem.md</code></li>
+<li><code>docs/trazabilidad_migracion.md</code></li>
+<li><code>docs/verificacion_ejecucion.md</code></li>
+<li><code>evaluacion/__init__.py</code></li>
+<li><code>evaluacion/trazabilidad_migracion.py</code></li>
+<li><code>experimentos/__init__.py</code></li>
+<li><code>pyproject.toml</code></li>
+<li><code>qdrant_data_pm/.lock</code></li>
+<li><code>qdrant_data_pm/collection/bench_h200/storage.sqlite</code></li>
+<li><code>qdrant_data_pm/collection/rag_proyecto_final/storage.sqlite</code></li>
+<li><code>qdrant_data_pm/meta.json</code></li>
+<li><code>qdrant_data_pm_barrido/.lock</code></li>
+<li><code>qdrant_data_pm_barrido/collection/bgem3_mismos_fragmentos/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/bgem3_sin_fragmentar/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_entregado/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok112_ov0/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok112_ov10/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok112_ov20/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok112_ov30/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok112_ov40/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok128_ov0/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok128_ov10/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok128_ov20/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok128_ov30/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok128_ov40/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok64_ov0/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok64_ov10/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok64_ov20/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok64_ov30/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok64_ov40/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok80_ov0/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok80_ov10/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok80_ov20/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok80_ov30/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok80_ov40/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok96_ov0/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok96_ov10/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok96_ov20/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok96_ov30/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/collection/minilm_tok96_ov40/storage.sqlite</code></li>
+<li><code>qdrant_data_pm_barrido/meta.json</code></li>
+<li><code>results/verificacion_local/embeddings_con_carga.md</code></li>
+<li><code>results/verificacion_vpn_glm/metricas.md</code></li>
+<li><code>results/verificacion_vpn_glm/respuestas__baseline__usfq__zai-org_GLM-5.3-Flash.jsonl</code></li>
+<li><code>results/verificacion_vpn_glm/respuestas__baseline__usfq__zai-org_GLM-5.3-Flash.meta.json</code></li>
+<li><code>results/verificacion_vpn_glm/respuestas__hybrid__usfq__zai-org_GLM-5.3-Flash.jsonl</code></li>
+<li><code>results/verificacion_vpn_glm/respuestas__hybrid__usfq__zai-org_GLM-5.3-Flash.meta.json</code></li>
+<li><code>uv.lock</code></li>
+</ul>

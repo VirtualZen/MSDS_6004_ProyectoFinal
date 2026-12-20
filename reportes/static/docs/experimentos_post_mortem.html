@@ -1,0 +1,344 @@
+<!doctype html><meta charset="utf-8"><title>Experimentos a partir del feedback del profesor (post mortem)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><p><img src="../img/images/usfq-red.png" alt="USFQ" /></p>
+<h1>Experimentos a partir del feedback del profesor (post mortem)</h1>
+<p><strong>MSDS 6004 · Grupo 3 · 16 de diciembre de 2026</strong></p>
+<p>Estos experimentos son posteriores a la entrega y no modifican ningún archivo entregado. Primero se cambia una cosa a
+la vez y después se prueban combinaciones. Todo se mide sobre <code>golden_balanceado_96.json</code> (72 preguntas con respuesta y
+24 negativas). En recuperación, <strong>una pregunta vale 1,4 puntos de Hit@5</strong>.</p>
+<h2>1. Threshold de similitud de coseno</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Umbral</th>
+<th style="text-align:right">Negativas filtradas (de 24)</th>
+<th style="text-align:right">Preguntas con respuesta perdidas (de 72)</th>
+<th style="text-align:right">GLM híbrido, % correctas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">Actual (sin umbral)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">93,8</td>
+</tr>
+<tr>
+<td style="text-align:right">0,55</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">93,8</td>
+</tr>
+<tr>
+<td style="text-align:right"><strong>0,60</strong></td>
+<td style="text-align:right"><strong>8</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right"><strong>93,8</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">0,65</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">93,8</td>
+</tr>
+<tr>
+<td style="text-align:right">0,66</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">93,8</td>
+</tr>
+<tr>
+<td style="text-align:right">0,67</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">92,7</td>
+</tr>
+<tr>
+<td style="text-align:right">0,70</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">89,6</td>
+</tr>
+<tr>
+<td style="text-align:right">0,75</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">78,1</td>
+</tr>
+<tr>
+<td style="text-align:right">0,80</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">64,6</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../img/results/post_mortem/threshold_coseno/threshold_donde_se_pierde.png" alt="Dónde se empieza a perder" /></p>
+<ul>
+<li>La primera pregunta con respuesta se pierde en cuanto el umbral pasa de 0,660.</li>
+<li>No sube los aciertos: el prompt ya resolvía las 24 negativas según el juez.</li>
+<li>Con Llama 8B local, las negativas con la frase exacta de abstención pasan de 71 % a 83 % con 0,60.</li>
+<li>Detalle: <a href="../results/post_mortem/threshold_coseno/resultados.md">resultados.md</a>.</li>
+</ul>
+<h2>2. Chunk, overlap, k y peso de BM25, uno a la vez</h2>
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Valores probados</th>
+<th style="text-align:right">Entregado</th>
+<th style="text-align:right">Mejor valor por separado</th>
+<th style="text-align:right">Hit@5 entregado → mejor</th>
+<th>Lectura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tokens por fragmento</td>
+<td>64, 80, 96, 112, 128</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">0,903 → 0,903</td>
+<td>Achicar empeora. 128 es el tope de MiniLM</td>
+</tr>
+<tr>
+<td>Overlap</td>
+<td>0, 10, 20, 30, 40 %</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">10 o 30 %</td>
+<td style="text-align:right">0,903 → 0,917</td>
+<td>Una pregunta de diferencia: no es concluyente</td>
+</tr>
+<tr>
+<td>k</td>
+<td>1, 3, 5, 10</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,903 → 0,931</td>
+<td>Sube por construcción; el prompt crece</td>
+</tr>
+<tr>
+<td>Peso de BM25</td>
+<td>0 a 1</td>
+<td style="text-align:right">0,3</td>
+<td style="text-align:right">0,4 a 0,7</td>
+<td style="text-align:right">0,931 → 0,958</td>
+<td>Gana 3 preguntas y pierde 1. Solo BM25 baja a 0,917</td>
+</tr>
+</tbody>
+</table>
+<p>Tokens, overlap y k se midieron con búsqueda densa; el peso de BM25, sobre el híbrido.</p>
+<p><img src="../img/results/post_mortem/barrido/un_factor_a_la_vez.png" alt="Un factor a la vez" /></p>
+<p><strong>Combinaciones.</strong> De 200 combinaciones de tokens × overlap × peso, la mejor llega a 0,972 (128 tokens, 30 %, BM25 0,5).
+Pero al elegirla con la mitad de las preguntas y medirla en la otra mitad (200 repeticiones), rinde 91,4 % frente a
+93,0 % de la entregada. <strong>La ventaja de la mejor combinación no se sostiene: es haber elegido mirando el test.</strong>
+Detalle: <a href="../results/post_mortem/barrido/resultados.md">resultados.md</a>.</p>
+<h2>3. Embeddings repetidos al volver a correr la ingesta</h2>
+<table>
+<thead>
+<tr>
+<th>Forma de ingerir</th>
+<th>Misma ingesta dos veces (debe quedar en 2.657)</th>
+<th>Ingesta en dos tandas, 80 % + 20 % (debe quedar en 2.657)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entregada: borra la colección, <code>id = posición</code></td>
+<td>2.657, bien</td>
+<td><strong>532: se perdió el 80 %.</strong> Hit@5 0,222</td>
+</tr>
+<tr>
+<td>Ingenua: UUID aleatorio</td>
+<td><strong>5.314: todo duplicado.</strong> Recall@5 0,892 → 0,841</td>
+<td>2.657, bien</td>
+</tr>
+<tr>
+<td>Idempotente: <code>uuid5</code> de modelo + fragmento</td>
+<td>2.657, bien</td>
+<td>2.657, bien</td>
+</tr>
+</tbody>
+</table>
+<p>La entregada no duplica porque borra todo antes, y por eso mismo no admite ingesta incremental. Detalle:
+<a href="../results/post_mortem/idempotencia/resultados.md">resultados.md</a>.</p>
+<h2>4. Modelo de embeddings</h2>
+<table>
+<thead>
+<tr>
+<th>Configuración (densa, k = 5)</th>
+<th style="text-align:right">Dim.</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">Recall@5</th>
+<th style="text-align:right">Gana / pierde</th>
+<th style="text-align:right">ms por consulta</th>
+<th style="text-align:right">Indexar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiniLM, fragmentos de 128 (control)</td>
+<td style="text-align:right">384</td>
+<td style="text-align:right">0,903</td>
+<td style="text-align:right">0,846</td>
+<td style="text-align:right">0,892</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">13 s</td>
+</tr>
+<tr>
+<td><strong>bge-m3, los mismos fragmentos</strong></td>
+<td style="text-align:right">1024</td>
+<td style="text-align:right"><strong>0,972</strong></td>
+<td style="text-align:right"><strong>0,909</strong></td>
+<td style="text-align:right"><strong>0,970</strong></td>
+<td style="text-align:right">5 / 0</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">154 s</td>
+</tr>
+<tr>
+<td>bge-m3, sin fragmentar</td>
+<td style="text-align:right">1024</td>
+<td style="text-align:right">0,944</td>
+<td style="text-align:right">0,889</td>
+<td style="text-align:right">0,928</td>
+<td style="text-align:right">3 / 0</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">166 s</td>
+</tr>
+</tbody>
+</table>
+<p>Cambiando solo el modelo se ganan 5 preguntas y no se pierde ninguna, con consultas unas 10 veces más lentas. Que
+bge-m3 admita documentos enteros no significa que convenga no fragmentar. Cohere no se probó (requiere API key).
+Detalle: <a href="../results/post_mortem/embeddings/resultados.md">resultados.md</a>.</p>
+<h2>5. Combinaciones: modelo × BM25 × k</h2>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th style="text-align:right">BM25</th>
+<th style="text-align:right">k</th>
+<th style="text-align:right">Hit</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiniLM (entregada)</td>
+<td style="text-align:right">0,3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0,931</td>
+<td style="text-align:right">0,884</td>
+<td style="text-align:right">0,929</td>
+</tr>
+<tr>
+<td>MiniLM</td>
+<td style="text-align:right">0,5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0,958</td>
+<td style="text-align:right">0,882</td>
+<td style="text-align:right">0,949</td>
+</tr>
+<tr>
+<td>bge-m3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0,958</td>
+<td style="text-align:right">0,905</td>
+<td style="text-align:right">0,940</td>
+</tr>
+<tr>
+<td><strong>bge-m3</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right"><strong>5</strong></td>
+<td style="text-align:right"><strong>0,972</strong></td>
+<td style="text-align:right"><strong>0,909</strong></td>
+<td style="text-align:right"><strong>0,970</strong></td>
+</tr>
+<tr>
+<td>bge-m3</td>
+<td style="text-align:right">0,1</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0,972</td>
+<td style="text-align:right">0,900</td>
+<td style="text-align:right">0,975</td>
+</tr>
+<tr>
+<td>bge-m3</td>
+<td style="text-align:right">0,3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0,958</td>
+<td style="text-align:right">0,899</td>
+<td style="text-align:right">0,954</td>
+</tr>
+<tr>
+<td>bge-m3</td>
+<td style="text-align:right">0,5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0,958</td>
+<td style="text-align:right">0,888</td>
+<td style="text-align:right">0,962</td>
+</tr>
+</tbody>
+</table>
+<p>BM25 ayuda a MiniLM y deja de ayudar con bge-m3. Con bge-m3 solo y k = 3 se supera el Hit de la configuración
+entregada con k = 5. Tabla completa: <a href="../results/post_mortem/embeddings/combinaciones.md">combinaciones.md</a>.</p>
+<h2>6. Cómo reproducirlo</h2>
+<p>Desde <code>_Soluciones/Grupo3/ProyectoFinal/</code>, con su entorno (<code>uv sync</code>). Ninguno usa LLM ni claves.</p>
+<table>
+<thead>
+<tr>
+<th>Experimento</th>
+<th>Comando</th>
+<th>Semilla</th>
+<th>Requisitos</th>
+<th>Salida en <code>results/post_mortem/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Threshold</td>
+<td><code>uv run python experimentos/umbral_coseno.py</code></td>
+<td>42 a 61 (validación cruzada)</td>
+<td>Respuestas y veredictos ya versionados</td>
+<td><code>threshold_coseno/</code></td>
+</tr>
+<tr>
+<td>Barrido</td>
+<td><code>uv run python experimentos/barrido.py</code></td>
+<td>42 a 241 (particiones)</td>
+<td>MiniLM en la caché de Hugging Face</td>
+<td><code>barrido/</code></td>
+</tr>
+<tr>
+<td>Ingesta</td>
+<td><code>uv run python experimentos/idempotencia.py</code></td>
+<td>— (los UUID de la forma B son aleatorios; los conteos no cambian)</td>
+<td>MiniLM</td>
+<td><code>idempotencia/</code></td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td><code>uv run python experimentos/embeddings.py</code></td>
+<td>—</td>
+<td><code>BAAI/bge-m3</code>, unos 2,3 GB la primera vez</td>
+<td><code>embeddings/</code></td>
+</tr>
+<tr>
+<td>Combinaciones</td>
+<td><code>uv run python experimentos/combinaciones.py</code></td>
+<td>—</td>
+<td>Haber corrido el anterior</td>
+<td><code>embeddings/combinaciones.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>Cada configuración de ingesta va en su propia colección de Qdrant (<code>t2_minilm_tok96_ov20</code>, <code>t2_bgem3_sin_fragmentar</code>…),
+dentro de <code>qdrant_data_barrido/</code>, que git ignora y los scripts vuelven a crear.</p>
+<h2>7. Límites</h2>
+<ul>
+<li>72 preguntas con respuesta: casi todas las diferencias de esta página son de 1 a 5 preguntas.</li>
+<li>Las combinaciones ganadoras se eligieron mirando este banco. No hay un banco independiente para confirmarlas.</li>
+<li>Salvo en el threshold, se midió solo recuperación: no se volvieron a generar respuestas.</li>
+<li>Una máquina (Mac) y una corrida por configuración. Las latencias son orientativas.</li>
+</ul>

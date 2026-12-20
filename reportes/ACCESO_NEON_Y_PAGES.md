@@ -15,7 +15,7 @@ Nunca subas a git un `.env`, una cadena de conexión ni una clave. Se pasan solo
 ```bash
 cd _Soluciones/Grupo3/ProyectoFinal/reportes
 npm install
-python3 etl/sincronizar_registro.py     # copia results/registro_corridas.csv
+(cd .. && uv run python reportes/etl/generar_sitio.py)   # registro, inventarios y páginas generadas
 npm run sources:local
 npm run dev                             # http://localhost:3000
 ```
@@ -112,7 +112,7 @@ El repositorio del curso es compartido por todos los grupos: ahí **no** se acti
 
 **Sin Neon**: cambia `npm run sources` por `npm run sources:local` en el flujo, no crees secretos y haz commit de `sources/registro/registro_corridas.csv` actualizado (`python3 etl/sincronizar_registro.py`).
 
-**Cómo actualizar el sitio después de nuevas corridas**: `python3 etl/sincronizar_registro.py` (CSV) y/o `python3 etl/cargar_registro_neon.py --rama production` (Neon, solo tras integrar el PR con las corridas; no desde una rama de trabajo), luego `git push` en el repo de Pages.
+**Cómo actualizar el sitio después de nuevas corridas** (desde `ProyectoFinal/`: `PAGES_REPO=<tu clon> reportes/etl/publicar_pages.sh`, que regenera estado, diagramas, resultados, informe y documentación y hace el push). Por partes: `python3 etl/sincronizar_registro.py` (CSV) y/o `python3 etl/cargar_registro_neon.py --rama production` (Neon, solo tras integrar el PR con las corridas; no desde una rama de trabajo), luego `git push` en el repo de Pages.
 Para que otros integrantes publiquen, Paul los agrega como colaboradores de `MSDS_6004_ProyectoFinal` (*Settings → Collaborators*) o ellos hacen un *fork* con sus propios secretos y su propio Pages.
 
 ## Verificación rápida

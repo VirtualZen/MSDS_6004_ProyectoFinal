@@ -11,3 +11,5 @@ build/
 # Credenciales locales de Evidence y de Neon
 sources/**/connection.options.yaml
 .neon
+
+__pycache__/

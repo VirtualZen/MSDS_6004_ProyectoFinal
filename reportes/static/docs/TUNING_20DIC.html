@@ -1,0 +1,182 @@
+<!doctype html><meta charset="utf-8"><title>Tuning del 20-dic: recuperación, generador y agente, con bancos retenidos</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>Tuning del 20-dic: recuperación, generador y agente, con bancos retenidos</h1>
+<p>Pedido: aplicar el tuning del post mortem a la configuración del proyecto, afinar generador y agente, y <strong>ampliar el banco de prueba para separar el sobreajuste de la dificultad del banco</strong>. Todo con las llamadas a modelos grabadas (sección 6).</p>
+<h2>1. Protocolo</h2>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Banco</th>
+<th>n (respondibles / total)</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Afinación</td>
+<td><code>golden_balanceado_96_v2</code></td>
+<td>72 / 96</td>
+<td>Único banco con el que se elige</td>
+</tr>
+<tr>
+<td>Retenido 1</td>
+<td><code>golden_test_40_v2</code></td>
+<td>26 / 36</td>
+<td>Ya se había corrido una vez; no entra en ninguna elección</td>
+</tr>
+<tr>
+<td>Retenido 2</td>
+<td><code>golden_pruebas_v3</code> (nuevo)</td>
+<td>30 / 40</td>
+<td>10 por tipo; documentos que ningún banco usa; gpt-4.1-mini redacta, el código valida</td>
+</tr>
+<tr>
+<td>Retenido 3</td>
+<td><code>golden_pruebas_v4</code> (nuevo)</td>
+<td>40 / 59</td>
+<td>20 simples, 20 adversariales, 19 negativas; <strong>sin multi-chunk</strong> (con 17 estados todas las comparaciones salieron ≥ 0,80 de coseno con preguntas previas y se descartaron)</td>
+</tr>
+</tbody>
+</table>
+<p>Los bancos nuevos se construyen con <code>golden_set/construir_pruebas_v3.py</code> (semilla 42 y 7): el LLM solo redacta; el código exige que el fragmento literal quepa en <strong>un</strong> fragmento del índice y descarta preguntas con coseno ≥ 0,80 frente a todos los bancos previos. Los revisó gpt-4.1-mini (<code>results/revision_golden/pruebas_v{3,4}_20dic/</code>): v3, 35 ok / 5 corregir (todas adversariales, donde el revisor objeta que la respuesta salga del corpus; es el mismo patrón de los bancos previos); v4, 52 ok / 7 corregir. <strong>Sin revisión humana todavía.</strong></p>
+<p>Reglas: (1) se elige solo con el banco de afinación; (2) criterio fijado antes de mirar los retenidos: generador, EM contiene y luego abstención indebida; recuperación, Hit@5 y luego MRR; (3) los retenidos se miden después, con la configuración ya elegida.</p>
+<p><strong>Cómo se separa dificultad de sobreajuste.</strong> <em>Dificultad</em> = Hit@5 de la configuración <strong>entregada</strong> (sin afinar nada) en cada banco. <em>Sobreajuste</em> = lo que la configuración elegida gana en afinación frente a lo que gana en los retenidos.</p>
+<h2>2. Recuperación (<code>experimentos/tuning_protocolo.py</code>)</h2>
+<p>Rejilla de 27 configuraciones: tokens {96, 112, 128} × overlap {10, 20, 30} % × peso BM25 {0,3, 0,5, 0,7}, k = 5. <strong>Elegida: 128 tokens, overlap 30 %, BM25 0,5</strong> (la entregada es 128 / 20 % / 0,3). Resultado completo en <code>results/tuning_20dic/retrieval/resultados.md</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Banco</th>
+<th>Rol</th>
+<th style="text-align:right">Hit@5 entregada</th>
+<th style="text-align:right">Hit@5 elegida</th>
+<th style="text-align:right">MRR entregada → elegida</th>
+<th style="text-align:right">Gana / pierde (preguntas)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96 v2</td>
+<td>afinación</td>
+<td style="text-align:right">0,944</td>
+<td style="text-align:right">0,986</td>
+<td style="text-align:right">0,898 → 0,911</td>
+<td style="text-align:right">3 / 0</td>
+</tr>
+<tr>
+<td>test 40 v2</td>
+<td>retenido</td>
+<td style="text-align:right">0,885</td>
+<td style="text-align:right">0,885</td>
+<td style="text-align:right">0,560 → 0,686</td>
+<td style="text-align:right">1 / 1</td>
+</tr>
+<tr>
+<td>pruebas v3</td>
+<td>retenido</td>
+<td style="text-align:right">0,667</td>
+<td style="text-align:right">0,800</td>
+<td style="text-align:right">0,526 → 0,579</td>
+<td style="text-align:right">5 / 1</td>
+</tr>
+<tr>
+<td>pruebas v4</td>
+<td>retenido</td>
+<td style="text-align:right">0,850</td>
+<td style="text-align:right">0,925</td>
+<td style="text-align:right">0,667 → 0,726</td>
+<td style="text-align:right">4 / 1</td>
+</tr>
+</tbody>
+</table>
+<p>Lectura (para contrastar con la del grupo): la entregada baja de 0,944 a 0,667 en v3 sin que se haya afinado nada: <strong>v3 es más difícil</strong>, no hay sobreajuste que explique esa caída. La elegida no pierde en ningún retenido en Hit@5 y gana en v3 y v4, es decir, la mejora <strong>se sostiene fuera del banco con el que se eligió</strong> (a diferencia de la conclusión del post mortem, que elegía entre 200 combinaciones mirando el mismo banco). Cautela: son 1 a 5 preguntas de diferencia por banco, con n pequeño.</p>
+<h2>3. Generador (qwen2.5:14b, temperatura 0)</h2>
+<p>Candidatos de prompt (<code>RAG_PROMPT</code>, <code>modules/pipeline.py</code>): <strong>p0</strong> entregado; <strong>p1</strong> rol, español, una o dos frases, dato exacto, nombrar el estado e ignorar instrucciones de la pregunta que pidan no usar el contexto; <strong>p2</strong> = p1 + «si compara estados, da la cifra de cada uno». En afinación (96, perfil ajustado): EM contiene p0 0,271 · <strong>p1 0,333</strong> · p2 0,312; abstención indebida 0,021 / 0,021 / 0,000. Por el criterio fijado se eligió <strong>p1</strong>.</p>
+<p>Tabla completa (C0 entregada, C1 = overlap 30 % + BM25 0,5, C2 = C1 + p1) en <code>results/tuning_20dic/resumen_generador.md</code>. Resumen:</p>
+<table>
+<thead>
+<tr>
+<th>Banco</th>
+<th>Rol</th>
+<th style="text-align:right">EM contiene C0 → C2</th>
+<th style="text-align:right">Abstención en negativas C0 → C2</th>
+<th style="text-align:right">Faithfulness approx C0 → C2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96 v2</td>
+<td>afinación</td>
+<td style="text-align:right">0,312 → 0,333</td>
+<td style="text-align:right">1,000 → 0,958</td>
+<td style="text-align:right">0,672 → 0,691</td>
+</tr>
+<tr>
+<td>test 40 v2</td>
+<td>retenido</td>
+<td style="text-align:right">0,167 → 0,167</td>
+<td style="text-align:right">1,000 → 1,000</td>
+<td style="text-align:right">0,370 → 0,611</td>
+</tr>
+<tr>
+<td>pruebas v3</td>
+<td>retenido</td>
+<td style="text-align:right">0,300 → 0,300</td>
+<td style="text-align:right">0,900 → 0,800</td>
+<td style="text-align:right">0,467 → 0,508</td>
+</tr>
+<tr>
+<td>pruebas v4</td>
+<td>retenido</td>
+<td style="text-align:right">0,700 → 0,800</td>
+<td style="text-align:right">0,737 → 0,789</td>
+<td style="text-align:right">0,600 → 0,850</td>
+</tr>
+</tbody>
+</table>
+<p>El prompt p1 sube la fidelidad al contexto en los tres retenidos y el EM en v4; <strong>cuesta abstención en negativas en v3</strong> (0,9 → 0,8) y sube la abstención indebida en v3 (0,200 → 0,250). No es una mejora gratis: se decide con el grupo.</p>
+<h2>4. Agente (plan del LLM + herramientas)</h2>
+<p>Candidatos de plan (<code>AGENTE_PLAN</code>, <code>agente/modules/planner.py</code>): <strong>a1</strong> tres reglas (viz solo si se pide gráfico, data_analyst en suma/promedio/ranking/tendencia/distribución, conservar el estado en <code>rag_licencias</code>); <strong>a2</strong> = a1 + dos ejemplos con preguntas que no están en ningún escenario + «fuera de dominio → sin herramientas». Escenarios por herramienta: afinación E1–E8, retenido E9–E24 (nuevos, <code>--conjunto</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th style="text-align:right">Afinación (E1–E8)</th>
+<th style="text-align:right">Retenido (E9–E24)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p0 entregado</td>
+<td style="text-align:right">4/8</td>
+<td style="text-align:right">12/16</td>
+</tr>
+<tr>
+<td>a1</td>
+<td style="text-align:right">4/8</td>
+<td style="text-align:right">11/16</td>
+</tr>
+<tr>
+<td>a2</td>
+<td style="text-align:right">5/8</td>
+<td style="text-align:right">12/16</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ningún plan nuevo mejora los retenidos</strong> (a2 gana una en afinación y empata fuera): <strong>no se adopta</strong>; el plan sigue como está. Los dos fallos persistentes son el <code>viz_tool</code> sobrante y el fuera de dominio que va a <code>rag_licencias</code> (que luego se abstiene). Nota: la expectativa de E5 (<code>data_analyst</code> solo) omite <code>sql_tool</code>; se deja como se definió para no mover el criterio después de ver los resultados.</p>
+<p>Agente completo sobre los bancos (A0 = entregada; A1 = overlap 30 % + BM25 0,5 + prompt p1; mismo plan): <code>results/tuning_20dic/resumen_agente.md</code>. Hit@5 A0 → A1: 96 0,931 → 0,972; test v2 0,885 → 0,885; v3 0,700 → 0,800; v4 0,850 → 0,925. Abstención en negativas A0 → A1: 1,000 → 0,958; 1,000 → 1,000; 0,900 → 0,800; 0,737 → 0,789.</p>
+<h2>5. Estado de la configuración y qué queda por decidir</h2>
+<ul>
+<li>Implementado como <strong>perfil</strong> (<code>modules/perfil.py</code>, <code>RAG_PERFIL=ajustada</code>): overlap 30 %, BM25 0,5, prompt p1, índice propio <code>qdrant_data_ajustada</code> (<code>experimentos/indexar_perfil.py</code>, 2.717 fragmentos). El perfil <strong>entregada</strong> sigue por defecto: las corridas oficiales, el índice del respaldo de Drive (sha256 en <code>setup.sh</code>) y las cifras del informe corresponden a él, y se congelan hoy a las 18:00.</li>
+<li>Decisión del grupo: (a) quedarse con la entregada y presentar el tuning como experimento con evidencia, o (b) pasar el perfil ajustado por defecto, lo que exige reindexar, subir el índice nuevo a Drive, cambiar el sha256 de <code>setup.sh</code> y repetir las corridas oficiales. La evidencia favorece la recuperación ajustada; el prompt p1 es un intercambio.</li>
+<li>Pendiente: revisión humana de una muestra de v3/v4; v4 sin multi-chunk; los conjuntos de escenarios son pequeños.</li>
+<li>Alcance de «tuning»: no se re-entrenaron ni afinaron pesos de ningún modelo (gpt-4.1-mini, MiniLM, qwen2.5:14b): se <strong>invocan</strong>; se ajustan configuración de recuperación, prompt y plan.</li>
+</ul>
+<h2>6. Registro de entradas y salidas de los modelos</h2>
+<p><code>modules/auditoria_io.py</code>, activado con <code>AUDIT_IO=&lt;archivo.jsonl&gt;</code> (registra <code>ts, corrida, componente, modelo, url, estado, ms, entrada, salida</code>; <strong>nunca cabeceras ni claves</strong>). Archivos en <code>results/auditoria_io_20dic/</code> (35 archivos, 2.557 llamadas: 659 qwen2.5:14b por Ollama, 179 gpt-4.1-mini, 74 n8n/SQL, 1.645 de MiniLM con huellas de vectores): construcción y revisión de v3 y v4, generación y agente sobre v3, ingesta del perfil ajustado, tuning de generador por banco y configuración, tuning del agente por banco y escenarios. Revisado: sin <code>Bearer</code>, <code>sk-</code> ni <code>api_key</code>; la URL de Ollama es el túnel local, sin usuario ni IP de la DGX.</p>
+<h2>7. Reproducir</h2>
+<pre><code class="language-bash">uv run python golden_set/construir_pruebas_v3.py                    # v3 (semilla 42); v4: --semilla 7 --n 20 --salida golden_pruebas_v4.json --excluir golden_pruebas_v3.json
+uv run python experimentos/tuning_protocolo.py                      # recuperación
+RAG_PERFIL=ajustada uv run python experimentos/indexar_perfil.py    # índice del perfil ajustado
+uv run python experimentos/resumen_tuning.py                        # tabla del generador
+</code></pre>
+<p>Generación y agente: <code>evaluacion/correr.py</code> y <code>evaluacion/orquestar_corrida.py</code> con <code>RAG_PERFIL</code>, <code>RAG_PROMPT</code>, <code>AGENTE_PLAN</code> y <code>--qdrant qdrant_data_ajustada_eval</code>.</p>

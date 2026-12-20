@@ -1,0 +1,122 @@
+<!doctype html><meta charset="utf-8"><title>¿Hace falta LangChain? Qué se gana y qué se pierde</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><h1>¿Hace falta LangChain? Qué se gana y qué se pierde</h1>
+<p>Estado: <strong>20-dic-2026.</strong> Decisión técnica para el informe; la conclusión final es del grupo.</p>
+<h2>1. Qué pide el requisito y qué hay en el código</h2>
+<ul>
+<li><code>ProyectoFinal.pdf</code> enumera: «langgraph: orquestación de agentes por nodos y flujo de estados» y «<strong>langchain / adaptadores LLM</strong>: integración de modelos y tool calling». La Guía y <code>IMPORTANT.md</code> no mencionan <code>langchain</code>.</li>
+<li>El proyecto <strong>no importa <code>langchain</code></strong> en ningún archivo propio. Usa <code>langgraph</code> (<code>agente/langgraph_agent.py</code>) y <strong>adaptadores LLM propios</strong> (<code>agente/modules/llm_adapter.py</code>, 201 líneas: USFQ, OpenAI, Anthropic, Ollama y un modo de inspección, con una fábrica <code>create_llm_adapter</code>).</li>
+<li><code>langchain</code> sí está instalado, pero <strong>de rebote</strong>: lo trae <code>ragas</code> 0.4.4 (<code>langchain</code>, <code>langchain-core</code>, <code>langchain-community</code>, <code>langchain-openai</code>; ver <code>uv tree --invert --package langchain-core</code>). <code>langgraph</code> solo depende de <code>langchain-core</code>. Ningún código del proyecto pasa por esas clases (<code>ragas_muestra.py</code> usa <code>llm_factory</code> de RAGAS con el cliente de OpenAI).</li>
+<li><strong>Tool calling hoy:</strong> el LLM recibe una descripción de las herramientas y devuelve un plan en JSON dentro del texto; <code>parse_tool_calls</code> (<code>agente/nodes/analyze_node.py</code>) lo interpreta. No se usa la función de <em>tool calling</em> nativa del modelo.</li>
+</ul>
+<h2>2. ¿Es requerido?</h2>
+<p>Leído al pie de la letra, el PDF acepta <strong>«langchain / adaptadores LLM»</strong>: la barra indica alternativas, y los adaptadores propios cubren la integración de modelos. Lo que no cubre hoy es el segundo
+verbo, <em>tool calling</em>, en sentido estricto (funciones nativas del modelo). Es una <strong>interpretación</strong>: no hay rúbrica que diga «debe importarse <code>langchain</code>». Lo prudente es declararlo en el informe y, si el profesor lo exige literalmente, tener lista la alternativa de la sección 5.</p>
+<h2>3. Qué se gana al usar LangChain</h2>
+<table>
+<thead>
+<tr>
+<th>Ganancia</th>
+<th>Qué significaría aquí</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Tool calling</em> nativo (<code>bind_tools</code>)</td>
+<td>El modelo devuelve la herramienta y sus argumentos ya estructurados (qwen2.5 lo soporta en Ollama). Menos errores de formato: hoy el plan se parsea de texto; en la corrida del 19-dic hubo 1 plan vacío de 96 (caso 81), que se mitiga con un respaldo</td>
+</tr>
+<tr>
+<td>Validación de argumentos por esquema</td>
+<td>Pydantic valida los argumentos antes de ejecutar</td>
+</tr>
+<tr>
+<td>Mensajes y proveedores uniformes</td>
+<td>Cambiar de Ollama a OpenAI sería una línea; ya lo tenemos con los adaptadores propios</td>
+</tr>
+<tr>
+<td>Trazas y callbacks</td>
+<td>Integración directa con LangSmith o Langfuse (no se usan)</td>
+</tr>
+<tr>
+<td>Reintentos, <em>streaming</em>, caché</td>
+<td>Vienen hechos</td>
+</tr>
+<tr>
+<td>Alineación literal con el PDF</td>
+<td>Menos discusión con el profesor</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Qué se pierde al usarlo (y qué se gana al no usarlo)</h2>
+<table>
+<thead>
+<tr>
+<th>Costo de usarlo</th>
+<th>Evidencia o razón</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Superficie de cambios: LangChain 1.x cambia de API con frecuencia</td>
+<td>Hoy <code>uv.lock</code> fija las versiones, pero migrar el agente a LangChain exige reescribir <code>analyze_node</code>, <code>execute_node</code> y los adaptadores, y volver a correr las 4 corridas oficiales</td>
+</tr>
+<tr>
+<td>Control del prompt y de la temperatura</td>
+<td>Hoy el prompt y <code>temperature = 0</code> son explícitos y su sha256 queda en <code>proveniencia.json</code>; con abstracciones hay más capas que auditar</td>
+</tr>
+<tr>
+<td>Reproducibilidad de las cifras</td>
+<td>Las cifras del informe salen de las corridas actuales. Cambiar la capa de LLM cambia el plan del agente y, con él, las métricas; los resultados se congelan el domingo 20 a las 18:00</td>
+</tr>
+<tr>
+<td>Tiempo</td>
+<td>Quedan menos de dos días y la ruta crítica es el informe y la entrega</td>
+</tr>
+<tr>
+<td>Dependencias</td>
+<td>Ya están instaladas por <code>ragas</code>, así que el costo en tamaño es nulo; el costo es de mantenimiento, no de instalación</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué se pierde al no usarlo:</strong> el <em>tool calling</em> estructurado (ver 3) y la alineación literal con el PDF. Los hallazgos del agente que podrían mejorar con él: el plan que agrega <code>viz_tool</code> sin que se pida (E2 y E3 de los escenarios por herramienta) y que no usa <code>data_analyst</code> (E5); ambos son decisiones de planificación del LLM, que el <em>tool calling</em> nativo no garantiza mejorar por sí solo.</p>
+<h2>5. Opciones y recomendación</h2>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Esfuerzo</th>
+<th>Riesgo</th>
+<th>Efecto en las cifras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Seguir con adaptadores propios y declararlo en el informe (hoy)</td>
+<td>Ninguno</td>
+<td>El profesor lo lea como incumplimiento de «langchain»</td>
+<td>Ninguno</td>
+</tr>
+<tr>
+<td>B. Un adaptador <code>LangChainAdapter(LLMAdapter)</code> sobre <code>ChatOllama</code> (paquete <code>langchain-ollama</code>), sin tocar el grafo</td>
+<td>Pequeño: una clase y una dependencia</td>
+<td>Medio: otra dependencia fuera de <code>ragas</code>; hay que correr de nuevo para tener cifras</td>
+<td>Solo si se usa en las corridas</td>
+</tr>
+<tr>
+<td>C. <em>Tool calling</em> nativo con <code>bind_tools</code> en <code>analyze_node</code></td>
+<td>Medio: reescribir el análisis y las pruebas</td>
+<td>Alto antes del cierre</td>
+<td>Cambia el plan del agente</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recomendación (propuesta, por decidir con el grupo):</strong> A para la entrega, con esta nota en el informe; <strong>B</strong> como mejora posterior si hay tiempo, sin cambiar las corridas congeladas; <strong>C</strong> como trabajo futuro, con una comparación de planes entre el
+análisis por texto y el <em>tool calling</em> nativo sobre el banco de afinación. El argumento a favor de C es que el plan hoy depende de que el modelo escriba un JSON válido; el de A, que las cifras del informe ya están congeladas.</p>
+<h2>6. Justificación de no usar LangChain: reproducibilidad (20-dic)</h2>
+<p>El proyecto no importa LangChain en su código; usa LangGraph para el grafo del agente y adaptadores propios (<code>agente/modules/llm_adapter.py</code>) para los modelos. La razón es la reproducibilidad de las cifras:</p>
+<ol>
+<li><strong>Cada llamada al modelo es explícita y auditable.</strong> El cuerpo de la petición (modelo, temperatura 0, semilla, mensajes) lo arma nuestro código y se guarda en el registro de entradas y salidas (<code>modules/auditoria_io.py</code>, <code>AUDIT_IO</code>). Con LangChain, las cadenas y <em>callbacks</em> agregan plantillas, reintentos y reformateo de mensajes que cambian entre versiones y que habría que auditar aparte.</li>
+<li><strong>El prompt y su sha256 quedan en la proveniencia.</strong> Las corridas guardan el hash del prompt; una capa que lo recompone puede cambiarlo sin que el hash lo delate.</li>
+<li><strong>Versiones congeladas por <code>uv.lock</code>, con superficie mínima.</strong> LangChain 1.x rompe API entre versiones menores; cada actualización obligaría a repetir las corridas oficiales. Hoy solo entra, como dependencia transitiva de <code>ragas</code>, y no participa en ninguna cifra.</li>
+<li><strong>Mismo resultado en las cuatro rutas de ejecución</strong> (CLI, Docker, Kestra, pruebas): un solo camino de código para llamar al modelo, sin comportamiento distinto según la cadena.</li>
+<li><strong>Lo que se pierde se declara:</strong> <em>tool calling</em> nativo y alineación literal con el PDF (ver sección 4). Se mitiga con el análisis por JSON y con las 8 pruebas por herramienta.</li>
+</ol>
+<p>Esta justificación va al informe como decisión de diseño, no como omisión del requisito.</p>
