@@ -5,9 +5,9 @@ Reportes en Markdown y SQL con **Evidence de código abierto** (paquete `@eviden
 | Origen | Para qué | Credenciales |
 |---|---|---|
 | `registro` | El registro de corridas del repositorio (`results/registro_corridas.csv`, copiado a `sources/registro/`) | Ninguna |
-| `neon` | Una base PostgreSQL compartida en Neon (nivel gratuito), **en evaluación** | `.env` local o GitHub Secrets |
+| `neon` | Una base PostgreSQL compartida en Neon (nivel gratuito), elegido: una rama por integrante | `.env` local o GitHub Secrets |
 
-Estado (20-dic): probado con el origen `registro` y con `neon` (proyecto de Paul, rama `production`, 12 filas cargadas; `npm run sources` sin error).
+Estado (20-dic): probado con el origen `registro` y con `neon` (proyecto de Paul, rama `production` con 24 filas cargadas; cada integrante trabaja solo en su rama, Paul incluido; `npm run sources` sin error).
 **Guía para el grupo (Neon propio, Neon de Paul y GitHub Pages): [ACCESO_NEON_Y_PAGES.md](ACCESO_NEON_Y_PAGES.md).**
 
 > **Aviso sobre la plantilla oficial.** `npx degit evidence-dev/template` ya no trae el Evidence de código abierto: trae *Evidence Studio*
@@ -38,8 +38,8 @@ npm run dev                             # http://localhost:3000
 ### Ramas, para que los cuatro trabajen sin pisarse
 
 - **Git:** una rama por integrante (`G3_PGE`, `G3_NCO`, ...) y una página propia en `pages/integrantes/<nombre>.md`: así los cambios no chocan.
-- **Neon:** cada integrante crea su propia *branch* de la base (copia barata de `main`) y usa las credenciales de esa rama en su `.env`.
-  Los cambios de datos se prueban en la rama de Neon y solo después se cargan en `main`.
+- **Neon:** cada integrante (Paul incluido) usa solo su rama ya creada (`g3-pge`, `g3-oed`, `g3-nco`, `g3-rac`) con sus credenciales en el `.env`.
+  `production` es la copia oficial que lee el sitio y se carga solo desde el CSV versionado, tras integrar el PR de corridas. Ver [ACCESO_NEON_Y_PAGES.md](ACCESO_NEON_Y_PAGES.md).
 
 ## Despliegue estático gratuito (GitHub Pages)
 

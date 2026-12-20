@@ -44,12 +44,12 @@ Proyecto `mute-tooth-92205761` (organización `org-solitary-smoke-44323309`). La
 
 | Integrante | Rama de Neon |
 |---|---|
-| Paul (`G3_PGE`) | `g3-pge` |
+| Paul (`G3_PGE`) | `g3-pge` (también él, no `production`) |
 | Edwin (`G3_OED`) | `g3-oed` |
 | Nataly (`G3_NCO`) | `g3-nco` |
 | Ronnie (`G3_RAC`) | `g3-rac` |
 
-**Paul invita** (una vez por persona): consola de Neon → organización → *Settings → Members → Invite*, con el correo de cada integrante y rol *Member*.
+**Paul invita** (una vez por persona): https://console.neon.tech/app/org-solitary-smoke-44323309/people → *Invite member*, con el correo de cada integrante y rol *Editor* (puede crear y borrar ramas, sin administrar la organización).
 Cada quien acepta la invitación por correo. (Alternativa sin invitar: nivel 1.)
 
 **Cada integrante**, una vez aceptada la invitación:
@@ -62,8 +62,11 @@ python3 reportes/etl/cargar_registro_neon.py --rama <tu-rama>     # opcional: re
 cd reportes && npm install && npm run sources && npm run dev
 ```
 
-Reglas: cada quien trabaja solo en **su** rama (las ramas de Neon son copias baratas e independientes; lo que hagas ahí no afecta a `production`).
-`production` la actualiza solo Paul con `cargar_registro_neon.py --rama production` a partir del CSV versionado. Para volver a empezar,
+**Regla del grupo (incluye a Paul):** cada integrante trabaja **solo en su rama** de Neon (`g3-pge`, `g3-oed`, `g3-nco`, `g3-rac`); nadie
+usa `production` para pruebas ni apunta su `.env` a ella. Las ramas son copias baratas e independientes: lo que hagas en la tuya no afecta a las demás ni a `production`.
+`production` es la copia oficial que lee el sitio público (con el rol de solo lectura `evidence_lectura`) y **solo se carga desde el CSV versionado**
+(`cargar_registro_neon.py --rama production`), después de integrar a `G3` el PR con las corridas nuevas; no se edita a mano. Quien la recarga lo anota en el PR.
+Para volver a empezar,
 `neon branches reset <tu-rama> --parent --project-id mute-tooth-92205761` la deja igual que `production`.
 Si necesitas una rama extra: `neon branches create --project-id mute-tooth-92205761 --name g3-<iniciales>-prueba --parent production`.
 
@@ -71,7 +74,7 @@ Si necesitas una rama extra: `neon branches create --project-id mute-tooth-92205
 
 El repositorio del curso es compartido por todos los grupos: ahí **no** se activa ningún flujo.
 
-1. Paul crea el repositorio `VirtualZen/MSDS_6004_ProyectoFinal` (su cuenta de GitHub), **público** (GitHub Pages gratuito exige repositorio público: el sitio y los datos del registro serán visibles para cualquiera; el registro no contiene claves).
+1. **Ya creado (20-dic):** `VirtualZen/MSDS_6004_ProyectoFinal`, **público**, con el flujo activo y Pages en *GitHub Actions*; sitio: https://virtualzen.github.io/MSDS_6004_ProyectoFinal/. Los secretos usan el rol `evidence_lectura` (solo lectura) de Neon. Para recrearlo, el procedimiento es (GitHub Pages gratuito exige repositorio público: el sitio y los datos del registro serán visibles para cualquiera; el registro no contiene claves).
 2. Copia allí la carpeta `reportes/` (con su `package.json` y `package-lock.json`, sin `.env*`, `node_modules/` ni `.neon`) **conservando el nombre `reportes/`** (así el flujo no necesita cambios), y `deploy.yml.ejemplo` como `.github/workflows/deploy.yml`.
 3. *Settings → Secrets and variables → Actions → New repository secret*: crea los seis `EVIDENCE_SOURCE__neon__host`, `__database`, `__user`, `__password`, `__port` (5432) y `__ssl` (true).
    Los valores salen del `.env` local (ábrelo tú; no lo pegues en chats). Para el sitio publicado conviene un **rol de solo lectura** (Neon → *Roles* → nuevo rol, y `GRANT SELECT ON ALL TABLES IN SCHEMA public TO <rol>`), no el dueño.
@@ -81,7 +84,7 @@ El repositorio del curso es compartido por todos los grupos: ahí **no** se acti
 
 **Sin Neon**: cambia `npm run sources` por `npm run sources:local` en el flujo, no crees secretos y haz commit de `sources/registro/registro_corridas.csv` actualizado (`python3 etl/sincronizar_registro.py`).
 
-**Cómo actualizar el sitio después de nuevas corridas**: `python3 etl/sincronizar_registro.py` (CSV) y/o `python3 etl/cargar_registro_neon.py --rama production` (Neon), luego `git push`.
+**Cómo actualizar el sitio después de nuevas corridas**: `python3 etl/sincronizar_registro.py` (CSV) y/o `python3 etl/cargar_registro_neon.py --rama production` (Neon, solo tras integrar el PR con las corridas; no desde una rama de trabajo), luego `git push` en el repo de Pages.
 Para que otros integrantes publiquen, Paul los agrega como colaboradores de `MSDS_6004_ProyectoFinal` (*Settings → Collaborators*) o ellos hacen un *fork* con sus propios secretos y su propio Pages.
 
 ## Verificación rápida
