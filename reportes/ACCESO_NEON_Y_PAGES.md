@@ -70,6 +70,34 @@ Para volver a empezar,
 `neon branches reset <tu-rama> --parent --project-id mute-tooth-92205761` la deja igual que `production`.
 Si necesitas una rama extra: `neon branches create --project-id mute-tooth-92205761 --name g3-<iniciales>-prueba --parent production`.
 
+## Rotación de claves (20-dic): qué debe hacer cada quien
+
+Paul rotó las claves de Neon el 20-dic (`neondb_owner` en las cinco ramas y `evidence_lectura` en `production`) porque salieron impresas en una sesión de trabajo.
+**Cualquier clave de Neon copiada antes del 20-dic a las 02:00 ya no sirve.** Cada integrante, en su máquina:
+
+1. Borra su `reportes/.env` viejo (si lo tenía) y genera uno nuevo con la clave vigente de **su rama**:
+   ```bash
+   neon login                                        # solo si la sesión caducó
+   neon connection-string <tu-rama> --project-id mute-tooth-92205761 | python3 reportes/etl/env_desde_url.py --forzar
+   cd reportes && npm run sources                    # debe terminar sin error
+   ```
+2. No pegues la cadena de conexión en chats, issues ni commits. Si la compartes sin querer, avísale a Paul para rotarla de nuevo.
+3. Si usas `psql` u otra herramienta con una cadena guardada, reemplázala por la nueva.
+
+**Cómo rota Paul** (propietario del proyecto), cuando haga falta:
+
+```bash
+# por cada rama: production, g3-pge, g3-oed, g3-nco, g3-rac (la salida trae la clave: redirígela a un archivo, no la imprimas)
+neon roles reset-password neondb_owner --project-id mute-tooth-92205761 --branch <rama> > /ruta/segura/rot.out
+# rol de solo lectura del sitio, y su secreto de GitHub (tomar SOLO la primera línea con la clave; un salto de línea en el secreto rompe el despliegue)
+neon roles reset-password evidence_lectura --project-id mute-tooth-92205761 --branch production > /ruta/segura/rot_l.out
+grep -E '^Password +npg' /ruta/segura/rot_l.out | head -1 | awk '{print $2}' | tr -d '\n' | gh secret set EVIDENCE_SOURCE__neon__password -R VirtualZen/MSDS_6004_ProyectoFinal
+gh run rerun <id-del-ultimo-despliegue> -R VirtualZen/MSDS_6004_ProyectoFinal      # comprueba que el sitio siga publicando
+shred -u /ruta/segura/rot*.out || rm -P /ruta/segura/rot*.out
+```
+
+Después, avisar al grupo para que cada quien regenere su `.env` (paso 1).
+
 ## Publicar en GitHub Pages (en el repositorio de Paul, no en el del curso)
 
 El repositorio del curso es compartido por todos los grupos: ahí **no** se activa ningún flujo.
