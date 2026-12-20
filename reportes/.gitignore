@@ -12,4 +12,3 @@ build/
 sources/**/connection.options.yaml
 .neon
 
-__pycache__/

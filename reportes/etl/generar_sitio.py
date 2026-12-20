@@ -31,6 +31,15 @@ SITIO = RAIZ / "reportes"
 DOCS = RAIZ / "docs"
 MD = MarkdownIt("commonmark").enable("table")
 
+
+def base_path() -> str:
+    """basePath del sitio: variable SITIO_BASE o `basePath` de reportes/evidence.config.yaml (vacío en local)."""
+    import os
+    if "SITIO_BASE" in os.environ:
+        return os.environ["SITIO_BASE"].rstrip("/")
+    m = re.search(r'basePath:\s*"?([^"\n]*)"?', (SITIO / "evidence.config.yaml").read_text(encoding="utf-8"))
+    return (m.group(1).strip() if m else "").rstrip("/")
+
 ROL_GOLDEN = {
     "golden_balanceado_96_v2.json": "afinación (banco oficial del grupo; contiene el de 60)",
     "golden_consolidado_60_v2.json": "afinación (subconjunto del de 96)",
@@ -150,6 +159,7 @@ def convertir_docs() -> list[tuple[str, str]]:
         shutil.copyfile(p, t)
     fuentes = sorted(DOCS.glob("*.md"))
     nombres = {p.name for p in fuentes}
+    base = base_path()
     salida = []
     estilo = ("body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}"
               "table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}"
@@ -160,10 +170,10 @@ def convertir_docs() -> list[tuple[str, str]]:
         cuerpo = MD.render(texto)
         cuerpo = re.sub(r'href="([^":#]+\.md)(#[^"]*)?"', lambda m: f'href="{Path(m.group(1)).name[:-3]}.html{m.group(2) or ""}"'
                         if Path(m.group(1)).name in nombres else m.group(0), cuerpo)
-        cuerpo = re.sub(r'src="(?!http)([^"]+)"', lambda m: f'src="../img/{m.group(1).replace("../", "")}"', cuerpo)
+        cuerpo = re.sub(r'src="(?!http)([^"]+)"', lambda m: f'src="{base}/img/{m.group(1).replace("../", "")}"', cuerpo)
         (destino / f"{p.stem}.html").write_text(
             f'<!doctype html><meta charset="utf-8"><title>{html.escape(titulo)}</title><style>{estilo}</style>'
-            f'<p><a href="../documentacion/">&larr; Documentación</a></p>{cuerpo}', encoding="utf-8")
+            f'<p><a href="{base}/documentacion/">&larr; Documentación</a></p>{cuerpo}', encoding="utf-8")
         salida.append((p.stem, titulo))
     return salida
 
@@ -227,14 +237,14 @@ def main() -> None:
 
 «Detrás de `G3`» cuenta los commits de `G3` que la rama no tiene; una rama sin commits propios y muy detrás no tiene avance visible en el remoto.
 
-Detalle: [PLAN](../docs/PLAN.html) · [Cumplimiento y evidencias](../docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Diagramas](../diagramas/)
+Detalle: [PLAN](/docs/PLAN.html) · [Cumplimiento y evidencias](/docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Diagramas](/diagramas/)
 """)
 
     # Diagramas
     def img(ruta: str, alt: str) -> str:
-        return f"![{alt}](../img/{ruta}.png)\n\n[SVG](../img/{ruta}.svg) · [PNG](../img/{ruta}.png)\n"
+        return f"![{alt}](/img/{ruta}.png)\n\n[SVG](/img/{ruta}.svg) · [PNG](/img/{ruta}.png)\n"
     arq = sorted((DOCS / "arquitectura" / "img").glob("*.png"))
-    pagina("diagramas", "Diagramas", f"""Generado el {ahora}. Cada diagrama parte de un `.mmd` (texto) y se genera en PNG y SVG; ver [DIAGRAMAS_PF](../docs/DIAGRAMAS_PF.html).
+    pagina("diagramas", "Diagramas", f"""Generado el {ahora}. Cada diagrama parte de un `.mmd` (texto) y se genera en PNG y SVG; ver [DIAGRAMAS_PF](/docs/DIAGRAMAS_PF.html).
 
 ## Dependencias de implementación
 
@@ -247,7 +257,7 @@ Detalle: [PLAN](../docs/PLAN.html) · [Cumplimiento y evidencias](../docs/CUMPLI
 {img("flujo_ramas_PF/flujo_ramas_PF", "Flujo de ramas")}
 ## Arquitectura y proceso de evaluación
 
-""" + "\n".join(f"![{p.stem}](../img/arquitectura/img/{p.name})\n" for p in arq))
+""" + "\n".join(f"![{p.stem}](/img/arquitectura/img/{p.name})\n" for p in arq))
 
     # Resultados
     pagina("resultados", "Resultados, golden sets y modelos", f"""Generado el {ahora}. Todo sale de `results/registro_corridas.csv` y de los inventarios derivados.
@@ -308,7 +318,7 @@ order by banco, sistema
   <Column id=corrida />
 </DataTable>
 
-Las corridas del tuning (perfil entregada frente a ajustada) están en [TUNING_20DIC](../docs/TUNING_20DIC.html); el detalle completo por corrida, en [Corridas](../corridas/).
+Las corridas del tuning (perfil entregada frente a ajustada) están en [TUNING_20DIC](/docs/TUNING_20DIC.html); el detalle completo por corrida, en [Corridas](/corridas/).
 """.replace("&#123;", "{").replace("&#125;", "}"))
 
     # Informe
@@ -322,22 +332,22 @@ Las corridas del tuning (perfil entregada frente a ajustada) están en [TUNING_2
             actual["pendiente"] += l.lower().count("pendiente")
     filas = ["| Sección del informe | Marcadores [PERSONAL] por escribir | Menciones de «pendiente» |", "|---|---:|---:|"]
     filas += [f"| {esc(s['titulo'])} | {s['personal']} | {s['pendiente']} |" for s in secciones]
-    pagina("informe", "Informe", f"""Generado el {ahora}. Borrador completo: [informe](../docs/informe_proyecto_final_BORRADOR.html).
+    pagina("informe", "Informe", f"""Generado el {ahora}. Borrador completo: [informe](/docs/informe_proyecto_final_BORRADOR.html).
 
 Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escribe cada integrante en su voz; la IA no los redacta.
 
 {chr(10).join(filas)}
 
-Total por escribir: **{sum(s['personal'] for s in secciones)}** marcadores. Requisitos y evidencias: [Cumplimiento](../docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Estado](../estado/).
+Total por escribir: **{sum(s['personal'] for s in secciones)}** marcadores. Requisitos y evidencias: [Cumplimiento](/docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Estado](/estado/).
 """)
 
     # Documentación
-    lista = "\n".join(f"- [{esc(t)}](../docs/{n}.html)" for n, t in docs)
+    lista = "\n".join(f"- [{esc(t)}](/docs/{n}.html)" for n, t in docs)
     pagina("documentacion", "Documentación", f"""Generado el {ahora}: los `.md` de `docs/` convertidos a HTML ({len(docs)} documentos). Se regenera con cada corrida.
 
 {lista}
 
-Estado y pendientes: [Estado](../estado/) · Diagramas: [Diagramas](../diagramas/) · Resultados: [Resultados](../resultados/) · Informe: [Informe](../informe/)
+Estado y pendientes: [Estado](/estado/) · Diagramas: [Diagramas](/diagramas/) · Resultados: [Resultados](/resultados/) · Informe: [Informe](/informe/)
 """)
     print(f"sitio generado: {len(docs)} documentos, {len(goldens)} golden sets, {len(modelos)} modelos/alternativas, {len(registro)} corridas")
 

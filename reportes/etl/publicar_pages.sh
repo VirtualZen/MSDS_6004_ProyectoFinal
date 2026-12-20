@@ -9,11 +9,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 : "${PAGES_REPO:?define PAGES_REPO con la ruta del clon del repositorio de Pages}"
-uv run python reportes/etl/generar_sitio.py
+# el HTML estático necesita el basePath del sitio publicado
+SITIO_BASE="$(sed -n 's/^ *basePath: *"\(.*\)".*/\1/p' "$PAGES_REPO/reportes/evidence.config.yaml" | head -1)" uv run python reportes/etl/generar_sitio.py
 rsync -a --delete \
   --exclude node_modules --exclude build --exclude .svelte-kit --exclude .evidence \
   --exclude '.env*' --exclude .neon --exclude evidence.config.yaml --exclude '*.pdf' \
   reportes/ "$PAGES_REPO/reportes/"
+uv run python reportes/etl/generar_sitio.py >/dev/null   # vuelve a dejar el material local sin basePath
 cd "$PAGES_REPO"
 # En el repo de Pages lo generado SÍ se versiona (el flujo de Actions no corre generar_sitio.py): se quita el bloque de .gitignore
 sed -i.bak '/^# Generado por etl\/generar_sitio.py/,$d' reportes/.gitignore && rm -f reportes/.gitignore.bak

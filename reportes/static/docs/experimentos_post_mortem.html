@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Experimentos a partir del feedback del profesor (post mortem)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="../documentacion/">&larr; Documentación</a></p><p><img src="../img/images/usfq-red.png" alt="USFQ" /></p>
+<!doctype html><meta charset="utf-8"><title>Experimentos a partir del feedback del profesor (post mortem)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><p><img src="/MSDS_6004_ProyectoFinal/img/images/usfq-red.png" alt="USFQ" /></p>
 <h1>Experimentos a partir del feedback del profesor (post mortem)</h1>
 <p><strong>MSDS 6004 · Grupo 3 · 16 de diciembre de 2026</strong></p>
 <p>Estos experimentos son posteriores a la entrega y no modifican ningún archivo entregado. Primero se cambia una cosa a
@@ -71,7 +71,7 @@ la vez y después se prueban combinaciones. Todo se mide sobre <code>golden_bala
 </tr>
 </tbody>
 </table>
-<p><img src="../img/results/post_mortem/threshold_coseno/threshold_donde_se_pierde.png" alt="Dónde se empieza a perder" /></p>
+<p><img src="/MSDS_6004_ProyectoFinal/img/results/post_mortem/threshold_coseno/threshold_donde_se_pierde.png" alt="Dónde se empieza a perder" /></p>
 <ul>
 <li>La primera pregunta con respuesta se pierde en cuanto el umbral pasa de 0,660.</li>
 <li>No sube los aciertos: el prompt ya resolvía las 24 negativas según el juez.</li>
@@ -126,7 +126,7 @@ la vez y después se prueban combinaciones. Todo se mide sobre <code>golden_bala
 </tbody>
 </table>
 <p>Tokens, overlap y k se midieron con búsqueda densa; el peso de BM25, sobre el híbrido.</p>
-<p><img src="../img/results/post_mortem/barrido/un_factor_a_la_vez.png" alt="Un factor a la vez" /></p>
+<p><img src="/MSDS_6004_ProyectoFinal/img/results/post_mortem/barrido/un_factor_a_la_vez.png" alt="Un factor a la vez" /></p>
 <p><strong>Combinaciones.</strong> De 200 combinaciones de tokens × overlap × peso, la mejor llega a 0,972 (128 tokens, 30 %, BM25 0,5).
 Pero al elegirla con la mitad de las preguntas y medirla en la otra mitad (200 repeticiones), rinde 91,4 % frente a
 93,0 % de la entregada. <strong>La ventaja de la mejor combinación no se sostiene: es haber elegido mirando el test.</strong>

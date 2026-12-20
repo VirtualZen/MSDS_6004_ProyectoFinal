@@ -4,7 +4,7 @@ title: Informe
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 09:46. Borrador completo: [informe](../docs/informe_proyecto_final_BORRADOR.html).
+Generado el 20-12-2026 09:50. Borrador completo: [informe](/docs/informe_proyecto_final_BORRADOR.html).
 
 Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escribe cada integrante en su voz; la IA no los redacta.
 
@@ -21,5 +21,5 @@ Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escr
 | RESUMEN EJECUTIVO FINAL | 1 | 0 |
 | REFERENCIAS Y APÉNDICES | 0 | 0 |
 
-Total por escribir: **46** marcadores. Requisitos y evidencias: [Cumplimiento](../docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Estado](../estado/).
+Total por escribir: **46** marcadores. Requisitos y evidencias: [Cumplimiento](/docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Estado](/estado/).
 

@@ -4,7 +4,7 @@ title: Estado y pendientes
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 09:46 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
+Generado el 20-12-2026 09:50 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
 
 ## Pendientes por integrante
 
@@ -48,5 +48,5 @@ Generado el 20-12-2026 09:46 desde `docs/PLAN.md` y git. Si cambia el plan o las
 
 «Detrás de `G3`» cuenta los commits de `G3` que la rama no tiene; una rama sin commits propios y muy detrás no tiene avance visible en el remoto.
 
-Detalle: [PLAN](../docs/PLAN.html) · [Cumplimiento y evidencias](../docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Diagramas](../diagramas/)
+Detalle: [PLAN](/docs/PLAN.html) · [Cumplimiento y evidencias](/docs/CUMPLIMIENTO_Y_EVIDENCIAS.html) · [Diagramas](/diagramas/)
 
