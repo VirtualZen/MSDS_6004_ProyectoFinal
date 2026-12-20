@@ -278,7 +278,7 @@ Detalle: [PLAN](/docs/PLAN.html) · [Cumplimiento y evidencias](/docs/CUMPLIMIEN
         if f.exists():
             shutil.copyfile(f, destino_ev / nombre)
             bloques.append(f"### {titulo_ev}\n\n{texto_ev}\n\n![{titulo_ev}](/img/evidencias/{nombre})\n")
-    pagina("evidencias", "Evidencias: Kestra y Neon", f"""Generado el {ahora}. Capturas de las consolas reales (Kestra local y Neon), sin cadenas de conexión, contraseñas ni correos.
+    pagina("evidencias", "Evidencias de Kestra y Neon", f"""Generado el {ahora}. Capturas de las consolas reales (Kestra local y Neon), sin cadenas de conexión, contraseñas ni correos.
 Cada captura es una fotografía del momento indicado; la fuente de verdad sigue siendo `results/registro_corridas.csv`.
 Auditoría de herramientas: [AUDITORIA_HERRAMIENTAS](/docs/AUDITORIA_HERRAMIENTAS.html) · Trazabilidad: [TRAZABILIDAD_ARQUITECTURA](/docs/TRAZABILIDAD_ARQUITECTURA.html).
 

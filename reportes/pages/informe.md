@@ -4,7 +4,7 @@ title: Informe
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 18:29. Borrador completo: [informe](/docs/informe_proyecto_final_BORRADOR.html).
+Generado el 20-12-2026 18:33. Borrador completo: [informe](/docs/informe_proyecto_final_BORRADOR.html).
 
 Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escribe cada integrante en su voz; la IA no los redacta.
 

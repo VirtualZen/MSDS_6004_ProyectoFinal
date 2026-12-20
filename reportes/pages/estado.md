@@ -4,7 +4,7 @@ title: Estado y pendientes
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 18:29 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
+Generado el 20-12-2026 18:33 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
 
 ## Pendientes por integrante
 
@@ -44,7 +44,7 @@ Generado el 20-12-2026 18:29 desde `docs/PLAN.md` y git. Si cambia el plan o las
 | `G3_OED` | 2 | 1 | 20-12 17:58 Grupo3 [PF - Edwin]: actualizar cifras v4 y 39/43 en reflexion_OED.m |
 | `G3_NCO` | 55 | 0 | 19-12 21:54 Grupo3 [PF Rol 3]: R6 de RAGAS approx, abstención solo si la respues |
 | `G3_RAC` | 194 | 0 | 15-12 19:07 T3 R4: seccion con la corrida definitiva (5 repeticiones, verificada |
-| `G3_PGE` | 1 | 0 | 20-12 18:29 Proyecto Final: Cohere, trazabilidad e integración del agente, audit |
+| `G3_PGE` | 0 | 1 | 20-12 18:32 Sitio: título de la página Evidencias sin dos puntos (rompía el YAML |
 
 «Detrás de `G3`» cuenta los commits de `G3` que la rama no tiene; una rama sin commits propios y muy detrás no tiene avance visible en el remoto.
 
