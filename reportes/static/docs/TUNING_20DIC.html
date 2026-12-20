@@ -169,6 +169,7 @@
 <li>Implementado como <strong>perfil</strong> (<code>modules/perfil.py</code>, <code>RAG_PERFIL=ajustada</code>): overlap 30 %, BM25 0,5, prompt p1, índice propio <code>qdrant_data_ajustada</code> (<code>experimentos/indexar_perfil.py</code>, 2.717 fragmentos). El perfil <strong>entregada</strong> sigue por defecto: las corridas oficiales, el índice del respaldo de Drive (sha256 en <code>setup.sh</code>) y las cifras del informe corresponden a él, y se congelan hoy a las 18:00.</li>
 <li>Decisión del grupo: (a) quedarse con la entregada y presentar el tuning como experimento con evidencia, o (b) pasar el perfil ajustado por defecto, lo que exige reindexar, subir el índice nuevo a Drive, cambiar el sha256 de <code>setup.sh</code> y repetir las corridas oficiales. La evidencia favorece la recuperación ajustada; el prompt p1 es un intercambio.</li>
 <li>Pendiente: revisión humana de una muestra de v3/v4; v4 sin multi-chunk; los conjuntos de escenarios son pequeños.</li>
+<li>Los escenarios se ampliaron después (E25–E43, 43 en total) y ahora verifican también la respuesta; las cifras de E1–E24 de esta sección son las del tuning y no cambian. Ver <code>docs/PLAN.md</code> y <code>results/escenarios_herramientas_20dic/</code>.</li>
 <li>Alcance de «tuning»: no se re-entrenaron ni afinaron pesos de ningún modelo (gpt-4.1-mini, MiniLM, qwen2.5:14b): se <strong>invocan</strong>; se ajustan configuración de recuperación, prompt y plan.</li>
 </ul>
 <h2>6. Registro de entradas y salidas de los modelos</h2>

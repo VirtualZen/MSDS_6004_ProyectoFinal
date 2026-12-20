@@ -129,7 +129,7 @@ docker compose up -d &amp;&amp; bash subir_flows.sh # http://localhost:8092
 <p>Desde Kestra (<em>Flows → proyectofinal → corrida_completa → Execute</em>) o por API:</p>
 <pre><code class="language-bash">curl -u &quot;$KESTRA_USUARIO:$KESTRA_CLAVE&quot; -X POST http://localhost:8092/api/v1/main/executions/proyectofinal/corrida_completa -F prefijo=kestra_&lt;fecha&gt;
 </code></pre>
-<p>También hay un flujo <code>escenarios_herramientas</code> (ocho preguntas, una por herramienta; salida en <code>results/escenarios_herramientas_20dic/</code>).</p>
+<p>También hay un flujo <code>escenarios_herramientas</code> (43 preguntas con verificación de la respuesta; salida en <code>results/escenarios_herramientas_20dic/</code>). La referencia se calcula con <code>docker exec</code> sobre el contenedor de Northwind; dentro de la imagen del flujo, que no tiene Docker, se calcula por el webhook SQL de n8n con la misma consulta de referencia (no la del agente). Si no hay ninguna de las dos vías, el escenario queda «sin verificar» y no se aprueba.</p>
 <p>Corre las cuatro combinaciones (golden de 96 y de 60; recuperador baseline e híbrido). Cada una escribe <code>results/corrida_&lt;prefijo&gt;_&lt;golden&gt;_&lt;recuperador&gt;/</code>
 (respuestas con <code>llamadas_rag</code>, <code>oficial/</code>, <code>proveniencia.json</code>) y una fila por sistema en <code>results/registro_corridas.csv</code>. Después:</p>
 <pre><code class="language-bash">python3 orquestacion/respaldo_kestra.py     # copia flujos, ejecuciones y logs a results/kestra/

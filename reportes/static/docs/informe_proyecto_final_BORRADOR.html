@@ -609,7 +609,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>En los tres casos el agente reproduce al sistema directo con el mismo recuperador: el agente no cambia la recuperación ni la respuesta.</li>
 <li>El cambio de recuperador (híbrido) sí modifica el resultado: en el caso 58 evita repetir la instrucción inyectada; en el caso 42 no resuelve la recuperación.</li>
 <li>Defectos del agente encontrados en los casos 4–10: plan vacío sin respaldo, respuesta final que descarta las llamadas posteriores a <code>rag_licencias</code>, y reparto por estado que a veces envía la pregunta sin el nombre del estado (94 y 95), con lo que la recuperación no distingue estados.</li>
-<li>Hallazgo de los escenarios por herramienta (20-dic, <code>results/escenarios_herramientas_20dic/</code>): en una pregunta mixta (SQL más licencias) la abstención de <code>rag_licencias</code> sustituye a toda la respuesta y se pierde el resultado de SQL (escenario E7).</li>
+<li>Hallazgo de los escenarios por herramienta (20-dic, <code>results/escenarios_herramientas_20dic/</code>): en una pregunta mixta (SQL más licencias) la abstención de <code>rag_licencias</code> sustituye a toda la respuesta y se pierde el resultado de SQL (escenarios E7, E21 y E36; ver <code>docs/PLAN.md</code>).</li>
 <li>Correcciones aplicadas el 20-dic, con pruebas unitarias en <code>tests/test_agente.py</code> (23 pruebas): plan vacío consulta el corpus con la pregunta completa; la respuesta final combina las respuestas de todas las llamadas (sin repetir y omitiendo abstenciones si otra llamada respondió).</li>
 <li><strong>[PERSONAL]</strong> Dónde el agente aporta valor y dónde falla.</li>
 </ul>
