@@ -1,0 +1,125 @@
+<!doctype html><meta charset="utf-8"><title>Pruebas del agente: qué cubre cada nivel y qué queda sin probar</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Pruebas del agente: qué cubre cada nivel y qué queda sin probar</h1>
+<p>Estado: <strong>dom 20-dic, tarde</strong>, sobre <code>G3</code> ya integrado (PRs #229 a #232 y #227). La meta es que las pruebas validen <strong>el agente completo</strong> (planificar, ejecutar herramientas, componer la respuesta, abstenerse y dejar traza), no solo el ruteo.</p>
+<h2>Los cinco niveles</h2>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Qué valida</th>
+<th>Dónde</th>
+<th>Cómo se ejecuta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Cada herramienta por separado</td>
+<td>Seguridad del SQL, cliente de n8n, análisis, gráfico, esquema, consulta estructurada</td>
+<td><code>tests/test_sql_seguridad.py</code>, <code>test_n8n_cliente.py</code>, <code>test_data_analyst.py</code>, <code>test_viz_tool.py</code>, <code>test_schema_explorer.py</code>, <code>test_consulta_estructurada.py</code></td>
+<td><code>uv run pytest -q</code> (sin red)</td>
+</tr>
+<tr>
+<td>2. Planificador, despachador y nodos</td>
+<td>Plan correcto, plan vacío, respuestas combinadas, robustez ante fallos y respuestas mixtas (RAG + SQL + esquema + gráfico)</td>
+<td><code>tests/test_agente.py</code>, <code>test_agente_robustez.py</code>, <code>test_regresion_taller3.py</code></td>
+<td><code>uv run pytest -q</code></td>
+</tr>
+<tr>
+<td>3. Agente completo por escenario</td>
+<td>43 escenarios que cubren las cinco herramientas, sus combinaciones y los casos sin herramienta. Mide <strong>ruteo</strong> y <strong>respuesta final</strong> frente a una referencia independiente (consulta directa a Northwind o al CSV)</td>
+<td><code>evaluacion/escenarios_herramientas.py</code>, <code>evaluacion/verificar_escenarios.py</code> (16 pruebas del propio verificador)</td>
+<td><code>uv run python evaluacion/escenarios_herramientas.py --ollama-url http://127.0.0.1:11437 --conjunto todos</code> (túnel a la DGX y n8n arriba)</td>
+</tr>
+<tr>
+<td>4. Agente completo sobre el golden</td>
+<td>96 preguntas de licencias con el agente real y el modelo real: recuperación, abstención, Exact Match y RAGAS approx; se comparan baseline, híbrido y agente con el mismo golden</td>
+<td><code>evaluacion/orquestar_corrida.py</code> → <code>evaluar_oficial.py</code> → <code>registro_corridas.csv</code></td>
+<td>Ver <code>results/registro_corridas.csv</code> y el panel</td>
+</tr>
+<tr>
+<td>5. Trazabilidad e infraestructura</td>
+<td>Índice y manifiesto de Qdrant, ingesta idempotente, registro de corridas, sitio y armado del informe</td>
+<td><code>tests/test_indice_huella.py</code>, <code>test_ingesta_idempotente.py</code>, <code>test_registro_corridas.py</code>, <code>test_generar_sitio.py</code>, <code>test_armar_informe_pf.py</code></td>
+<td><code>uv run pytest -q</code></td>
+</tr>
+</tbody>
+</table>
+<p>Suite completa: <code>uv run pytest -q</code> → <strong>233 pasan, 9 se omiten</strong> (las omitidas son de plantillas del profesor sin implementar o dependen de datos que no están).</p>
+<h2>Resultados vigentes</h2>
+<ul>
+<li><strong>Nivel 3, sobre <code>G3</code> ya integrado (DGX, <code>qwen2.5:14b</code>):</strong> respuesta final correcta en <strong>39 de 43</strong> escenarios; ruteo igual al plan esperado en 29 de 43 (<code>results/escenarios_herramientas_20dic_integrado/</code>). Antes del PR #227 eran 36 de 43: se corrigieron E7, E21 y E36 (preguntas mixtas), y E37 también pasa. Fallan E17, E27, E28 y E29 (<code>data_analyst</code>).</li>
+<li><strong>Nivel 4, golden 96 v4:</strong> agente completo con <code>qwen2.5:14b</code> en la DGX, sobre <code>G3</code> ya integrado (<code>results/corrida_20dic_balanceado_96_v4_agente_*</code>, registradas en <code>results/registro_corridas.csv</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Sistema</th>
+<th>Hit@5</th>
+<th>MRR</th>
+<th>Abstention Rate</th>
+<th>Abstención indebida</th>
+<th>Context Recall</th>
+<th>Context Precision</th>
+<th>Faithfulness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline (sin agente)</td>
+<td>0,917</td>
+<td>0,825</td>
+<td>1,000</td>
+<td>0,000</td>
+<td>0,674</td>
+<td>0,258</td>
+<td>0,570</td>
+</tr>
+<tr>
+<td>Híbrido (sin agente)</td>
+<td>0,931</td>
+<td>0,853</td>
+<td>1,000</td>
+<td>0,021</td>
+<td>0,684</td>
+<td>0,271</td>
+<td>0,638</td>
+</tr>
+<tr>
+<td>Agente con baseline</td>
+<td>0,917</td>
+<td>0,801</td>
+<td>1,000</td>
+<td>0,021</td>
+<td>0,653</td>
+<td>0,242</td>
+<td>0,544</td>
+</tr>
+<tr>
+<td>Agente con híbrido</td>
+<td>0,931</td>
+<td>0,828</td>
+<td>1,000</td>
+<td>0,042</td>
+<td>0,667</td>
+<td>0,263</td>
+<td>0,628</td>
+</tr>
+</tbody>
+</table>
+<p>Con el util.py del profesor tal cual (cifras oficiales). El golden v4 exige el fragmento en las adversariales, por eso no se comparan con las corridas sobre el v2. El agente no mejora al baseline en recuperación: el ruteo a <code>rag_licencias</code> es casi siempre el mismo y su valor está en poder responder además preguntas de Northwind (nivel 3).</p>
+<h2>Qué falta o no está probado (límites honestos)</h2>
+<ul>
+<li><strong>Ruteo.</strong> 14 de 43 no coinciden con el plan esperado. Casos sin herramienta (fuera de dominio, saludo, inyección de instrucciones) van a <code>rag_licencias</code>; el planificador añade <code>viz_tool</code> sin que se pida en varios casos; <code>data_analyst</code> casi no se usa. En varios la respuesta final sí sale correcta, por eso se miden por separado.</li>
+<li><strong>Respuesta de las herramientas no RAG.</strong> Solo está medida en los 43 escenarios (una corrida, un modelo, temperatura 0). El golden no ejercita Northwind: sus 96 preguntas son de licencias y el planificador elige <code>rag_licencias</code> en casi todas.</li>
+<li><strong><code>data_analyst</code>.</strong> Fallan tendencia, distribución y ranking (E17, E27, E28, E29): los datos que le llegan no tienen la forma esperada. No se corrigió: el planificador y la ejecución son de otros integrantes.</li>
+<li><strong>SQL fallido.</strong> No se reintenta (E29 usa una columna que no existe, <code>shipper_id</code>).</li>
+<li><strong><code>correr_agente.py</code> y los flujos de Kestra.</strong> No tienen pruebas unitarias: se validan con corridas reales (nivel 4).</li>
+<li><strong>Una sola configuración.</strong> Perfil «entregada», un solo modelo generador; el perfil «ajustada» está medido en <code>docs/TUNING_20DIC.md</code>, pero no es el valor por defecto.</li>
+<li><strong>RAGAS approx.</strong> Usa el <code>util.py</code> del profesor tal cual; la versión mejorada (<code>evaluacion/util_mejorado.py</code>) es un anexo y sus cifras se reportan aparte.</li>
+</ul>
+<h2>Cómo repetir las pruebas del agente completo</h2>
+<ol>
+<li><code>bash setup.sh</code> (ver <code>docs/RESTAURAR_AMBIENTE.md</code>) y verificar el túnel a la DGX (puerto 11437) y n8n (5679).</li>
+<li>Nivel 1, 2 y 5: <code>uv run pytest -q</code>.</li>
+<li>Nivel 3: el comando de la tabla; la salida (<code>escenarios.jsonl</code> y <code>resumen.md</code>) trae el plan, las herramientas, la respuesta y cada verificación.</li>
+<li>Nivel 4: <code>uv run python evaluacion/orquestar_corrida.py --golden golden_set/golden_balanceado_96_v4.json --recuperador baseline --ollama-url http://127.0.0.1:11437 --corrida &lt;id&gt;</code>; deja respuestas, <code>oficial.md</code> y una fila en <code>results/registro_corridas.csv</code>.</li>
+</ol>

@@ -210,3 +210,11 @@ no se revisó cada una contra los manuales oficiales.</li>
 <code>results/post_mortem/</code>.</li>
 </ul>
 <p>Pendiente: decisión del grupo sobre cuál de los dos se usa y para qué. No reemplazan <code>grupo3.json</code>.</p>
+<h2>7. Versiones v3 y v4 de los bancos del Grupo 3 (20-dic)</h2>
+<p>Después de la revisión de otros grupos (Juanse y Livia) se hicieron dos versiones <strong>aparte</strong>, sin tocar la anterior; el detalle y los SHA-256 están en <code>golden_set/VERSIONES.md</code>.</p>
+<ul>
+<li><strong>v3 (96):</strong> <code>fragmento_esperado</code> completado en 21 de las 22 adversariales que lo tenían vacío (<code>construir_v3.py</code>, <code>cambios_96_v3.csv</code>). Cada fragmento es literal del CSV, está entero en un chunk de la ingesta y no contiene la opción falsa. La #59 queda vacía: su dato está solo en <code>questions_scoring_details_es</code>, columna que la ingesta no indexa.</li>
+<li><strong>v4 (96 y 60):</strong> v3 (o <code>consolidado_60_v2</code>) más 9 registros propuestos por el grupo de Livia (ids 4, 9, 19, 20, 25, 31, 51, 52 y 57), con <code>construir_v4.py</code> y <code>cambios_v4.csv</code>. Se rechazaron dos propuestas, con su motivo: el fragmento de la #19 (no cabe entero en un chunk) y la pregunta y respuesta de la #25 (usan un dato de una columna no indexada). En #9 y #57 se conservaron las fuentes alternativas; la #31 pasó a una fuente por estado.</li>
+<li><strong>Límites que siguen:</strong> las 24 multi-chunk no pueden llevar fragmento (el campo es un solo texto) y la #59 queda sin fragmento.</li>
+<li><strong>Efecto medido (baseline, mismas respuestas):</strong> Hit@5 baja de 0,931 (v2) a 0,889 (v3) porque la regla de acierto ahora exige el fragmento; no es un empeoramiento del sistema.</li>
+</ul>

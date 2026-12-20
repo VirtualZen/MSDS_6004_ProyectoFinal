@@ -4,7 +4,7 @@ title: Documentación
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 12:11: los `.md` de `docs/` convertidos a HTML (20 documentos). Se regenera con cada corrida.
+Generado el 20-12-2026 14:52: los `.md` de `docs/` convertidos a HTML (21 documentos). Se regenera con cada corrida.
 
 - [Ambiente final del Proyecto Final (Grupo 3)](/docs/AMBIENTE_FINAL.html)
 - [¿Hace falta LangChain? Qué se gana y qué se pierde](/docs/ANALISIS_LANGCHAIN.html)
@@ -17,6 +17,7 @@ Generado el 20-12-2026 12:11: los `.md` de `docs/` convertidos a HTML (20 docume
 - [Análisis de novedades: ¿qué golden set se usa para comparar a los seis equipos?](/docs/NOVEDADES_GOLDEN_UNICO.html)
 - [Plan del Proyecto Final — Grupo 3](/docs/PLAN.html)
 - [Propuesta: un golden set común para los seis equipos](/docs/PROPUESTA_GOLDEN_UNICO.html)
+- [Pruebas del agente: qué cubre cada nivel y qué queda sin probar](/docs/PRUEBAS_DEL_AGENTE.html)
 - [Restaurar el ambiente sin perder nada](/docs/RESTAURAR_AMBIENTE.html)
 - [Tuning del 20-dic: recuperación, generador y agente, con bancos retenidos](/docs/TUNING_20DIC.html)
 - [Validación con el banco de test, tuning y posibles fugas](/docs/VALIDACION_TEST_Y_FUGAS.html)

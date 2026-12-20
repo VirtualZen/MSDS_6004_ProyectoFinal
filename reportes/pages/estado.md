@@ -4,7 +4,7 @@ title: Estado y pendientes
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 12:11 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
+Generado el 20-12-2026 14:52 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
 
 ## Pendientes por integrante
 
@@ -41,10 +41,10 @@ Generado el 20-12-2026 12:11 desde `docs/PLAN.md` y git. Si cambia el plan o las
 
 | Rama | Detrás de `G3` | Adelante de `G3` | Último commit |
 |---|---:|---:|---|
-| `G3_OED` | 148 | 0 | 16-12 19:04 Grupo3 [Rol 1 - Ajustes informe T3]: pasos P3, periodo real, tarifa  |
-| `G3_NCO` | 32 | 0 | 19-12 21:54 Grupo3 [PF Rol 3]: R6 de RAGAS approx, abstención solo si la respues |
-| `G3_RAC` | 171 | 0 | 15-12 19:07 T3 R4: seccion con la corrida definitiva (5 repeticiones, verificada |
-| `G3_PGE` | 0 | 0 | 20-12 11:53 Merge pull request #219 from Borreguin/G3_PGE |
+| `G3_OED` | 13 | 0 | 20-12 12:43 Grupo3 [PF - Edwin]: agregar reflexion personal en docs/reflexiones/ |
+| `G3_NCO` | 51 | 0 | 19-12 21:54 Grupo3 [PF Rol 3]: R6 de RAGAS approx, abstención solo si la respues |
+| `G3_RAC` | 190 | 0 | 15-12 19:07 T3 R4: seccion con la corrida definitiva (5 repeticiones, verificada |
+| `G3_PGE` | 1 | 0 | 20-12 14:51 Documentacion, plan, avance, arquitectura y pruebas del agente compl |
 
 «Detrás de `G3`» cuenta los commits de `G3` que la rama no tiene; una rama sin commits propios y muy detrás no tiene avance visible en el remoto.
 

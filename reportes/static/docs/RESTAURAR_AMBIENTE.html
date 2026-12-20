@@ -152,9 +152,49 @@ No incluye n8n (su carpeta guarda la clave de cifrado; sus flujos están en git)
 El volcado de Kestra incluye el hash (con sal) de su usuario básico, no la clave.</p>
 <p>Restaurar en otra máquina:</p>
 <pre><code class="language-bash">cd &lt;ProyectoFinal&gt;
-(cd &lt;carpeta&gt; &amp;&amp; shasum -a 256 -c SHA256SUMS)
+(cd &lt;carpeta&gt; &amp;&amp; sha256sum -c SHA256SUMS)          # macOS: shasum -a 256 -c SHA256SUMS
 tar -xzf &lt;carpeta&gt;/qdrant_data.tar.gz                  # qdrant_data/; luego: uv run python evaluacion/indices.py verificar --qdrant qdrant_data
 (cd orquestacion &amp;&amp; docker compose up -d)
 gunzip -c &lt;carpeta&gt;/kestra_db.sql.gz | docker exec -i proyectofinal-kestra-postgres-1 psql -U kestra kestra   # sobre una base vacía
 </code></pre>
 <p>Si ya hay flujos en esa Kestra, es más simple empezar vacía (<code>bash subir_flows.sh</code>) y no restaurar el volcado: la evidencia de las ejecuciones ya está en <code>results/kestra/</code>.</p>
+<h2>6. Windows</h2>
+<p>Probado por un integrante en Windows con Git Bash (20-dic). Lo que cambia respecto de macOS y Linux:</p>
+<table>
+<thead>
+<tr>
+<th>Problema</th>
+<th>Qué pasa</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git merge origin/G3</code> falla con «Filename too long»</td>
+<td>Algunos archivos de <code>results/corrida_19dic_…</code> pasan de 260 caracteres</td>
+<td><strong>Antes del primer merge:</strong> <code>git config core.longpaths true</code> (si ya falló, ejecútalo y repite el merge). <code>setup.sh</code> también lo activa en el repositorio</td>
+</tr>
+<tr>
+<td>No existe <code>shasum</code></td>
+<td><code>setup.sh</code> antes se saltaba la descarga del índice y reconstruía con <code>ingest.py</code></td>
+<td>Corregido: <code>setup.sh</code> usa <code>sha256sum</code> (Git Bash), <code>shasum</code> (macOS) u <code>openssl</code>. Ya descarga el índice de Drive y verifica el sha256</td>
+</tr>
+<tr>
+<td><code>brew</code> no existe</td>
+<td>El aviso de <code>uv</code> mencionaba brew</td>
+<td><code>winget install astral-sh.uv</code> (o el instalador de uv para PowerShell)</td>
+</tr>
+<tr>
+<td>Python sin UTF-8</td>
+<td>Los acentos de los CSV pueden fallar</td>
+<td><code>setup.sh</code> fija <code>PYTHONUTF8=1</code>; en una terminal propia: <code>export PYTHONUTF8=1</code></td>
+</tr>
+<tr>
+<td><code>python3</code> puede ser un acceso directo de la tienda</td>
+<td>Un comando de <code>setup.sh</code> lo usaba</td>
+<td>Corregido: usa <code>uv run python</code></td>
+</tr>
+</tbody>
+</table>
+<p>Qué esperar con <code>bash setup.sh --sin-docker</code> en Windows: entorno uv, índice de Qdrant (descarga o reconstrucción de ~1,5 minutos),
+manifiesto verificado y pruebas. Docker, Kestra y el túnel a la DGX son opcionales y no se probaron en Windows.</p>

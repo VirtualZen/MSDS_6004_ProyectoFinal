@@ -1419,3 +1419,11 @@ Viz Tool. <code>evaluacion/correr_agente.py</code> guarda la traza por pregunta 
 <li>Se ejecuta solo al final de cada corrida orquestada (<code>evaluacion/orquestar_corrida.py</code>) y en el flujo de Kestra <code>panel_corridas</code>; para publicar en Pages: <code>PAGES_REPO=&lt;clon&gt; reportes/etl/publicar_pages.sh</code>.</li>
 <li>Consecuencia para el grupo: al cambiar el PLAN, el informe o el registro y volver a correr, el sitio refleja el cambio sin editar páginas a mano.</li>
 </ul>
+<h2>Cierre del domingo 20-dic (tarde)</h2>
+<ul>
+<li><strong>Golden:</strong> versiones definitivas <code>golden_balanceado_96_v4.json</code> y <code>golden_consolidado_60_v4.json</code> en <code>G3</code> (PRs #229 y #231; <code>golden_set/VERSIONES.md</code> con SHA-256 y qué se aplicó y se rechazó de la propuesta del grupo de Livia). Informadas a Juanse, Livia, el grupo 3 y el chat de todos los grupos.</li>
+<li><strong><code>util.py</code> del profesor:</strong> defecto confirmado por tres análisis independientes; el profesor respondió que fue un error suyo, no intencional, y pidió compartir una versión mejorada. Lo oficial sigue siendo <code>util.py</code> tal cual (PR #230); la versión mejorada es <code>evaluacion/util_mejorado.py</code> (PR #232), compartida en el chat de todos. El seguimiento con los puntos extra queda en borrador, sin enviar.</li>
+<li><strong>PR #227 de Edwin</strong> probado en copia aparte (217 pruebas; 39 de 43 escenarios) e integrado (merge <code>ce779a2</code>); sobre <code>G3</code> integrado, en la DGX: 39 de 43. Falta que Edwin corra en su equipo lo que no pudo (túnel y Docker) si quiere verificarlo por su cuenta.</li>
+<li><strong>Pruebas del agente completo:</strong> <code>docs/PRUEBAS_DEL_AGENTE.md</code> (cinco niveles y límites) y corrida del agente sobre el golden v4 con baseline e híbrido, registrada en <code>results/registro_corridas.csv</code> y en el sitio.</li>
+<li><strong>Pendientes del grupo</strong> (por persona, en el aviso del dom 20 por la tarde): reflexiones en la voz de cada uno, análisis de fallos, informe en la plantilla y PDF, presentación, segundo revisor, aceptar la invitación de Neon, decidir el perfil por defecto, y entrega en D2L (meta lun 21 noche, límite mar 22 23:59).</li>
+</ul>
