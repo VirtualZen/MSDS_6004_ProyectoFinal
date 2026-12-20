@@ -1,0 +1,27 @@
+{
+  "name": "proyecto-final-reportes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reportes del Proyecto Final (MSDS 6004, Grupo 3) con Evidence de código abierto",
+  "type": "module",
+  "scripts": {
+    "sources": "evidence sources",
+    "dev": "evidence dev",
+    "build": "evidence build",
+    "build:strict": "evidence build:strict",
+    "preview": "evidence preview",
+    "sources:local": "evidence sources --sources registro"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@evidence-dev/core-components": "^5.4.2",
+    "@evidence-dev/csv": "^1.0.16",
+    "@evidence-dev/evidence": "^40.1.8",
+    "@evidence-dev/postgres": "^1.0.10",
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
+    "typescript": "5.4.2"
+  }
+}

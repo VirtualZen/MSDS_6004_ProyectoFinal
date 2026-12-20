@@ -1,0 +1,12 @@
+# Origen de datos en Neon (PostgreSQL). Las credenciales NO van aquí: se leen de variables de entorno
+# EVIDENCE_SOURCE__neon__host, __database, __user, __password, __port y __ssl (ver ../../.env.example).
+# Neon exige SSL: ssl true. Si el certificado da error en tu máquina, prueba con no-verify.
+name: neon
+type: postgres
+options:
+  host: ""
+  port: 5432
+  database: ""
+  user: ""
+  password: ""
+  ssl: true

@@ -1,0 +1,4 @@
+# Origen sin credenciales: el registro de corridas del repositorio (copiado por etl/sincronizar_registro.py).
+name: registro
+type: csv
+options: {}

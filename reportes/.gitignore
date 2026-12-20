@@ -1,0 +1,13 @@
+node_modules/
+.evidence/
+build/
+.svelte-kit/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+# Credenciales locales de Evidence y de Neon
+sources/**/connection.options.yaml
+.neon
