@@ -4,7 +4,7 @@ title: Resultados, golden sets y modelos
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 09:50. Todo sale de `results/registro_corridas.csv` y de los inventarios derivados.
+Generado el 20-12-2026 11:11. Todo sale de `results/registro_corridas.csv` y de los inventarios derivados.
 
 ## Golden sets: cuáles están ejecutados
 

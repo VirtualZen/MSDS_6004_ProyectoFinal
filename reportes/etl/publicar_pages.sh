@@ -12,7 +12,7 @@ cd "$(dirname "$0")/../.."
 # el HTML estático necesita el basePath del sitio publicado
 SITIO_BASE="$(sed -n 's/^ *basePath: *"\(.*\)".*/\1/p' "$PAGES_REPO/reportes/evidence.config.yaml" | head -1)" uv run python reportes/etl/generar_sitio.py
 rsync -a --delete \
-  --exclude node_modules --exclude build --exclude .svelte-kit --exclude .evidence \
+  --exclude __pycache__ --exclude node_modules --exclude build --exclude .svelte-kit --exclude .evidence \
   --exclude '.env*' --exclude .neon --exclude evidence.config.yaml --exclude '*.pdf' \
   reportes/ "$PAGES_REPO/reportes/"
 uv run python reportes/etl/generar_sitio.py >/dev/null   # vuelve a dejar el material local sin basePath
