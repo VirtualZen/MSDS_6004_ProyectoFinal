@@ -31,7 +31,7 @@
 <td>PR #254 (<code>G3_RAC</code> → <code>G3</code>): <code>modules/guardrails.py</code>, <code>agente/tools/rag_licencias.py</code>, <code>tests/test_guardrails.py</code>, <code>docs/GUARDRAIL_COSENO.md</code>, <code>docs/presentacion/</code>, <code>docs/reflexiones/reflexion_RAC.md</code>; medición en <code>experimentos/umbral_coseno.py</code> y <code>results/post_mortem/threshold_coseno/resultados.md</code></td>
 </tr>
 <tr>
-<td>Paul Gómez (<code>G3_PGE</code>)</td>
+<td>Paul Gomez Ehmig (<code>G3_PGE</code>)</td>
 <td>Coordiné el proyecto y armé la infraestructura de evaluación: carpeta ProyectoFinal con uv, Docker y trazabilidad; el agente con <code>rag_licencias</code>, el recuperador híbrido y la evaluación oficial con cuatro sistemas; el registro de corridas, los flujos de Kestra, Neon y el sitio de GitHub Pages; los bancos de test y tuning con auditoría de fugas; la propuesta de golden v4 integrada con la de Juan Sebastián y Livia, <code>util_mejorado.py</code> y la comparación de las dos divisiones; la inclusión de Cohere; el stack tecnológico; la auditoría de herramientas; la rutina que se corre tras cada merge y la documentación y diagramas (C4, Mermaid, PlantUML). Corrí las corridas v4 de ambos golden y revisé los PR del grupo.</td>
 <td>PR #189–#192, #195–#197, #199–#207, #209–#220, #226, #229–#235, #240–#243, #247; <code>docs/PLAN.md</code>, <code>docs/PRUEBAS_DEL_AGENTE.md</code>, <code>results/registro_corridas.csv</code></td>
 </tr>
@@ -1121,7 +1121,7 @@
 <li><strong>Lecciones aprendidas:</strong> Un guardrail se justifica por lo que hace el modelo cuando falla, no solo por el número final: con un modelo que ya se abstiene solo, no hay margen que ganar en la métrica. Con 24 negativas cada una mueve la abstención 4,2 puntos y el umbral se eligió mirando las mismas 96 preguntas, así que el 0,60 es una medida local y optimista, no un valor general. Integrar tarde cuesta: conviene conectar y probar una pieza propia dentro del código común antes del congelamiento, no solo medirla aparte.</li>
 <li><strong>Próximos pasos:</strong> Ya se evaluó <code>min_score</code> = 0,60 de extremo a extremo con el baseline en los dos golden v4 (21-dic): Hit@5, MRR, EM y faithfulness iguales al baseline y ninguna pregunta con respuesta abstenida, así que queda apagado por defecto y se activaría con un generador que no se abstiene solo. Falta exponer el coseno denso en los resultados del híbrido para poder usar el umbral también con él; y repetir el barrido con otro modelo de embeddings y con negativas de otro dominio antes de generalizar el valor.</li>
 </ul>
-<h3>Paul Gómez (<code>G3_PGE</code>)</h3>
+<h3>Paul Gomez Ehmig (<code>G3_PGE</code>)</h3>
 <ul>
 <li><strong>Cómo empezamos:</strong> comparamos el RAG del Taller 2, que usamos como baseline, con un agente LangGraph que utiliza el mismo recuperador y generador (<code>qwen2.5:14b</code>, temperatura 0, k = 5). Lo medimos sobre dos golden sets propios en su versión v4 (60 y 96 preguntas): el de 60 se hizo consolidando los JSON entregados por los equipos en el Taller 2, con correcciones; el de 96 se hizo aumentando con datos simulados para que tenga igual número de preguntas de cada tipo. Usamos Hit@k, MRR, Exact Match, Abstention Rate y RAGAS aproximado sin juez LLM, con reglas fijas.</li>
 <li><strong>Qué funcionó bien:</strong>

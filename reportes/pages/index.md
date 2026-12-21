@@ -2,7 +2,7 @@
 title: Proyecto Final - Agente y evaluación RAG (Grupo 3)
 ---
 
-**MSDS 6004, Maestría en Data Science, USFQ.** Integrantes: Edwin Ortega, Nataly Cuichán, Ronnie Almeida y Paul Gómez.
+**MSDS 6004, Maestría en Data Science, USFQ.** Integrantes: Edwin Ortega, Nataly Cuichán, Ronnie Almeida y Paul Gomez Ehmig.
 
 ## Resumen ejecutivo
 
