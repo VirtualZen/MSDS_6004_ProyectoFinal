@@ -68,10 +68,10 @@ EVIDENCIA_EXTRA = {
 
 EVIDENCIAS = [
     ("kestra_flujos.jpg", "Kestra: flujos del proyecto", "Namespace `proyectofinal`: corrida_agente, corrida_completa, escenarios_herramientas y panel_corridas (los demás son tutoriales de Kestra)."),
-    ("kestra_ejecuciones.jpg", "Kestra: ejecuciones", "Ejecuciones del 19 y 20 de diciembre; las dos fallidas de corrida_agente son intentos previos, la tercera terminó en éxito."),
+    ("kestra_ejecuciones.jpg", "Kestra: ejecuciones", "Captura del 21-dic: las cinco ejecuciones de Kestra son del 19 y 20 de diciembre (las dos fallidas de corrida_agente son intentos previos). Las corridas v4 del 21-dic se lanzaron con `evaluacion/rutina_post_merge.sh`, no desde Kestra, por eso no hay ejecuciones nuevas."),
     ("kestra_gantt_corrida_completa.jpg", "Kestra: Gantt de corrida_completa", "Ejecución exitosa de 19 min 15 s (tarea de las cuatro corridas)."),
-    ("neon_ramas.jpg", "Neon: ramas del proyecto", "Proyecto USFQ-MSDS: rama `production` (por defecto) y una rama por integrante (`g3-nco`, `g3-oed`, `g3-pge`, `g3-rac`). Cada quien carga el registro en su propia rama."),
-    ("neon_registro_sql.jpg", "Neon: consulta sobre registro_corridas (rama g3-pge)", "`select count(*)` sobre `public.registro_corridas`: 50 filas y 20 corridas (captura previa a las corridas del PR #242). Con ellas `production` y `g3-pge` quedaron en 54 filas y 24 corridas, igual que `results/registro_corridas.csv`; `production` se actualiza tras cada tanda de corridas."),
+    ("neon_ramas.jpg", "Neon: ramas del proyecto", "Captura del 21-dic. Proyecto USFQ-MSDS: rama `production` (por defecto) y una rama por integrante (`g3-nco`, `g3-oed`, `g3-pge`, `g3-rac`). Cada quien carga el registro en su propia rama."),
+    ("neon_registro_sql.jpg", "Neon: consulta sobre registro_corridas (rama production)", "`select count(*)` sobre `public.registro_corridas` en la rama `production` (captura del 21-dic): 66 filas y 36 corridas distintas, igual que las 66 filas de `results/registro_corridas.csv`."),
 ]
 
 

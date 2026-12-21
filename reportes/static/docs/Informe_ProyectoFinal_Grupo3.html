@@ -23,7 +23,7 @@
 <tr>
 <td>Nataly Cuichán (<code>G3_NCO</code>)</td>
 <td>Validé los golden sets de 96 y 60 preguntas y revisé que las copias de los otros grupos coincidieran con el v4. Propuse y medí el acuerdo entre mi revisión humana y el juez LLM (κ de Cohen): revisé a mano 40 y 36 respuestas. Revisé las reglas de RAGAS approx con Paul y cambié la regla R6 (abstención solo si la respuesta empieza con la frase). Hice el análisis de los casos de fallo (Parte 5) y la sección del acuerdo humano vs juez del informe. Usé Claude como apoyo (ver README).</td>
-<td><code>evaluacion/acuerdo_jueces.py</code>, <code>tests/test_acuerdo_jueces.py</code>, <code>results/post_mortem/acuerdo_jueces/</code> y <code>acuerdo_jueces_60/</code> (PR #198); <code>modules/evaluation/ragas_approx.py</code> (R6), <code>tests/test_ragas_approx.py</code>, <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>; Partes 5 y complemento de este informe</td>
+<td><code>evaluacion/acuerdo_jueces.py</code>, <code>tests/test_acuerdo_jueces.py</code>, <code>results/post_mortem/acuerdo_jueces/</code> y <code>results/post_mortem/acuerdo_jueces_60/</code> (PR #198); <code>modules/evaluation/ragas_approx.py</code> (R6), <code>tests/test_ragas_approx.py</code>, <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>; Partes 5 y complemento de este informe, <code>docs/reflexiones/reflexion_NCO.md</code></td>
 </tr>
 <tr>
 <td>Ronnie Almeida (<code>G3_RAC</code>)</td>
@@ -33,7 +33,7 @@
 <tr>
 <td>Paul Gomez Ehmig (<code>G3_PGE</code>)</td>
 <td>Coordiné el proyecto y armé la infraestructura de evaluación: carpeta ProyectoFinal con uv, Docker y trazabilidad; el agente con <code>rag_licencias</code>, el recuperador híbrido y la evaluación oficial con cuatro sistemas; el registro de corridas, los flujos de Kestra, Neon y el sitio de GitHub Pages; los bancos de test y tuning con auditoría de fugas; la propuesta de golden v4 integrada con la de Juan Sebastián y Livia, <code>util_mejorado.py</code> y la comparación de las dos divisiones; la inclusión de Cohere; el stack tecnológico; la auditoría de herramientas; la rutina que se corre tras cada merge y la documentación y diagramas (C4, Mermaid, PlantUML). Corrí las corridas v4 de ambos golden y revisé los PR del grupo.</td>
-<td>PR #189–#192, #195–#197, #199–#207, #209–#220, #226, #229–#235, #240–#243, #247; <code>docs/PLAN.md</code>, <code>docs/PRUEBAS_DEL_AGENTE.md</code>, <code>results/registro_corridas.csv</code></td>
+<td>PR #189–#192, #195–#197, #199–#207, #209–#220, #226, #229–#235, #240–#243, #247; <code>docs/PLAN.md</code>, <code>docs/PRUEBAS_DEL_AGENTE.md</code>, <code>results/registro_corridas.csv</code>, <code>docs/reflexiones/reflexion_PGE.md</code></td>
 </tr>
 </tbody>
 </table>
