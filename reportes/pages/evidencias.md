@@ -4,7 +4,7 @@ title: Evidencias de Kestra y Neon
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 21-12-2026 12:37. Capturas de las consolas reales (Kestra local y Neon), sin cadenas de conexión, contraseñas ni correos.
+Generado el 21-12-2026 13:01. Capturas de las consolas reales (Kestra local y Neon), sin cadenas de conexión, contraseñas ni correos.
 Cada captura es una fotografía del momento indicado; la fuente de verdad sigue siendo `results/registro_corridas.csv`.
 Auditoría de herramientas: [AUDITORIA_HERRAMIENTAS](/docs/AUDITORIA_HERRAMIENTAS.html) · Trazabilidad: [TRAZABILIDAD_ARQUITECTURA](/docs/TRAZABILIDAD_ARQUITECTURA.html).
 

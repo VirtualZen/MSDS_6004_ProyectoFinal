@@ -1,48 +1,40 @@
 <!doctype html><meta charset="utf-8"><title>Diagramas del Proyecto Final (equivalentes a los del Taller 3)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Diagramas del Proyecto Final (equivalentes a los del Taller 3)</h1>
-<p>Estado: <strong>20-dic-2026.</strong> Mismos tres diagramas que se hicieron para el Taller 3 (<code>../../docs/dependencias_T3/</code> y <code>../../docs/flujo_ramas_T3/</code>), ahora para el Proyecto Final.
-Cada uno parte de un archivo Mermaid (<code>.mmd</code>, texto editable) y se genera en <strong>PNG y SVG</strong>.</p>
+<p>Estado: <strong>21-dic-2026.</strong> Mismos tres diagramas que se hicieron para el Taller 3 (<code>../../docs/dependencias_T3/</code> y <code>../../docs/flujo_ramas_T3/</code>), ahora para el Proyecto Final.
+Cada uno se edita en un archivo Mermaid (texto) y se publica como <strong>PDF</strong> (el que se cita), PNG y SVG.</p>
 <table>
 <thead>
 <tr>
 <th>Diagrama</th>
-<th>Fuente</th>
-<th>PNG</th>
-<th>SVG</th>
+<th>PDF</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Dependencias de implementación</td>
-<td><a href="dependencias_PF/dependencias_PF.mmd">dependencias_PF.mmd</a></td>
-<td><a href="dependencias_PF/dependencias_PF.png">png</a></td>
-<td><a href="dependencias_PF/dependencias_PF.svg">svg</a></td>
+<td><a href="dependencias_PF/dependencias_PF.pdf">dependencias_PF.pdf</a></td>
 </tr>
 <tr>
 <td>Estado por integrante</td>
-<td><a href="dependencias_PF/estado_PF.mmd">estado_PF.mmd</a></td>
-<td><a href="dependencias_PF/estado_PF.png">png</a></td>
-<td><a href="dependencias_PF/estado_PF.svg">svg</a></td>
+<td><a href="dependencias_PF/estado_PF.pdf">estado_PF.pdf</a></td>
 </tr>
 <tr>
 <td>Flujo de ramas</td>
-<td><a href="flujo_ramas_PF/flujo_ramas_PF.mmd">flujo_ramas_PF.mmd</a></td>
-<td><a href="flujo_ramas_PF/flujo_ramas_PF.png">png</a></td>
-<td><a href="flujo_ramas_PF/flujo_ramas_PF.svg">svg</a></td>
+<td><a href="flujo_ramas_PF/flujo_ramas_PF.pdf">flujo_ramas_PF.pdf</a></td>
 </tr>
 </tbody>
 </table>
-<p>Leyenda de colores (<code>dependencias_PF/leyenda.txt</code>): verde, entregado y en <code>G3</code>; naranja, parcial o por completar; blanco discontinuo, pendiente o sin avance visible.</p>
+<p>Leyenda de colores (<code>dependencias_PF/leyenda.txt</code>): verde, entregado y en <code>G3</code>; naranja, parcial o limitación documentada; blanco discontinuo, pendiente (solo la entrega en D2L).</p>
 <h2>Dependencias de implementación</h2>
-<p><img src="/MSDS_6004_ProyectoFinal/img/dependencias_PF/dependencias_PF.png" alt="Dependencias de implementación" /></p>
+<p><img src="/MSDS_6004_ProyectoFinal/img/dependencias_PF/dependencias_PF.png" alt="Dependencias de implementación" />{height=15cm}</p>
 <p>Qué depende de qué: el corpus y la ingesta alimentan el índice de Qdrant; el índice alimenta a los dos recuperadores; <code>rag_licencias</code> y las otras herramientas
 entran al grafo del agente; la evaluación y el registro cierran la cadena, que Kestra ejecuta y que Neon, Evidence y GitHub Pages publican.</p>
 <h2>Estado por integrante</h2>
 <p><img src="/MSDS_6004_ProyectoFinal/img/dependencias_PF/estado_PF.png" alt="Estado por integrante" /></p>
-<p>«Sin avance visible en el remoto» significa que no hay commits de Proyecto Final en la rama del integrante; puede haber trabajo local (ver <code>PLAN.md</code>, sección 10).</p>
+<p>Los cuatro integrantes entregaron y están integrados en <code>G3</code>. En naranja queda una sola limitación: no hubo segundo revisor humano (la hoja <code>revision_revisor2.csv</code> quedó en blanco). Falta la entrega en D2L.</p>
 <h2>Flujo de ramas</h2>
-<p><img src="/MSDS_6004_ProyectoFinal/img/flujo_ramas_PF/flujo_ramas_PF.png" alt="Flujo de ramas" /></p>
-<p><code>G3_PGE</code> entra a <code>G3</code> por pull request (merge commit, no squash); <code>G3_NCO</code> entró con el PR #208. <code>G3_OED</code> y <code>G3_RAC</code> siguen detrás de <code>G3</code> sin commits de Proyecto Final.
-Falta el PR de <code>G3</code> a <code>master</code>, que es la entrega.</p>
+<p><img src="/MSDS_6004_ProyectoFinal/img/flujo_ramas_PF/flujo_ramas_PF.png" alt="Flujo de ramas" />{height=13cm}</p>
+<p>Todas las ramas entran a <code>G3</code> por pull request (merge commit, no squash): <code>G3_PGE</code> (PR #189 a #293), <code>G3_NCO</code> (#208 y #246 a #249), <code>G3_OED</code> (#227, #239, #244 y #273) y <code>G3_RAC</code> (#254 y #261). El tag <code>Entrega-ProyectoFinal-G3</code> marca la entrega.
+Falta el PR de <code>G3</code> a <code>master</code>.</p>
 <h2>Cómo regenerarlos</h2>
 <p>Desde <code>ProyectoFinal/docs/</code>, con Google Chrome instalado y red (el script carga Mermaid desde jsdelivr):</p>
 <pre><code class="language-bash">for f in dependencias_PF/dependencias_PF dependencias_PF/estado_PF flujo_ramas_PF/flujo_ramas_PF; do
@@ -50,4 +42,4 @@ Falta el PR de <code>G3</code> a <code>master</code>, que es la entrega.</p>
 done
 </code></pre>
 <p><code>render_mmd.py</code> sirve para flowchart y gitGraph; solo a este último le aplica el ajuste de etiquetas de rama.
-Al cambiar el estado, se edita el <code>.mmd</code> y se vuelve a generar; los datos salen de <code>PLAN.md</code>.</p>
+Después se generan los PDF con <code>uv run --with playwright python diagramas_a_pdf.py</code> (desde <code>docs/</code>). Al cambiar el estado, se edita el <code>.mmd</code> y se vuelve a generar; los datos salen de <code>PLAN.md</code>.</p>

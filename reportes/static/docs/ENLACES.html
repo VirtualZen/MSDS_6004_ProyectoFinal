@@ -97,7 +97,8 @@ o se generan con <code>setup.sh</code> (ver <a href="RESTAURAR_AMBIENTE.html">RE
 </tr>
 </tbody>
 </table>
-<h2>Datos compartidos (Google Drive, cualquiera con el enlace, solo lectura)</h2>
+<h2>Datos compartidos (Google Drive, subcarpeta <code>respaldo</code> de la carpeta única)</h2>
+<p>Estado de permisos (21-dic): la carpeta <code>respaldo</code> está compartida como «cualquiera con el enlace puede <strong>editar</strong>»; está pendiente decidir con Paul si pasa a solo lectura. <code>setup.sh</code> descarga por id de archivo (no por carpeta), así que mover los archivos entre carpetas no lo afecta; se verificó el 21-dic bajando las dos partes de Qdrant (sha256 coincide) y los tres archivos del guion.</p>
 <table>
 <thead>
 <tr>
@@ -107,8 +108,8 @@ o se generan con <code>setup.sh</code> (ver <a href="RESTAURAR_AMBIENTE.html">RE
 </thead>
 <tbody>
 <tr>
-<td>Carpeta <code>MSDS_6004_ProyectoFinal_respaldo</code></td>
-<td>https://drive.google.com/drive/folders/1XuBgMjKtoSt4YWeoXwyL3IuJR9v0l1sk</td>
+<td>Carpeta <code>respaldo</code> (dentro de <code>USFQ_MSDS/MSDS_6004/ProyectoFinal</code>; la subcarpeta <code>old</code> guarda el duplicado antiguo)</td>
+<td>https://drive.google.com/drive/folders/1Ewp51vElbFPPKkREOoCtGiGCtdWKMsYJ</td>
 </tr>
 <tr>
 <td>Índice de Qdrant, parte 1 (<code>qdrant_data.tar.gz.parte-00</code>)</td>
@@ -206,7 +207,7 @@ Si cambian los archivos, hay que actualizar los ids y el sha256 en las variables
 </tr>
 <tr>
 <td><code>docs/DIAGRAMAS_PF.md</code></td>
-<td>Dependencias, estado por integrante y flujo de ramas (PNG y SVG)</td>
+<td>Dependencias, estado por integrante y flujo de ramas (PDF, PNG y SVG)</td>
 </tr>
 <tr>
 <td><code>docs/ANEXO_TECNICO.md</code></td>
