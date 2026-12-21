@@ -224,7 +224,7 @@ def main() -> None:
     escribir_csv(SITIO / "sources" / "registro" / "inventario_modelos.csv", modelos)
     docs = convertir_docs()
     plan = (DOCS / "PLAN.md").read_text(encoding="utf-8")
-    informe = (DOCS / "informe_proyecto_final.md").read_text(encoding="utf-8")
+    informe = (DOCS / "Informe_ProyectoFinal_Grupo3.md").read_text(encoding="utf-8")
 
     # Estado y pendientes
     pend = tabla_tras(plan, "### Pendientes por integrante")
@@ -361,7 +361,7 @@ Las corridas del tuning (perfil entregada frente a ajustada) están en [TUNING_2
             actual["pendiente"] += l.lower().count("pendiente")
     filas = ["| Sección del informe | Marcadores [PERSONAL] por escribir | Menciones de «pendiente» |", "|---|---:|---:|"]
     filas += [f"| {esc(s['titulo'])} | {s['personal']} | {s['pendiente']} |" for s in secciones]
-    pagina("informe", "Informe", f"""Generado el {ahora}. Informe completo: [informe](/docs/informe_proyecto_final.html). Entregables fijos en el tag `{TAG_ENTREGA}` de GitHub: [informe en PDF]({permalink("docs/Informe_ProyectoFinal_Grupo3.pdf")}) · [presentación en PDF]({permalink("docs/presentacion/Presentacion_Final_Grupo3.pdf")}) · [reflexiones]({permalink("docs/reflexiones/")}).
+    pagina("informe", "Informe", f"""Generado el {ahora}. Informe completo: [informe](/docs/Informe_ProyectoFinal_Grupo3.html). Entregables fijos en el tag `{TAG_ENTREGA}` de GitHub: [informe en PDF]({permalink("docs/Informe_ProyectoFinal_Grupo3.pdf")}) · [presentación en PDF]({permalink("docs/presentacion/Presentacion_Final_Grupo3.pdf")}) · [reflexiones]({permalink("docs/reflexiones/")}).
 
 Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escribe cada integrante en su voz; la IA no los redacta.
 

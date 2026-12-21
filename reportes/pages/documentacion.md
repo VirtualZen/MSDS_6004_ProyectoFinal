@@ -4,7 +4,7 @@ title: Documentación
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 21-12-2026 12:07: los `.md` de `docs/` convertidos a HTML (27 documentos). Se regenera con cada corrida.
+Generado el 21-12-2026 12:37: los `.md` de `docs/` convertidos a HTML (27 documentos). Se regenera con cada corrida.
 
 - [Ambiente final del Proyecto Final (Grupo 3)](/docs/AMBIENTE_FINAL.html)
 - [¿Hace falta LangChain? Qué se gana y qué se pierde](/docs/ANALISIS_LANGCHAIN.html)
@@ -14,6 +14,7 @@ Generado el 21-12-2026 12:07: los `.md` de `docs/` convertidos a HTML (27 docume
 - [Cumplimiento del requisito oficial y evidencias](/docs/CUMPLIMIENTO_Y_EVIDENCIAS.html)
 - [Diagramas del Proyecto Final (equivalentes a los del Taller 3)](/docs/DIAGRAMAS_PF.html)
 - [Enlaces del Proyecto Final (Grupo 3)](/docs/ENLACES.html)
+- [Escenarios con herramientas: de 36 a 39 de 43, y por qué quedan 4](/docs/ESCENARIOS_MIXTOS_36_A_39.html)
 - [Estructura del Proyecto Final y cómo levantar el entorno](/docs/ESTRUCTURA.html)
 - [Guardrail de abstención por umbral de coseno](/docs/GUARDRAIL_COSENO.html)
 - [Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3)](/docs/Informe_ProyectoFinal_Grupo3.html)
@@ -29,7 +30,6 @@ Generado el 21-12-2026 12:07: los `.md` de `docs/` convertidos a HTML (27 docume
 - [Diagnóstico de los 4 escenarios fallidos ligados a `data_analyst` (`E17`, `E27`, `E28`, `E29`)](/docs/diagnostico_data_analyst_OED.html)
 - [Experimentos a partir del feedback del profesor (post mortem)](/docs/experimentos_post_mortem.html)
 - [Herramientas de evaluación y corridas](/docs/herramientas_evaluacion.html)
-- [Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3)](/docs/informe_proyecto_final.html)
 - [Generación y validación de golden sets](/docs/proceso_golden_set.html)
 - [Trazabilidad de la migración a ProyectoFinal](/docs/trazabilidad_migracion.html)
 - [Verificación de ejecución de ProyectoFinal (17-dic-2026)](/docs/verificacion_ejecucion.html)

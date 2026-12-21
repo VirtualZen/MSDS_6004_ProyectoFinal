@@ -1,0 +1,118 @@
+<!doctype html><meta charset="utf-8"><title>Escenarios con herramientas: de 36 a 39 de 43, y por qué quedan 4</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Escenarios con herramientas: de 36 a 39 de 43, y por qué quedan 4</h1>
+<ul>
+<li><strong>Fecha:</strong> 21-dic-2026 (fuentes del 20-dic)</li>
+<li><strong>Fuentes:</strong> <code>results/escenarios_herramientas_20dic/escenarios.jsonl</code> (antes del PR #227) y <code>results/escenarios_herramientas_20dic_integrado/escenarios.jsonl</code> (después). Modelo <code>qwen2.5:14b</code>, temperatura 0, recuperador baseline, los 43 escenarios.</li>
+<li><strong>Qué mide:</strong> la respuesta final se compara con una referencia independiente (consulta directa a Northwind o CSV del corpus), no con lo que dice el agente.</li>
+</ul>
+<h2>Cuentas</h2>
+<p>La lámina 4/10 menciona <strong>ocho</strong> escenarios: E7, E21, E36 y E37 (preguntas mixtas) y E17, E27, E28 y E29 (herramienta <code>data_analyst</code>). De 36 a 39 hay una diferencia de <strong>3</strong>, no de 4, porque E37 ya pasaba antes del arreglo:</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Escenarios</th>
+<th>Antes (36 de 43)</th>
+<th>Después (39 de 43)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixtas que fallaban y se corrigieron</td>
+<td>E7, E21, E36</td>
+<td>fallan</td>
+<td>pasan</td>
+</tr>
+<tr>
+<td>Mixta que ya pasaba</td>
+<td>E37</td>
+<td>pasa</td>
+<td>pasa</td>
+</tr>
+<tr>
+<td><code>data_analyst</code> que siguen fallando</td>
+<td>E17, E27, E28, E29</td>
+<td>fallan</td>
+<td>fallan</td>
+</tr>
+</tbody>
+</table>
+<p>Antes fallaban 7 (E7, E17, E21, E27, E28, E29, E36). Se corrigieron 3 (E7, E21, E36). Siguen 4. Entonces 36 + 3 = 39 correctos y 43 − 39 = 4 fallos. El ruteo (herramientas elegidas por el plan) quedó igual en 29 de 43 en ambas corridas: el arreglo cambió la respuesta final, no el plan.</p>
+<h2>Las cuatro mixtas (arreglo del PR #227, <code>respond_node.py</code>)</h2>
+<p><strong>Causa común.</strong> Cuando <code>rag_licencias</code> corría junto con SQL, esquema o gráfico, el nodo de respuesta devolvía solo la salida del RAG y botaba el resto. Si el RAG se abstenía o contestaba solo su parte, la parte de datos se perdía.</p>
+<p><strong>Arreglo.</strong> Separar las salidas RAG de las no RAG. Si solo hay licencias, la respuesta es la del RAG, intacta. Si es mixta, se sintetizan las demás herramientas y se anexa la parte de licencias textual (si la parte de licencias se abstiene, se conserva la abstención).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pregunta</th>
+<th>Antes</th>
+<th>Después</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>E7</strong></td>
+<td>¿Cuántos clientes hay en Alemania y cuál es la edad mínima para obtener la licencia en Texas?</td>
+<td>Fallaba. La respuesta fue solo «El corpus no contiene información suficiente» (Texas no está en el corpus). Se perdió el dato de SQL: 11 clientes en Alemania.</td>
+<td>Pasa. Responde 11 clientes y conserva la abstención para Texas.</td>
+</tr>
+<tr>
+<td><strong>E21</strong></td>
+<td>¿Cuántos pedidos hay en Francia y a qué edad se obtiene el permiso de aprendizaje en Arizona?</td>
+<td>Fallaba. Solo respondía la edad de Arizona (15 años y 6 meses); faltaba el valor de referencia, 77 pedidos.</td>
+<td>Pasa. Responde 77 pedidos y la edad de Arizona.</td>
+</tr>
+<tr>
+<td><strong>E36</strong></td>
+<td>¿Qué tablas tiene Northwind y cuántas preguntas tiene el examen escrito en Nueva York?</td>
+<td>Fallaba. Solo respondía las 20 preguntas de Nueva York; faltaban <code>orders</code> y <code>customers</code> en la lista de tablas.</td>
+<td>Pasa. Lista las 14 tablas y responde 20 preguntas.</td>
+</tr>
+<tr>
+<td><strong>E37</strong></td>
+<td>Grafica el número de clientes por país y dime cuántas preguntas tiene el examen escrito en Florida.</td>
+<td><strong>Ya pasaba</strong>: el gráfico se generó y la respuesta incluía las 50 preguntas de Florida. Pero la respuesta final no mencionaba el gráfico.</td>
+<td>Pasa, con un defecto que el verificador no ve: la parte sintetizada dice que «no puedo proporcionar la respuesta» sobre Florida y a continuación se anexa «tiene un total de 50 preguntas». El dato correcto está, pero la respuesta se contradice.</td>
+</tr>
+</tbody>
+</table>
+<p>E37 se menciona en la lámina porque tiene la misma forma de pregunta (SQL + gráfico + licencias) y se usó para comprobar que el arreglo no la dañara. No cuenta en la diferencia 36 → 39. La contradicción de E37 queda como limitación: pasa la comprobación (hay PNG y el dato del corpus aparece en la respuesta) pero no una lectura humana estricta.</p>
+<h2>Los cuatro que siguen fallando (<code>data_analyst</code>)</h2>
+<p>El detalle está en el <a href="diagnostico_data_analyst_OED.pdf">diagnóstico de Edwin</a>. En ninguno el defecto es un error interno de <code>data_analyst.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pregunta</th>
+<th>Por qué falla</th>
+<th>Arreglo posible (fuera de la entrega)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>E17</strong></td>
+<td>Analiza la distribución de pedidos por transportista.</td>
+<td><code>data_analyst</code> nunca se invocó: el planificador eligió <code>sql_tool</code> + <code>viz_tool</code>. El prompt por defecto no dice cuándo usar <code>data_analyst</code> para distribución.</td>
+<td>Regla del planificador para <code>data_analyst</code> ante suma, promedio, ranking, tendencia o distribución.</td>
+</tr>
+<tr>
+<td><strong>E27</strong></td>
+<td>¿Cuál es la tendencia de pedidos por mes? ¿Sube o baja?</td>
+<td><code>data_analyst</code> nunca se invocó: una regla de <code>planner.py</code> obliga a terminar en <code>viz_tool</code> si la pregunta menciona «tendencia», y omite <code>data_analyst(analysis_type=&quot;trend&quot;)</code>.</td>
+<td>Quitar «tendencia» de esa regla.</td>
+</tr>
+<tr>
+<td><strong>E28</strong></td>
+<td>Haz un ranking de los 5 clientes con más pedidos.</td>
+<td><code>data_analyst</code> corrió bien, pero el SQL agrupó por <code>customer_id</code> (SAVEA, ERNSH…) sin <code>JOIN</code> a <code>customers</code>; el verificador exige nombres de empresa. Los conteos (31, 30, 28, 19, 19) son correctos.</td>
+<td>Regla de SQL: al agrupar por cliente, producto o transportista, hacer <code>JOIN</code> para devolver el nombre.</td>
+</tr>
+<tr>
+<td><strong>E29</strong></td>
+<td>¿Qué porcentaje de los pedidos maneja cada transportista?</td>
+<td><code>sql_tool</code> falló: el LLM inventó la columna <code>orders.shipper_id</code> (en Northwind es <code>ship_via</code>); <code>data_analyst</code> quedó sin filas y no hubo reintento.</td>
+<td>Reforzar la relación <code>orders.ship_via → shippers.shipper_id</code> en el esquema y permitir un reintento acotado de SQL.</td>
+</tr>
+</tbody>
+</table>
+<p>Como el cambio no se hizo, estos cuatro quedan como trabajo futuro. En <code>E17</code>, <code>E27</code> y <code>E29</code> el mensaje del verificador («data_analyst no terminó bien») confunde «no se invocó» con «devolvió error».</p>
