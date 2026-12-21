@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Anexo técnico: herramientas y stack tecnológico</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Anexo técnico: herramientas y stack tecnológico</h1>
-<p>Proyecto Final MSDS 6004, Grupo 3. Estado: <strong>actualizado el 21/12/2026 (Cohere y guardrail medidos de extremo a extremo con el agente, comparativa v4 con latencia, auditoría de herramientas, trazabilidad, evidencias de Kestra y Neon, golden v4 y 290 pruebas)</strong>. La auditoría verificable de qué se usa y qué no está en <a href="AUDITORIA_HERRAMIENTAS.html">AUDITORIA_HERRAMIENTAS</a> y el mapa componente → código → pruebas → traza en <a href="TRAZABILIDAD_ARQUITECTURA.html">TRAZABILIDAD_ARQUITECTURA</a>. Las versiones salen de <code>pyproject.toml</code>, <code>uv.lock</code>, <code>Dockerfile</code> y <code>docker-compose.yml</code>. Lo que aún no existe o no se ha verificado lleva la marca (pendiente) o (no verificada).</p>
+<p>Proyecto Final MSDS 6004, Grupo 3. Estado: <strong>actualizado el 21/12/2026 (Cohere y guardrail medidos de extremo a extremo con el agente, comparativa v4 con latencia, auditoría de herramientas, trazabilidad, evidencias de Kestra y Neon, golden v4 y 295 pruebas)</strong>. La auditoría verificable de qué se usa y qué no está en <a href="AUDITORIA_HERRAMIENTAS.html">AUDITORIA_HERRAMIENTAS</a> y el mapa componente → código → pruebas → traza en <a href="TRAZABILIDAD_ARQUITECTURA.html">TRAZABILIDAD_ARQUITECTURA</a>. Las versiones salen de <code>pyproject.toml</code>, <code>uv.lock</code>, <code>Dockerfile</code> y <code>docker-compose.yml</code>. Lo que aún no existe o no se ha verificado lleva la marca (pendiente) o (no verificada).</p>
 <h2>1. Resumen del stack</h2>
 <table>
 <thead>
@@ -233,7 +233,7 @@
 <td>Pruebas</td>
 <td>pytest; pytest-mock (declarado, sin uso)</td>
 <td>9.2.0 (lock)</td>
-<td><code>tests/</code>: <strong>290 pasan, 9 omitidas</strong> (20/12/2026): unitarias, integración del grafo LangGraph con modelo y n8n simulados (<code>test_trazabilidad_agente.py</code>), cobertura de la orquestación (<code>test_cobertura_arquitectura.py</code>), Cohere simulado y auditoría de herramientas; más 43 escenarios en vivo y las corridas v4 (<code>docs/PRUEBAS_DEL_AGENTE.md</code>)</td>
+<td><code>tests/</code>: <strong>295 pasan, 9 omitidas</strong> (20/12/2026): unitarias, integración del grafo LangGraph con modelo y n8n simulados (<code>test_trazabilidad_agente.py</code>), cobertura de la orquestación (<code>test_cobertura_arquitectura.py</code>), Cohere simulado y auditoría de herramientas; más 43 escenarios en vivo y las corridas v4 (<code>docs/PRUEBAS_DEL_AGENTE.md</code>)</td>
 <td>En uso; rutina tras cada merge a <code>G3</code>: <code>evaluacion/rutina_post_merge.sh</code></td>
 </tr>
 <tr>

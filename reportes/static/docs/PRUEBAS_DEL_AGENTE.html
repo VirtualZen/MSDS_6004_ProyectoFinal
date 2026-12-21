@@ -43,7 +43,7 @@
 </tr>
 </tbody>
 </table>
-<p>Suite completa: <code>uv run pytest -q</code> → <strong>290 pasan, 9 se omiten</strong> (las omitidas son de plantillas del profesor sin implementar o dependen de datos que no están).</p>
+<p>Suite completa: <code>uv run pytest -q</code> → <strong>295 pasan, 9 se omiten</strong> (las omitidas son de plantillas del profesor sin implementar o dependen de datos que no están).</p>
 <h2>Resultados vigentes</h2>
 <ul>
 <li><strong>Nivel 3, sobre <code>G3</code> ya integrado (DGX, <code>qwen2.5:14b</code>):</strong> respuesta final correcta en <strong>39 de 43</strong> escenarios; ruteo igual al plan esperado en 29 de 43 (<code>results/escenarios_herramientas_20dic_integrado/</code>). Antes del PR #227 eran 36 de 43: se corrigieron E7, E21 y E36 (preguntas mixtas), y E37 también pasa. Fallan E17, E27, E28 y E29 (<code>data_analyst</code>).</li>

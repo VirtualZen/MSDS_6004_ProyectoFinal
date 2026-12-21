@@ -20,7 +20,7 @@ Si tampoco existe, copia <code>.env.example</code> a <code>.env</code> y pide al
 <li><strong>Entorno uv.</strong> En <code>ProyectoFinal/</code>: <code>uv sync</code>. Las dependencias están en <code>pyproject.toml</code> y <code>uv.lock</code> (Python 3.13).</li>
 <li><strong>Índice vectorial local.</strong> <code>uv run python ingest.py --dataset driver</code> (≈3 min, 2 657 fragmentos en <code>rag_proyecto_final</code>).
 Es idempotente: repetirlo no duplica.</li>
-<li><strong>Pruebas.</strong> <code>uv run pytest</code> (esperado: 290 pasan y 9 se omiten; tarda 1–2 min, ejecútalo en segundo plano).</li>
+<li><strong>Pruebas.</strong> <code>uv run pytest</code> (esperado: 295 pasan y 9 se omiten; tarda 1–2 min, ejecútalo en segundo plano).</li>
 <li><strong>Docker (opcional, si Docker está instalado).</strong> <code>docker compose up -d qdrant</code> y luego <code>docker compose --profile app run --rm app</code>.
 El Qdrant del compose escucha en el puerto 6335 del equipo. Para apagarlo: <code>docker compose down</code>.</li>
 <li><strong>VPN USFQ (opcional, solo con la VPN activa).</strong> <code>uv run python benchmark_backends.py --backend h200</code> y, para generar con GLM,
