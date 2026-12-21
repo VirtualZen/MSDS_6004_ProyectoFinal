@@ -19,12 +19,16 @@ import html
 import json
 import re
 import shutil
+import sys
 import subprocess
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
 from markdown_it import MarkdownIt
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs"))
+from formato_informe import TAG as TAG_ENTREGA, permalink  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]          # ProyectoFinal/
 SITIO = RAIZ / "reportes"
@@ -176,7 +180,7 @@ def convertir_docs() -> list[tuple[str, str]]:
     for p in fuentes:
         texto = p.read_text(encoding="utf-8")
         titulo = next((l.lstrip("# ").strip() for l in texto.splitlines() if l.startswith("#")), p.stem)
-        cuerpo = MD.render(texto)
+        cuerpo = MD.render(re.sub(r"\{width=\d+%\}", "", texto))  # atributos de imagen de pandoc: no aplican aquí
         cuerpo = re.sub(r'href="([^":#]+\.md)(#[^"]*)?"', lambda m: f'href="{Path(m.group(1)).name[:-3]}.html{m.group(2) or ""}"'
                         if Path(m.group(1)).name in nombres else m.group(0), cuerpo)
         cuerpo = re.sub(r'src="(?!http)([^"]+)"', lambda m: f'src="{base}/img/{m.group(1).replace("../", "")}"', cuerpo)
@@ -357,7 +361,7 @@ Las corridas del tuning (perfil entregada frente a ajustada) están en [TUNING_2
             actual["pendiente"] += l.lower().count("pendiente")
     filas = ["| Sección del informe | Marcadores [PERSONAL] por escribir | Menciones de «pendiente» |", "|---|---:|---:|"]
     filas += [f"| {esc(s['titulo'])} | {s['personal']} | {s['pendiente']} |" for s in secciones]
-    pagina("informe", "Informe", f"""Generado el {ahora}. Borrador completo: [informe](/docs/informe_proyecto_final.html).
+    pagina("informe", "Informe", f"""Generado el {ahora}. Informe completo: [informe](/docs/informe_proyecto_final.html). Entregables fijos en el tag `{TAG_ENTREGA}` de GitHub: [informe en PDF]({permalink("docs/Informe_ProyectoFinal_Grupo3.pdf")}) · [presentación en PDF]({permalink("docs/presentacion/Presentacion_Final_Grupo3.pdf")}) · [reflexiones]({permalink("docs/reflexiones/")}).
 
 Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escribe cada integrante en su voz; la IA no los redacta.
 
