@@ -5,7 +5,7 @@ Generador,gpt-4.1-mini (OpenAI),alternativa y juez,ejecutado,grupo3 (generador);
 Generador,claude-haiku-5-5 (Anthropic),alternativa,ejecutado solo en el banco chico,grupo3,results/comparacion_llm/grupo3_k5
 Generador,"incept5/llama3.1-claude (Ollama: metal, docker-cpu, dgx-v100)",alternativa,ejecutado solo en el banco chico,grupo3,results/comparacion_llm/grupo3_k5
 Generador,"GandalfBaum/llama3.1-claude3.7 (Ollama: metal, docker-cpu, dgx-v100)",alternativa,ejecutado solo en el banco chico,grupo3,results/comparacion_llm/grupo3_k5
-Generador,Cohere,alternativa,"implementado, sin ejecución real (falta API key)",-,modules/retrieval/cohere_cliente.py; tests/test_cohere_cliente.py (respuestas simuladas); docs/AUDITORIA_HERRAMIENTAS.md
+Generador,Cohere,alternativa,ejecutado solo en recuperación (clave de prueba),96 (72 con respuesta),results/post_mortem/cohere/resultados.md; modules/retrieval/cohere_cliente.py; docs/AUDITORIA_HERRAMIENTAS.md
 Embeddings,paraphrase-multilingual-MiniLM-L12-v2 (128 tokens),entregado,ejecutado,todos,results/registro_corridas.csv
 Embeddings,bge-m3,alternativa del post mortem,ejecutado solo en recuperación,96 (72 con respuesta),results/post_mortem/embeddings/resultados.md
 Recuperación,baseline vectorial (k = 5),entregado,ejecutado,todos,results/registro_corridas.csv

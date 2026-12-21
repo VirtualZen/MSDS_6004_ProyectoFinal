@@ -43,7 +43,7 @@
 <td><code>tests/test_cobertura_arquitectura.py</code>, <code>tests/test_cohere_cliente.py</code></td>
 <td>no entra en el flujo final</td>
 <td><code>score_recuperacion</code> y <code>score</code></td>
-<td>Cohere sin ejecución real</td>
+<td>Cohere: experimento de recuperación (20-dic), no entra en las corridas finales</td>
 </tr>
 </tbody>
 </table>
@@ -234,5 +234,5 @@
 <li><code>evaluacion/correr.py</code>, <code>correr_agente.py</code> (la función <code>main</code>) y <code>juez_llm.py</code>: solo se validan con corridas reales; no tienen pruebas unitarias de su <code>main</code>.</li>
 <li>Los flujos de Kestra y el <code>setup.sh</code>: se validan ejecutándolos, no con <code>pytest</code>.</li>
 <li><code>data_analyst</code>: sus cuatro fallos en escenarios están descritos, no corregidos (el nodo de ejecución y el planificador son de otros integrantes).</li>
-<li>Cohere: pruebas con respuestas simuladas; nunca contra la API real.</li>
+<li>Cohere: pruebas unitarias con respuestas simuladas; la ejecución real (20-dic, clave de prueba) fue solo un experimento de recuperación (<code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/</code>), sin prueba automática porque depende de la API y de una clave.</li>
 </ul>

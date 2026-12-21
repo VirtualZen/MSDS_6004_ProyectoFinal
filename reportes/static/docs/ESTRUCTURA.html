@@ -170,8 +170,16 @@ variables <code>N8N_SQL_WEBHOOK_URL</code> y <code>POSTGRES_*</code> (hay un eje
 <td>Mapa componente → código → pruebas → traza, y auditoría verificable de qué herramientas se usan, cuáles solo están disponibles y cuáles no se usan</td>
 </tr>
 <tr>
-<td><code>modules/retrieval/cohere_cliente.py</code>, <code>tests/test_cohere_cliente.py</code></td>
-<td>Cliente de Cohere (embed y rerank) probado solo con respuestas simuladas; sin ejecución real</td>
+<td><code>modules/retrieval/cohere_cliente.py</code>, <code>tests/test_cohere_cliente.py</code>, <code>experimentos/cohere.py</code></td>
+<td>Cliente de Cohere (embed y rerank), probado con respuestas simuladas; el experimento de recuperación ejecutado el 20-dic con clave de prueba deja <code>results/post_mortem/cohere/resultados.md</code></td>
+</tr>
+<tr>
+<td><code>evaluacion/rutina_post_merge.sh</code></td>
+<td>Rutina tras cada merge a <code>G3</code>: pruebas, documentación y los dos golden v4 (96 y 60) con sus métricas</td>
+</tr>
+<tr>
+<td><code>docs/arquitectura/structurizr/exportar.sh</code>, <code>tests/test_diagramas_al_dia.py</code></td>
+<td>Regenera las exportaciones Mermaid y PlantUML del modelo C4 y comprueba que el DSL, el Mermaid, los <code>.dot</code> y las exportaciones no se desfasen</td>
 </tr>
 <tr>
 <td><code>tests/test_trazabilidad_agente.py</code>, <code>tests/test_cobertura_arquitectura.py</code></td>

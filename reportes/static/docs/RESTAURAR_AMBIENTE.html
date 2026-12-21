@@ -136,7 +136,7 @@ docker compose up -d &amp;&amp; bash subir_flows.sh # http://localhost:8092
 </code></pre>
 <p>A mano, sin Kestra: <code>uv run python evaluacion/orquestar_corrida.py --help</code>.</p>
 <h2>4. Pruebas de que el ambiente quedó igual</h2>
-<pre><code class="language-bash">uv run pytest -q                                          # 99 pasan, 9 se omiten
+<pre><code class="language-bash">uv run pytest -q                                          # 264 pasan, 9 se omiten
 uv run python evaluacion/indices.py verificar --qdrant qdrant_data_eval
 uv run python evaluacion/panel_corridas.py                # regenera el panel desde el CSV
 </code></pre>

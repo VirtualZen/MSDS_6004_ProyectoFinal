@@ -14,7 +14,7 @@ Nunca subas a git un `.env`, una cadena de conexión ni una clave. Se pasan solo
 
 ```bash
 cd _Soluciones/Grupo3/ProyectoFinal/reportes
-npm install
+npm ci
 (cd .. && uv run python reportes/etl/generar_sitio.py)   # registro, inventarios y páginas generadas
 npm run sources:local
 npm run dev                             # http://localhost:3000
@@ -34,7 +34,7 @@ npm run dev                             # http://localhost:3000
    ```bash
    pip install -r etl/requirements.txt
    python3 etl/cargar_registro_neon.py --rama production
-   npm install && npm run sources && npm run dev
+   npm ci && npm run sources && npm run dev
    ```
    La carga **borra y recrea** `public.registro_corridas` en esa base: úsala solo en la tuya o en tu rama de Neon.
 
@@ -59,7 +59,7 @@ npm i -g neon@latest
 neon login                                   # abre el navegador; entra con la cuenta invitada
 neon connection-string <tu-rama> --project-id mute-tooth-92205761 | python3 reportes/etl/env_desde_url.py
 python3 reportes/etl/cargar_registro_neon.py --rama <tu-rama>     # opcional: recarga el registro en TU rama
-cd reportes && npm install && npm run sources && npm run dev
+cd reportes && npm ci && npm run sources && npm run dev
 ```
 
 **Regla del grupo (incluye a Paul):** cada integrante trabaja **solo en su rama** de Neon (`g3-pge`, `g3-oed`, `g3-nco`, `g3-rac`); nadie

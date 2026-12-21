@@ -4,7 +4,7 @@ title: Evidencias de Kestra y Neon
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 18:33. Capturas de las consolas reales (Kestra local y Neon), sin cadenas de conexión, contraseñas ni correos.
+Generado el 20-12-2026 21:19. Capturas de las consolas reales (Kestra local y Neon), sin cadenas de conexión, contraseñas ni correos.
 Cada captura es una fotografía del momento indicado; la fuente de verdad sigue siendo `results/registro_corridas.csv`.
 Auditoría de herramientas: [AUDITORIA_HERRAMIENTAS](/docs/AUDITORIA_HERRAMIENTAS.html) · Trazabilidad: [TRAZABILIDAD_ARQUITECTURA](/docs/TRAZABILIDAD_ARQUITECTURA.html).
 
@@ -34,7 +34,7 @@ Proyecto USFQ-MSDS: rama `production` (por defecto) y una rama por integrante (`
 
 ### Neon: consulta sobre registro_corridas (rama g3-pge)
 
-`select count(*)` sobre `public.registro_corridas`: 50 filas y 20 corridas, igual que `results/registro_corridas.csv` al 20-dic. La rama `production` conserva una carga anterior de 44 filas; no se sobrescribió porque es compartida.
+`select count(*)` sobre `public.registro_corridas`: 50 filas y 20 corridas (captura previa a las corridas del PR #242). Con ellas `production` y `g3-pge` quedaron en 54 filas y 24 corridas, igual que `results/registro_corridas.csv`; `production` se actualiza tras cada tanda de corridas.
 
 ![Neon: consulta sobre registro_corridas (rama g3-pge)](/img/evidencias/neon_registro_sql.jpg)
 

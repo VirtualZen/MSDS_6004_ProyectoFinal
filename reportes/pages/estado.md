@@ -4,7 +4,7 @@ title: Estado y pendientes
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 18:33 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
+Generado el 20-12-2026 21:19 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
 
 ## Pendientes por integrante
 
@@ -41,10 +41,10 @@ Generado el 20-12-2026 18:33 desde `docs/PLAN.md` y git. Si cambia el plan o las
 
 | Rama | Detrás de `G3` | Adelante de `G3` | Último commit |
 |---|---:|---:|---|
-| `G3_OED` | 2 | 1 | 20-12 17:58 Grupo3 [PF - Edwin]: actualizar cifras v4 y 39/43 en reflexion_OED.m |
-| `G3_NCO` | 55 | 0 | 19-12 21:54 Grupo3 [PF Rol 3]: R6 de RAGAS approx, abstención solo si la respues |
-| `G3_RAC` | 194 | 0 | 15-12 19:07 T3 R4: seccion con la corrida definitiva (5 repeticiones, verificada |
-| `G3_PGE` | 0 | 1 | 20-12 18:32 Sitio: título de la página Evidencias sin dos puntos (rompía el YAML |
+| `G3_OED` | 3 | 1 | 20-12 20:08 Grupo3 [PF - Edwin]: diagnostico E17/E27/E28/E29, respaldo PDF sin P |
+| `G3_NCO` | 3 | 1 | 20-12 21:06 Grupo3 [PF Rol 3 - Evaluación]: análisis de los casos 1 a 10 (Parte  |
+| `G3_RAC` | 207 | 0 | 15-12 19:07 T3 R4: seccion con la corrida definitiva (5 repeticiones, verificada |
+| `G3_PGE` | 1 | 0 | 20-12 21:18 Merge remote-tracking branch 'origin/G3' into G3_PGE |
 
 «Detrás de `G3`» cuenta los commits de `G3` que la rama no tiene; una rama sin commits propios y muy detrás no tiene avance visible en el remoto.
 

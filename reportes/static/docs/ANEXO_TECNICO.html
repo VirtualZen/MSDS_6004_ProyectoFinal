@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Anexo técnico: herramientas y stack tecnológico</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Anexo técnico: herramientas y stack tecnológico</h1>
-<p>Proyecto Final MSDS 6004, Grupo 3. Estado: <strong>actualizado el 20/12/2026 (Neon, Pages, Kestra, datos de contenedores y escenarios por herramienta)</strong>. Las versiones salen de <code>pyproject.toml</code>, <code>uv.lock</code>, <code>Dockerfile</code> y <code>docker-compose.yml</code>. Lo que aún no existe o no se ha verificado lleva la marca (pendiente) o (no verificada).</p>
+<p>Proyecto Final MSDS 6004, Grupo 3. Estado: <strong>actualizado el 20/12/2026, noche (Cohere, auditoría de herramientas, trazabilidad, evidencias de Kestra y Neon, golden v4 y 262 pruebas)</strong>. La auditoría verificable de qué se usa y qué no está en <a href="AUDITORIA_HERRAMIENTAS.html">AUDITORIA_HERRAMIENTAS</a> y el mapa componente → código → pruebas → traza en <a href="TRAZABILIDAD_ARQUITECTURA.html">TRAZABILIDAD_ARQUITECTURA</a>. Las versiones salen de <code>pyproject.toml</code>, <code>uv.lock</code>, <code>Dockerfile</code> y <code>docker-compose.yml</code>. Lo que aún no existe o no se ha verificado lleva la marca (pendiente) o (no verificada).</p>
 <h2>1. Resumen del stack</h2>
 <table>
 <thead>
@@ -69,6 +69,20 @@
 <td>En uso</td>
 </tr>
 <tr>
+<td></td>
+<td><code>BAAI/bge-m3</code> (local, mismo sentence-transformers)</td>
+<td>1024 dim.</td>
+<td>Alternativa del post mortem: Hit@5 0,972 con los mismos fragmentos (<code>results/post_mortem/embeddings/</code>)</td>
+<td>Ejecutado solo en recuperación; no entra en las corridas finales</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Cohere <code>embed-multilingual-v3.0</code></strong> (API v2, cliente propio con <code>urllib</code> en <code>modules/retrieval/cohere_cliente.py</code>; sin dependencia nueva)</td>
+<td>1024 dim.</td>
+<td>Alternativa de embeddings: Hit@5 0,972, MRR 0,917, Recall@5 0,983 con los mismos fragmentos (<code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/</code>)</td>
+<td><strong>Ejecutado el 20-dic solo en recuperación</strong> con clave de prueba (<code>COHERE_API_KEY</code> en <code>.env</code>, git-ignorado); pruebas unitarias con respuestas simuladas; no entra en las corridas finales; depende de una API de pago</td>
+</tr>
+<tr>
 <td>Índice</td>
 <td>Qdrant en <strong>modo local por archivos</strong> (<code>qdrant_data</code>; copia <code>qdrant_data_eval</code> para las corridas) + qdrant-client</td>
 <td>cliente 1.20.1 (lock)</td>
@@ -88,6 +102,20 @@
 <td>k = 5</td>
 <td>Sistema <code>hybrid</code> (complemento)</td>
 <td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>Reordenador local (cross-encoder <code>mmarco-mMiniLMv2-L12-H384-v1</code>)</td>
+<td>n/d</td>
+<td><code>modules/retrieval/reordenador.py</code>; mejora del post mortem</td>
+<td>Ejecutado fuera del registro; no entra en el flujo final</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Cohere <code>rerank-multilingual-v3.0</code></strong> (<code>ReordenadorCohere</code>, misma interfaz que el local)</td>
+<td>20 candidatos a 5</td>
+<td>Sobre el híbrido entregado: Hit@5 0,944 pero MRR 0,834 (baja desde 0,884)</td>
+<td><strong>Ejecutado el 20-dic solo en recuperación</strong>; no se adopta</td>
 </tr>
 <tr>
 <td>Generación</td>
@@ -122,7 +150,7 @@
 <td>Anthropic (cliente <code>&gt;=0.30</code>)</td>
 <td>n/d</td>
 <td>Adaptador de LLM</td>
-<td>Declarado: el código lo importa, pero <strong>ninguna corrida lo usó</strong></td>
+<td>Declarado: el código lo importa; solo se usó <code>claude-haiku-5-5</code> en la comparación de generadores del banco chico (<code>results/comparacion_llm/</code>), no en las corridas finales</td>
 </tr>
 <tr>
 <td>Evaluación clásica</td>
@@ -133,10 +161,10 @@
 </tr>
 <tr>
 <td>Evaluación RAGAS sin LLM</td>
-<td><code>modules/evaluation/ragas_approx.py</code> + <code>util.py</code> del profesor</td>
+<td><code>modules/evaluation/ragas_approx.py</code> con <code>util.py</code> del profesor y <code>evaluacion/util_mejorado.py</code> (`RAGAS_DIVISION=profesor</td>
+<td>corregida`, lado a lado, igual valor)</td>
 <td>n/a</td>
-<td>Reglas determinísticas R1 a R7 (<code>08_REGLAS_RAGAS_APPROX.md</code>, pendiente de escribir)</td>
-<td>Código y 7 tests; evaluador oficial sin ejecutar</td>
+<td>Reglas determinísticas R1 a R8 (<code>arquitectura/08_REGLAS_RAGAS_APPROX.md</code>)</td>
 </tr>
 <tr>
 <td>Evaluación RAGAS con LLM</td>
@@ -205,7 +233,14 @@
 <td>Pruebas</td>
 <td>pytest; pytest-mock (declarado, sin uso)</td>
 <td>9.2.0 (lock)</td>
-<td><code>tests/</code>: 99 pasan, 9 omitidas (19/12/2026, noche)</td>
+<td><code>tests/</code>: <strong>264 pasan, 9 omitidas</strong> (20/12/2026): unitarias, integración del grafo LangGraph con modelo y n8n simulados (<code>test_trazabilidad_agente.py</code>), cobertura de la orquestación (<code>test_cobertura_arquitectura.py</code>), Cohere simulado y auditoría de herramientas; más 43 escenarios en vivo y las corridas v4 (<code>docs/PRUEBAS_DEL_AGENTE.md</code>)</td>
+<td>En uso; rutina tras cada merge a <code>G3</code>: <code>evaluacion/rutina_post_merge.sh</code></td>
+</tr>
+<tr>
+<td>Auditoría y trazabilidad</td>
+<td><code>evaluacion/auditoria_herramientas.py</code> (31 herramientas con estado y evidencia), <code>docs/TRAZABILIDAD_ARQUITECTURA.md</code></td>
+<td>n/a</td>
+<td>Comprueba por prueba automática que lo documentado como «en uso» existe en el código y lo «no usado» no se importa</td>
 <td>En uso</td>
 </tr>
 <tr>
@@ -227,6 +262,13 @@
 <td>matplotlib</td>
 <td><code>&gt;=3.8</code></td>
 <td>Gráficos de informe y Gantt</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Evidencias del sitio</td>
+<td>Capturas de Kestra y Neon en <code>reportes/evidencias/</code> (sin credenciales ni cuentas), publicadas en la página <code>/evidencias</code> de GitHub Pages</td>
+<td>n/a</td>
+<td>Muestran flujos, ejecuciones y Gantt de Kestra, ramas de Neon y el conteo de <code>registro_corridas</code></td>
 <td>En uso</td>
 </tr>
 <tr>
@@ -343,7 +385,7 @@
 </tr>
 </tbody>
 </table>
-<p>Las exportaciones se hicieron con la CLI de Structurizr en Docker sin errores. Esta sesión no las ha renderizado a imagen (no verificada la vista gráfica).</p>
+<p>Las exportaciones se regeneran con <code>docs/arquitectura/structurizr/exportar.sh</code> (imagen <code>structurizr/structurizr</code>; la antigua <code>structurizr/cli</code> ya no exporta) y <code>tests/test_diagramas_al_dia.py</code> falla si el DSL y las exportaciones se desfasan o si algún diagrama conserva estado viejo. Esta sesión no las ha renderizado a imagen (no verificada la vista gráfica).</p>
 <h2>3.1 Herramientas de trabajo (no forman parte del producto)</h2>
 <table>
 <thead>

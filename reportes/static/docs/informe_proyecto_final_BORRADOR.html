@@ -43,10 +43,11 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <ul>
 <li>Baseline de Taller 2 (recuperación vectorial, MiniLM multilingüe, fragmentos de 128 tokens, Qdrant, k=5) reutilizado sin cambios como referencia.</li>
 <li>Agente LangGraph (recibir → analizar → ejecutar → responder) con la herramienta <code>rag_licencias</code> más SQL Tool, Schema Explorer, Data Analyst y Viz Tool.</li>
-<li>Evaluación clásica (Hit@k, MRR, Exact Match, Abstention Rate) y RAGAS approx sin juez LLM con reglas fijas R1–R7, sobre el mismo golden para todos los sistemas.</li>
+<li>Evaluación clásica (Hit@k, MRR, Exact Match, Abstention Rate) y RAGAS approx sin juez LLM con reglas fijas R1–R8, sobre el mismo golden v4 para todos los sistemas.</li>
 <li>Evaluación adicional: sistema híbrido (BM25 + vectorial, RRF 0,7/0,3) y RAGAS con LLM (muestra y banco completo) como contraste.</li>
 </ul>
-<h3>Hallazgos principales (k=5, qwen2.5:14b, temperatura 0)</h3>
+<h3>Hallazgos principales (k=5, qwen2.5:14b, temperatura 0, golden v4)</h3>
+<p>Fuente: <code>results/registro_corridas.csv</code> (corridas <code>20dic_balanceado_96_v4_*</code> y <code>20dic_pr242_*</code>); golden 96 v4 SHA-256 <code>69e77d38…946b</code>, golden 60 v4 SHA-256 <code>1967040b…1c88</code>.</p>
 <table>
 <thead>
 <tr>
@@ -56,47 +57,79 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <th>MRR</th>
 <th>EM contiene</th>
 <th>Abstention Rate</th>
+<th>Abstención indebida</th>
+<th>faithfulness approx</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>balanceado 96</td>
-<td>baseline</td>
-<td>0,931</td>
-<td>0,865</td>
-<td>0,333</td>
+<td>baseline (sin agente)</td>
+<td>0,917</td>
+<td>0,825</td>
+<td>0,292</td>
 <td>1,000</td>
+<td>0,000</td>
+<td>0,570</td>
 </tr>
 <tr>
 <td>balanceado 96</td>
-<td>agente</td>
+<td>híbrido (sin agente)</td>
+<td>0,931</td>
+<td>0,853</td>
+<td>0,292</td>
+<td>1,000</td>
+<td>0,021</td>
+<td>0,638</td>
+</tr>
+<tr>
+<td>balanceado 96</td>
+<td>agente baseline</td>
 <td>0,917</td>
-<td>0,825</td>
+<td>0,801</td>
+<td>0,312</td>
+<td>1,000</td>
+<td>0,021</td>
+<td>0,559</td>
+</tr>
+<tr>
+<td>balanceado 96</td>
+<td>agente híbrido</td>
+<td>0,931</td>
+<td>0,828</td>
+<td>0,292</td>
+<td>1,000</td>
+<td>0,042</td>
+<td>0,635</td>
+</tr>
+<tr>
+<td>consolidado 60</td>
+<td>agente baseline</td>
+<td>0,917</td>
+<td>0,815</td>
+<td>0,357</td>
+<td>1,000</td>
+<td>0,000</td>
+<td>0,544</td>
+</tr>
+<tr>
+<td>consolidado 60</td>
+<td>agente híbrido</td>
+<td>0,938</td>
+<td>0,853</td>
 <td>0,333</td>
-<td>0,958</td>
-</tr>
-<tr>
-<td>consolidado 60</td>
-<td>baseline</td>
-<td>0,896</td>
-<td>0,811</td>
-<td>0,381</td>
 <td>1,000</td>
-</tr>
-<tr>
-<td>consolidado 60</td>
-<td>agente</td>
-<td>0,896</td>
-<td>0,805</td>
-<td>0,381</td>
-<td>1,000</td>
+<td>0,024</td>
+<td>0,607</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>El agente (recuperador baseline) no supera al baseline en ninguna métrica y tarda cerca del doble (3,3 s frente a 1,5 s por pregunta).</li>
-<li>El recuperador híbrido sí mejora recuperación (Hit@5 0,944 / 0,917; MRR 0,898 / 0,847) sin aumentar el EM.</li>
-<li>Con RAGAS approx la métrica que más separa sistemas es faithfulness_approx (híbrido 0,680 frente a 0,582 del baseline en el golden de 96).</li>
+<li>En el golden de 60 v4 solo se corrieron los dos agentes; no hay corrida registrada de baseline e híbrido sin agente.</li>
+<li>El agente (recuperador baseline) no supera al baseline sin agente: mismo Hit@5 (0,917) y MRR menor (0,801 frente a 0,825); la latencia fue de unos 3 s frente a 1,5 s por pregunta en la corrida v2 (no se volvió a medir en v4).</li>
+<li>El recuperador híbrido mejora recuperación: Hit@5 0,931 frente a 0,917 y MRR 0,853 frente a 0,825 en el golden de 96 (con el agente: 0,931 / 0,828 en el 96 y 0,938 / 0,853 en el 60), sin aumentar el EM; a cambio sube la abstención indebida (0,042 con agente híbrido en el 96).</li>
+<li>Con RAGAS approx la métrica que más separa sistemas es faithfulness_approx (híbrido 0,638 frente a 0,570 del baseline en el golden de 96).</li>
+<li>Experimento aparte (solo recuperación, 72 preguntas): Cohere <code>embed-multilingual-v3.0</code> alcanza Hit@5 0,972 frente a 0,903 de MiniLM denso; no está en el sistema entregado.</li>
 </ul>
 <h3>Limitaciones encontradas</h3>
 <ul>
@@ -159,38 +192,39 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <thead>
 <tr>
 <th>Métrica</th>
-<th>Golden 96</th>
-<th>Golden 60</th>
+<th>Golden 96 v4</th>
+<th>Golden 60 v4</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Hit Rate @ 5</td>
-<td>0,931</td>
-<td>0,896</td>
+<td>0,917</td>
+<td>sin corrida v4</td>
 </tr>
 <tr>
 <td>MRR</td>
-<td>0,865</td>
-<td>0,811</td>
+<td>0,825</td>
+<td>sin corrida v4</td>
 </tr>
 <tr>
 <td>Exact Match (estricto / contiene)</td>
-<td>0,042 / 0,333</td>
-<td>0,048 / 0,381</td>
+<td>0,021 / 0,292</td>
+<td>sin corrida v4</td>
 </tr>
 <tr>
 <td>Abstention Rate (negativas)</td>
 <td>1,000</td>
-<td>1,000</td>
+<td>sin corrida v4</td>
 </tr>
 <tr>
 <td>Abstención indebida (respondibles)</td>
-<td>0,042</td>
-<td>0,024</td>
+<td>0,000</td>
+<td>sin corrida v4</td>
 </tr>
 </tbody>
 </table>
+<p>(Para el golden de 60 v4 solo hay corridas del agente; ver la tabla de Hallazgos principales. Las cifras del baseline en v2 eran 0,931 / 0,865 en el 96 y 0,896 / 0,811 en el 60.)</p>
 <p><strong>Limitaciones conocidas del baseline</strong> (se analizan en la PARTE 5):</p>
 <ul>
 <li>Hit@k exige que aparezca la fuente etiquetada, aunque el mismo hecho exista en otro documento (caso 28).</li>
@@ -208,11 +242,11 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <p><strong>[PERSONAL]</strong> Decisiones de diseño y qué se mejoró respecto al baseline.</p>
 <hr />
 <h2>PARTE 3: EVALUACIÓN CLÁSICA</h2>
-<p>Fuente: <code>results/oficial_19dic_balanceado_96_v2/oficial.md</code> y <code>results/oficial_19dic_consolidado_60_v2/oficial.md</code>.</p>
+<p>Fuente: <code>results/registro_corridas.csv</code> (golden 96 v4, corridas <code>20dic_balanceado_96_v4_*</code> y <code>20dic_pr242_balanceado_96_v4_*</code>; las del 20-dic y las del PR #242 dan las mismas métricas de recuperación).</p>
 <table>
 <thead>
 <tr>
-<th>Métrica (golden 96)</th>
+<th>Métrica (golden 96 v4)</th>
 <th>Baseline</th>
 <th>Híbrido</th>
 <th>Agente</th>
@@ -222,35 +256,67 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <tbody>
 <tr>
 <td>Hit Rate @ 5</td>
+<td>0,917</td>
 <td>0,931</td>
-<td>0,944</td>
 <td>0,917</td>
 <td>0,931</td>
 </tr>
 <tr>
 <td>MRR</td>
-<td>0,865</td>
-<td>0,898</td>
 <td>0,825</td>
-<td>0,859</td>
+<td>0,853</td>
+<td>0,801</td>
+<td>0,828</td>
 </tr>
 <tr>
 <td>Exact Match (contiene)</td>
-<td>0,333</td>
+<td>0,292</td>
+<td>0,292</td>
 <td>0,312</td>
-<td>0,333</td>
-<td>0,312</td>
+<td>0,292</td>
 </tr>
 <tr>
 <td>Abstention Rate</td>
 <td>1,000</td>
 <td>1,000</td>
-<td>0,958</td>
-<td>0,958</td>
+<td>1,000</td>
+<td>1,000</td>
 </tr>
 </tbody>
 </table>
-<h3>Agente corregido (20-dic) y criterio de abstención de Nataly</h3>
+<table>
+<thead>
+<tr>
+<th>Métrica (golden 60 v4)</th>
+<th>Agente</th>
+<th>Agente híbrido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hit Rate @ 5</td>
+<td>0,917</td>
+<td>0,938</td>
+</tr>
+<tr>
+<td>MRR</td>
+<td>0,815</td>
+<td>0,853</td>
+</tr>
+<tr>
+<td>Exact Match (contiene)</td>
+<td>0,357</td>
+<td>0,333</td>
+</tr>
+<tr>
+<td>Abstention Rate</td>
+<td>1,000</td>
+<td>1,000</td>
+</tr>
+</tbody>
+</table>
+<p>Las secciones siguientes de esta parte (agente corregido, desglose por tipo y banco de test) se midieron con el golden v2 y se conservan como histórico.</p>
+<h3>Agente corregido (20-dic, golden v2: histórico) y criterio de abstención de Nataly</h3>
 <p>Segunda corrida del agente, con las dos correcciones (plan vacío y combinación de respuestas), evaluada con la regla R6 actualizada por Nataly (abstención solo si la respuesta empieza con la frase fija; PR #208). Fuente: <code>results/oficial_20dic_*_v2/oficial.md</code>, que incluye los sistemas <code>agente_previo</code> y <code>agente_hibrido_previo</code> (corrida del 19-dic) para comparar.</p>
 <table>
 <thead>
@@ -314,7 +380,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Con las respuestas combinadas, las preguntas 92, 93 y 96 ahora contestan los dos estados. La 91 contesta solo Massachusetts (antes se abstenía) y la 94 sigue con el encabezado copiado del corpus.</li>
 <li>El EM contiene no cambia porque en multi-chunk vale 0 para todos los sistemas.</li>
 </ul>
-<p>Por tipo (golden 96, n=24 por tipo):</p>
+<p>Por tipo (golden 96 v2, histórico, n=24 por tipo):</p>
 <table>
 <thead>
 <tr>
@@ -354,9 +420,9 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <thead>
 <tr>
 <th>Sistema</th>
-<th>Hit@5 (96)</th>
+<th>Hit@5 (96 v2)</th>
 <th>Hit@5 (test)</th>
-<th>MRR (96)</th>
+<th>MRR (96 v2)</th>
 <th>MRR (test)</th>
 <th>Abstention (test)</th>
 </tr>
@@ -396,6 +462,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </tr>
 </tbody>
 </table>
+<p>(Con el golden 96 v4 los Hit@5 de afinación son 0,917 / 0,931 / 0,917 / 0,931.)</p>
 <ul>
 <li>Con n = 26 cada pregunta vale 3,8 puntos de Hit@5; el banco de test no tuvo revisión humana (la hizo <code>gpt-4.1-mini</code>).</li>
 <li>Auditoría: 0 preguntas o respuestas de los bancos en el código o los prompts; el LLM sin contexto acierta 0 de 26 en el test; 2 de 36 preguntas de test tienen similitud ≥ 0,90 con alguna del banco de afinación.</li>
@@ -446,7 +513,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Decisión sobre qué configuración queda por defecto y análisis de estos resultados: <strong>[PERSONAL]</strong></li>
 </ul>
 <h2>PARTE 4: RAGAS APPROX (SIN JUEZ LLM)</h2>
-<p>Reglas R1–R7 en <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>; umbral 0,7; evidencia = <code>fragmento_esperado</code> (o <code>respuesta_esperada</code> si falta); normalización sin tildes ni puntuación; misma regla para todos los sistemas.</p>
+<p>Reglas R1–R8 en <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>; umbral 0,7; evidencia = <code>fragmento_esperado</code> (o <code>respuesta_esperada</code> si falta); normalización sin tildes ni puntuación; misma regla para todos los sistemas.</p>
 <table>
 <thead>
 <tr>
@@ -648,7 +715,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <p><strong>[PERSONAL]</strong> Se redacta entre todos al juntar los cuatro bloques.</p>
 <hr />
 <h2>RESUMEN EJECUTIVO FINAL</h2>
-<p><strong>[PERSONAL]</strong> 1–2 párrafos. Datos para completar: el baseline obtuvo Hit@5 0,931 y MRR 0,865 (golden 96); el agente no mejoró esas métricas (0,917 y 0,825) y duplicó la latencia; el recuperador híbrido sí las mejoró (0,944 y 0,898).</p>
+<p><strong>[PERSONAL]</strong> 1–2 párrafos. Datos para completar: con el golden 96 v4 el baseline obtuvo Hit@5 0,917 y MRR 0,825; el agente no mejoró esas métricas (0,917 y 0,801) y duplicó la latencia (medida en v2); el recuperador híbrido sí las mejoró (0,931 y 0,853; con agente 0,931 y 0,828 en el 96 y 0,938 y 0,853 en el 60).</p>
 <hr />
 <h2>REFERENCIAS Y APÉNDICES</h2>
 <ul>

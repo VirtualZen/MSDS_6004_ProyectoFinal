@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Auditoría de herramientas: qué se menciona y qué se usa de verdad</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Auditoría de herramientas: qué se menciona y qué se usa de verdad</h1>
 <p>Se genera con <code>uv run python evaluacion/auditoria_herramientas.py</code> y se comprueba en cada corrida de <code>pytest</code> (<code>tests/test_auditoria_herramientas.py</code>): cada herramienta «en uso» tiene código que la importa o la configura, y cada herramienta «no se usa» no aparece como import ni como dependencia declarada.</p>
-<p>Resumen: <strong>18 en uso</strong>, 5 disponibles sin entrar en las corridas finales, <strong>1 implementada sin ejecución real (Cohere)</strong> y 7 que no se usan.</p>
+<p>Resumen: <strong>18 en uso</strong>, 5 disponibles sin entrar en las corridas finales, <strong>1 ejecutada solo como experimento de recuperación (Cohere)</strong>, 0 implementadas sin ejecución real y 7 que no se usan.</p>
 <table>
 <thead>
 <tr>
@@ -91,7 +91,7 @@
 <td>Base compartida del registro de corridas</td>
 <td><code>reportes/etl/cargar_registro_neon.py</code></td>
 <td>test_registro_corridas.py</td>
-<td>50 filas en production (20-dic)</td>
+<td>54 filas en production y en g3-pge tras las corridas del PR #242 (20-dic); production se actualiza tras cada tanda de corridas</td>
 </tr>
 <tr>
 <td>Evidence + GitHub Pages</td>
@@ -199,11 +199,11 @@
 </tr>
 <tr>
 <td>Cohere (embed y rerank)</td>
-<td>Implementada, <strong>sin ejecución real</strong></td>
-<td>Embeddings y reordenamiento multilingües; falta COHERE_API_KEY</td>
-<td><code>modules/retrieval/cohere_cliente.py</code></td>
+<td>Ejecutada solo como experimento de recuperación</td>
+<td>Embeddings y reordenamiento multilingües; solo recuperación, con clave de prueba</td>
+<td><code>modules/retrieval/cohere_cliente.py</code>, <code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/resultados.md</code></td>
 <td>test_cohere_cliente.py (respuestas simuladas)</td>
-<td>NO probado en real</td>
+<td>Ejecutado el 20-dic: Hit@5 0,972 denso con embeddings de Cohere (control MiniLM 0,903); rerank 0,944 con MRR menor</td>
 </tr>
 <tr>
 <td>LangChain</td>
@@ -264,6 +264,49 @@
 </tbody>
 </table>
 <h2>Cohere</h2>
-<p>Se implementó el cliente (<code>modules/retrieval/cohere_cliente.py</code>: <code>/v2/embed</code>, <code>/v2/rerank</code> y <code>ReordenadorCohere</code>, con la misma interfaz que el reordenador local) y se probó con respuestas simuladas. <strong>No se ejecutó contra la API real porque el grupo no tiene <code>COHERE_API_KEY</code></strong>; por eso no hay ninguna cifra de Cohere y no se debe citar una. Para probarlo: <code>export COHERE_API_KEY=...</code> y repetir el experimento de <code>experimentos/embeddings.py</code> (y el reordenamiento) con <code>ReordenadorCohere</code>.</p>
+<p>Se implementó el cliente (<code>modules/retrieval/cohere_cliente.py</code>: <code>/v2/embed</code>, <code>/v2/rerank</code> y <code>ReordenadorCohere</code>, con la misma interfaz que el reordenador local), se probó con respuestas simuladas y el 20-dic se ejecutó de verdad con una clave de prueba (<code>experimentos/cohere.py</code>, resultados en <code>results/post_mortem/cohere/resultados.md</code>). Es un experimento de <strong>recuperación</strong> sobre las 72 preguntas con respuesta del banco de 96 (v4), k = 5, una corrida por configuración; no entra en las corridas finales del agente ni se midió la respuesta del LLM.</p>
+<table>
+<thead>
+<tr>
+<th>Configuración</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">Recall@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiniLM entregado, denso (control)</td>
+<td style="text-align:right">0,903</td>
+<td style="text-align:right">0,846</td>
+<td style="text-align:right">0,892</td>
+</tr>
+<tr>
+<td>MiniLM entregado, híbrido</td>
+<td style="text-align:right">0,931</td>
+<td style="text-align:right">0,884</td>
+<td style="text-align:right">0,929</td>
+</tr>
+<tr>
+<td>MiniLM híbrido + rerank Cohere (20 a 5)</td>
+<td style="text-align:right">0,944</td>
+<td style="text-align:right">0,834</td>
+<td style="text-align:right">0,926</td>
+</tr>
+<tr>
+<td>Cohere embed v3, denso</td>
+<td style="text-align:right">0,972</td>
+<td style="text-align:right">0,917</td>
+<td style="text-align:right">0,983</td>
+</tr>
+<tr>
+<td>Cohere embed v3, híbrido</td>
+<td style="text-align:right">0,958</td>
+<td style="text-align:right">0,910</td>
+<td style="text-align:right">0,968</td>
+</tr>
+</tbody>
+</table>
+<p>Lectura prudente: con 72 preguntas cada una vale 1,4 puntos de Hit, así que la mejora de los embeddings de Cohere (+5 preguntas, ninguna perdida) es un indicio y no una prueba; el rerank sube el Hit pero baja el MRR. Costos: una API externa de pago, una clave y enviar el corpus a un tercero; la latencia de ~4,6 s por consulta incluye red y pausas por el límite de la clave de prueba.</p>
 <h2>Estado de la verificación</h2>
 <p>Sin problemas: el registro coincide con el repositorio.</p>

@@ -205,11 +205,22 @@ Detalle: <a href="../results/post_mortem/barrido/resultados.md">resultados.md</a
 <td style="text-align:right">63</td>
 <td style="text-align:right">166 s</td>
 </tr>
+<tr>
+<td>Cohere <code>embed-multilingual-v3.0</code>, los mismos fragmentos (API, 20-dic)</td>
+<td style="text-align:right">1024</td>
+<td style="text-align:right"><strong>0,972</strong></td>
+<td style="text-align:right">0,917</td>
+<td style="text-align:right">0,983</td>
+<td style="text-align:right">5 / 0</td>
+<td style="text-align:right">4.612*</td>
+<td style="text-align:right">167 s*</td>
+</tr>
 </tbody>
 </table>
 <p>Cambiando solo el modelo se ganan 5 preguntas y no se pierde ninguna, con consultas unas 10 veces más lentas. Que
-bge-m3 admita documentos enteros no significa que convenga no fragmentar. Cohere no se probó (requiere API key).
-Detalle: <a href="../results/post_mortem/embeddings/resultados.md">resultados.md</a>.</p>
+bge-m3 admita documentos enteros no significa que convenga no fragmentar.</p>
+<p>Cohere se ejecutó el 20-dic con una clave de prueba (<code>experimentos/cohere.py</code>): con los mismos fragmentos iguala a bge-m3 en Hit@5 (0,972) y queda algo por encima en MRR (0,917) y Recall@5 (0,983). En híbrido con BM25 baja a 0,958, y el reordenamiento <code>rerank-multilingual-v3.0</code> sobre el híbrido entregado sube el Hit@5 a 0,944 pero baja el MRR de 0,884 a 0,834 (pierde 2 preguntas). *Los ms por consulta y el tiempo de indexar de Cohere incluyen la red y las pausas por el límite de la clave de prueba, así que no son comparables con los locales. Una corrida y 72 preguntas: es un indicio, no una prueba; además depende de una API de pago y envía el corpus a un tercero.
+Detalle: <a href="../results/post_mortem/embeddings/resultados.md">embeddings</a> y <a href="../results/post_mortem/cohere/resultados.md">Cohere</a>.</p>
 <h2>5. Combinaciones: modelo × BM25 × k</h2>
 <table>
 <thead>

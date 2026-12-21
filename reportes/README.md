@@ -22,7 +22,7 @@ Node.js 18 o superior y npm. Python 3.11 o superior solo para los scripts de `et
 
 ```bash
 cd reportes
-npm install
+npm ci
 cd .. && uv run python reportes/etl/generar_sitio.py && cd reportes   # registro, inventarios y páginas de estado, diagramas, resultados, informe y documentación
 npm run sources:local                   # solo el origen registro
 npm run dev                             # http://localhost:3000

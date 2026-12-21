@@ -547,61 +547,62 @@ la recuperación del baseline dentro de <code>rag_licencias</code>. Resultados e
 </thead>
 <tbody>
 <tr>
-<td>96</td>
+<td>96 v4</td>
 <td>baseline</td>
-<td>0,931</td>
-<td>0,865</td>
-<td>0,333</td>
+<td>0,917</td>
+<td>0,825</td>
+<td>0,292</td>
 <td>1,000</td>
-<td>0,042</td>
+<td>0,000</td>
 </tr>
 <tr>
-<td>96</td>
+<td>96 v4</td>
 <td>híbrido</td>
-<td>0,944</td>
-<td>0,898</td>
+<td>0,931</td>
+<td>0,853</td>
+<td>0,292</td>
+<td>1,000</td>
+<td>0,021</td>
+</tr>
+<tr>
+<td>96 v4</td>
+<td>agente baseline</td>
+<td>0,917</td>
+<td>0,801</td>
 <td>0,312</td>
 <td>1,000</td>
 <td>0,021</td>
 </tr>
 <tr>
-<td>96</td>
-<td>agente</td>
-<td>0,917</td>
-<td>0,825</td>
-<td>0,333</td>
-<td>0,958</td>
+<td>96 v4</td>
+<td>agente híbrido</td>
+<td>0,931</td>
+<td>0,828</td>
+<td>0,292</td>
+<td>1,000</td>
 <td>0,042</td>
 </tr>
 <tr>
-<td>60</td>
-<td>baseline</td>
-<td>0,896</td>
-<td>0,811</td>
-<td>0,381</td>
-<td>1,000</td>
-<td>0,024</td>
-</tr>
-<tr>
-<td>60</td>
-<td>híbrido</td>
+<td>60 v4</td>
+<td>agente baseline</td>
 <td>0,917</td>
-<td>0,847</td>
+<td>0,815</td>
 <td>0,357</td>
 <td>1,000</td>
-<td>0,024</td>
+<td>0,000</td>
 </tr>
 <tr>
-<td>60</td>
-<td>agente</td>
-<td>0,896</td>
-<td>0,805</td>
-<td>0,381</td>
+<td>60 v4</td>
+<td>agente híbrido</td>
+<td>0,938</td>
+<td>0,853</td>
+<td>0,333</td>
 <td>1,000</td>
 <td>0,024</td>
 </tr>
 </tbody>
 </table>
+<p>Cifras v4 de <code>results/registro_corridas.csv</code> (corridas del 20-dic y del PR #242); en el 60 v4 no hay corrida sin agente. Las cifras v2 anteriores (baseline 96: 0,931 / 0,865; 60: 0,896 / 0,811) quedan como histórico en <code>results/oficial_19dic_*_v2/</code>.</p>
 <p>El agente no supera al baseline y tarda cerca del doble (3,3 s frente a 1,5 s por pregunta en el 96). En el 96 falló en la
 pregunta 81 (negativa: no llamó a ninguna herramienta y respondió «No pude procesar tu pregunta») y llamó dos veces a
 <code>rag_licencias</code> en las preguntas 91 a 96 (multi-chunk). Material para el análisis de casos del informe. Las otras herramientas se probaron aparte con 5 preguntas (esquema, SQL, gráfico, ranking y una de licencias). Hecho después: agente con el recuperador híbrido (sección 9).</p>
@@ -692,7 +693,7 @@ pregunta 81 (negativa: no llamó a ninguna herramienta y respondió «No pude pr
 </tr>
 </tbody>
 </table>
-<p>Pendiente del grupo, no del código: Cohere (falta API key; no bloquea), la conclusión PreTaller → Taller (&quot;depende del
+<p>Pendiente del grupo, no del código: la conclusión PreTaller → Taller (&quot;depende del
 corpus&quot;) y las reflexiones de cada integrante.</p>
 <h2>3. Refactorización</h2>
 <p><strong>Objetivos:</strong> la ingesta se puede repetir sin duplicar ni borrar lo anterior, y cada corrida de cada modelo vive en su
@@ -984,7 +985,7 @@ corridas se queda en MLflow local o en CSV); no se recortan las colecciones sepa
 golden común. Con la indicación del profesor, RAGAS pasa por delante de Kestra, Snowflake y las trazas.</p>
 <h2>9. Pendientes que no bloquean</h2>
 <ul>
-<li>Cohere: cliente implementado (<code>modules/retrieval/cohere_cliente.py</code>) y probado con respuestas simuladas; sin API key no hay ejecución real y se declara como no probado en real.</li>
+<li>Cohere: cliente implementado (<code>modules/retrieval/cohere_cliente.py</code>), probado con respuestas simuladas y ejecutado el 20-dic con una clave de prueba solo en recuperación (<code>experimentos/cohere.py</code>): embeddings Hit@5 0,972 (control MiniLM 0,903), rerank 0,944 con MRR menor; resultados en <code>results/post_mortem/cohere/resultados.md</code>. No entra en las corridas finales del agente.</li>
 <li>Mensaje al equipo: se prepara cuando todo esté en <code>G3</code>, con el recordatorio de la sección 6.</li>
 <li>Conclusión PreTaller → Taller: la redacta Paul.</li>
 <li>Revisión humana real de una muestra del golden set: si no hay tiempo, queda declarada como limitación.</li>
@@ -1210,7 +1211,7 @@ commits en el remoto: puede haber trabajo local.</p>
 <tr>
 <td>Ambiente <code>uv</code>, Qdrant local, <code>ragas</code> 0.4.4</td>
 <td>Todo</td>
-<td>Listo: <code>pytest</code> 99 pasan y 9 omitidos (lista en <code>docs/arquitectura/04_AVANCE_Y_GANTT.md</code>); 2.657 fragmentos</td>
+<td>Listo: <code>pytest</code> 264 pasan y 9 omitidas al 20-dic (lista en <code>docs/arquitectura/04_AVANCE_Y_GANTT.md</code>); 2.657 fragmentos</td>
 </tr>
 <tr>
 <td>DGX de la USFQ por SSH (contenedor <code>g3-ollama-gpu</code>, GPU 3, túnel al puerto 11436)</td>
@@ -1409,7 +1410,7 @@ Viz Tool. <code>evaluacion/correr_agente.py</code> guarda la traza por pregunta 
 <h3>Cierre de la madrugada del 20-dic</h3>
 <ul>
 <li>PR #215 integrado a <code>G3</code> con merge commit (<code>84b555d</code>); clones sincronizados.</li>
-<li><code>production</code> de Neon recargada desde el CSV (44 filas), ramas <code>g3-pge</code>, <code>g3-oed</code>, <code>g3-nco</code> y <code>g3-rac</code> reseteadas contra ella; repo de Pages actualizado y sitio verificado con un navegador (la tabla de corridas informa 44 filas).</li>
+<li><code>production</code> de Neon recargada desde el CSV (44 filas; el 20-dic noche quedó en 54 con las corridas del PR #242), ramas <code>g3-pge</code>, <code>g3-oed</code>, <code>g3-nco</code> y <code>g3-rac</code> reseteadas contra ella; repo de Pages actualizado y sitio verificado con un navegador (la tabla de corridas informa 44 filas).</li>
 <li>Mensaje al grupo enviado a las 06:00 con los pasos de rotación de claves.</li>
 <li>Pendiente de decisión del grupo: perfil entregada o ajustada por defecto (ver <code>docs/TUNING_20DIC.md</code>, sección 5); revisión humana de una muestra de v3 y v4.</li>
 </ul>

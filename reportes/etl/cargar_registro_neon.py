@@ -4,6 +4,10 @@ Uso (desde reportes/), con las variables de .env (las mismas EVIDENCE_SOURCE__ne
     pip install -r etl/requirements.txt
     python etl/cargar_registro_neon.py [--rama nombre]    # --rama solo documenta en qué rama de Neon se carga
 
+Con DATABASE_URL en el entorno usa esa cadena en vez del .env (así se sube a `production` sin tocar el .env de cada quien):
+    DATABASE_URL="$(neon connection-string production --project-id mute-tooth-92205761)" python etl/cargar_registro_neon.py --rama production
+(o `bash reportes/etl/subir_a_production.sh`).
+
 Es idempotente: vuelve a crear la tabla con lo que haya en el CSV. Cada integrante debe cargar en SU rama de Neon.
 """
 import argparse
@@ -31,9 +35,14 @@ def main() -> None:
     ap.add_argument("--rama", default="main")
     a = ap.parse_args()
     df = pd.read_csv(CSV)
-    ssl = "require" if _env("ssl", "true").lower() in ("true", "require") else "prefer"
-    with psycopg.connect(host=_env("host"), port=int(_env("port", "5432")), dbname=_env("database"),
-                         user=_env("user"), password=_env("password"), sslmode=ssl) as con, con.cursor() as cur:
+    url = os.getenv("DATABASE_URL", "").strip()
+    if url.startswith("postgres"):  # cadena de conexión solo por entorno (p. ej. neon connection-string production); nunca se imprime
+        conexion = psycopg.connect(url)
+    else:
+        ssl = "require" if _env("ssl", "true").lower() in ("true", "require") else "prefer"
+        conexion = psycopg.connect(host=_env("host"), port=int(_env("port", "5432")), dbname=_env("database"),
+                                   user=_env("user"), password=_env("password"), sslmode=ssl)
+    with conexion as con, con.cursor() as cur:
         columnas = ", ".join(f'"{c}" text' for c in df.columns)
         cur.execute("drop table if exists public.registro_corridas")
         cur.execute(f"create table public.registro_corridas ({columnas})")
