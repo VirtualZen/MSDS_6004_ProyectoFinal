@@ -4,7 +4,7 @@ title: Documentación
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 21-12-2026 01:25: los `.md` de `docs/` convertidos a HTML (26 documentos). Se regenera con cada corrida.
+Generado el 21-12-2026 01:33: los `.md` de `docs/` convertidos a HTML (26 documentos). Se regenera con cada corrida.
 
 - [Ambiente final del Proyecto Final (Grupo 3)](/docs/AMBIENTE_FINAL.html)
 - [¿Hace falta LangChain? Qué se gana y qué se pierde](/docs/ANALISIS_LANGCHAIN.html)

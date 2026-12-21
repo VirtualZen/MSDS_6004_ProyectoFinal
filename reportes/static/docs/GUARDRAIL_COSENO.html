@@ -7,7 +7,7 @@
 (no se agrega ninguna clave a la traza). <strong>Medido de extremo a extremo el 21-dic</strong> con el agente completo y los dos golden v4
 (<code>--min-score 0.60</code> en <code>evaluacion/orquestar_corrida.py</code>; corridas <code>results/corrida_21dic_guardrail060_*</code>; tabla en
 <code>docs/COMPARATIVA_V4.md</code>): Hit@5, MRR, EM y faithfulness idénticos al agente baseline; abstuvo 6 negativas en el 96 y 4 en el 60
-sin llamar al LLM y 0 preguntas con respuesta; sin diferencia de latencia apreciable (3,30 s frente a 3,22 s en el 96). En la corrida completa filtró 6 negativas del 96 (preguntas 45, 48, 49, 50, 81 y 87, con mejor coseno entre 0,549 y 0,598), no las 8 del barrido sobre respuestas guardadas; la diferencia no se investigó y no cambia la conclusión.</p>
+sin llamar al LLM y 0 preguntas con respuesta; sin diferencia de latencia apreciable (3,30 s frente a 3,22 s en el 96). En la corrida completa filtró 6 negativas del 96 (preguntas 45, 48, 49, 50, 81 y 87, con mejor coseno entre 0,549 y 0,598), no las 8 del barrido. Causa verificada el 21-dic: el barrido usó el banco de 96 anterior al v4 y las preguntas negativas 51 y 52 se reformularon en el v4 (su mejor coseno pasó de 0,484 y 0,589 a 0,602 y 0,715, por encima del umbral); las otras seis coinciden exactamente (0,549; 0,579; 0,580; 0,559; 0,598; 0,576). No cambia la conclusión.</p>
 <h2>Reglas (en orden)</h2>
 <ol>
 <li><code>fuera_de_dominio</code>: jurisdicción listada en <code>jurisdicciones_fuera</code> (lista vacía por defecto; Northwind tiene clientes de
@@ -18,7 +18,7 @@ Alemania, E7).</li>
 </ol>
 <p>La decisión queda en la traza con claves <code>guardrail_abstained</code>, <code>guardrail_motivo</code>, <code>guardrail_min_score</code>,
 <code>guardrail_mejor_score</code>, <code>guardrail_alerta_inyeccion</code> y <code>guardrail_detalle</code>.</p>
-<h2>Resultado medido (banco 96 v4: 72 con respuesta + 24 negativas, MiniLM, k = 5)</h2>
+<h2>Resultado medido (banco 96 anterior al v4: 72 con respuesta + 24 negativas, MiniLM, k = 5)</h2>
 <table>
 <thead>
 <tr>
