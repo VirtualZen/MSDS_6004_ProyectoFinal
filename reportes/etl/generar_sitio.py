@@ -78,7 +78,7 @@ MODELOS = [
     ("Generador", "claude-haiku-5-5 (Anthropic)", "alternativa", "ejecutado solo en el banco chico", "grupo3", "results/comparacion_llm/grupo3_k5"),
     ("Generador", "incept5/llama3.1-claude (Ollama: metal, docker-cpu, dgx-v100)", "alternativa", "ejecutado solo en el banco chico", "grupo3", "results/comparacion_llm/grupo3_k5"),
     ("Generador", "GandalfBaum/llama3.1-claude3.7 (Ollama: metal, docker-cpu, dgx-v100)", "alternativa", "ejecutado solo en el banco chico", "grupo3", "results/comparacion_llm/grupo3_k5"),
-    ("Generador", "Cohere", "alternativa", "ejecutado solo en recuperación (clave de prueba)", "96 (72 con respuesta)", "results/post_mortem/cohere/resultados.md; modules/retrieval/cohere_cliente.py; docs/AUDITORIA_HERRAMIENTAS.md"),
+    ("Generador", "Cohere", "alternativa", "recuperación (20-dic) y agente completo (21-dic, clave de prueba): Hit@5 0,972 / 0,979, latencia 8,2 s frente a 3,2 s", "96 y 60 v4", "results/post_mortem/cohere/resultados.md; docs/COMPARATIVA_V4.md; modules/retrieval/cohere_cliente.py; docs/AUDITORIA_HERRAMIENTAS.md"),
     ("Embeddings", "paraphrase-multilingual-MiniLM-L12-v2 (128 tokens)", "entregado", "ejecutado", "todos", "results/registro_corridas.csv"),
     ("Embeddings", "bge-m3", "alternativa del post mortem", "ejecutado solo en recuperación", "96 (72 con respuesta)", "results/post_mortem/embeddings/resultados.md"),
     ("Recuperación", "baseline vectorial (k = 5)", "entregado", "ejecutado", "todos", "results/registro_corridas.csv"),
@@ -220,7 +220,7 @@ def main() -> None:
     escribir_csv(SITIO / "sources" / "registro" / "inventario_modelos.csv", modelos)
     docs = convertir_docs()
     plan = (DOCS / "PLAN.md").read_text(encoding="utf-8")
-    informe = (DOCS / "informe_proyecto_final_BORRADOR.md").read_text(encoding="utf-8")
+    informe = (DOCS / "informe_proyecto_final.md").read_text(encoding="utf-8")
 
     # Estado y pendientes
     pend = tabla_tras(plan, "### Pendientes por integrante")
@@ -357,7 +357,7 @@ Las corridas del tuning (perfil entregada frente a ajustada) están en [TUNING_2
             actual["pendiente"] += l.lower().count("pendiente")
     filas = ["| Sección del informe | Marcadores [PERSONAL] por escribir | Menciones de «pendiente» |", "|---|---:|---:|"]
     filas += [f"| {esc(s['titulo'])} | {s['personal']} | {s['pendiente']} |" for s in secciones]
-    pagina("informe", "Informe", f"""Generado el {ahora}. Borrador completo: [informe](/docs/informe_proyecto_final_BORRADOR.html).
+    pagina("informe", "Informe", f"""Generado el {ahora}. Borrador completo: [informe](/docs/informe_proyecto_final.html).
 
 Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escribe cada integrante en su voz; la IA no los redacta.
 

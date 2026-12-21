@@ -170,8 +170,12 @@ variables <code>N8N_SQL_WEBHOOK_URL</code> y <code>POSTGRES_*</code> (hay un eje
 <td>Mapa componente → código → pruebas → traza, y auditoría verificable de qué herramientas se usan, cuáles solo están disponibles y cuáles no se usan</td>
 </tr>
 <tr>
-<td><code>modules/retrieval/cohere_cliente.py</code>, <code>tests/test_cohere_cliente.py</code>, <code>experimentos/cohere.py</code></td>
-<td>Cliente de Cohere (embed y rerank), probado con respuestas simuladas; el experimento de recuperación ejecutado el 20-dic con clave de prueba deja <code>results/post_mortem/cohere/resultados.md</code></td>
+<td><code>modules/retrieval/cohere_cliente.py</code>, <code>modules/retrieval/cohere_recuperador.py</code>, <code>tests/test_cohere_cliente.py</code>, <code>experimentos/cohere.py</code></td>
+<td>Cliente de Cohere (embed y rerank) y recuperador para el agente completo, probados con respuestas simuladas; el experimento de recuperación del 20-dic deja <code>results/post_mortem/cohere/resultados.md</code> y la corrida completa del 21-dic <code>results/corrida_21dic_cohere_*</code></td>
+</tr>
+<tr>
+<td><code>evaluacion/comparativa_v4.py</code>, <code>tests/test_variantes_corrida.py</code></td>
+<td>Tabla comparativa v4 con latencia (<code>docs/COMPARATIVA_V4.md</code>) y pruebas de las variantes guardrail y Cohere</td>
 </tr>
 <tr>
 <td><code>evaluacion/rutina_post_merge.sh</code></td>

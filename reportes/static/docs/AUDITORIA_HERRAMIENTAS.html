@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Auditoría de herramientas: qué se menciona y qué se usa de verdad</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Auditoría de herramientas: qué se menciona y qué se usa de verdad</h1>
 <p>Se genera con <code>uv run python evaluacion/auditoria_herramientas.py</code> y se comprueba en cada corrida de <code>pytest</code> (<code>tests/test_auditoria_herramientas.py</code>): cada herramienta «en uso» tiene código que la importa o la configura, y cada herramienta «no se usa» no aparece como import ni como dependencia declarada.</p>
-<p>Resumen: <strong>18 en uso</strong>, 6 disponibles sin entrar en las corridas finales, <strong>1 ejecutada solo como experimento de recuperación (Cohere)</strong>, 0 implementadas sin ejecución real y 7 que no se usan.</p>
+<p>Resumen: <strong>18 en uso</strong>, 6 disponibles sin entrar en las corridas finales, <strong>1 medida en recuperación y de extremo a extremo con el agente, sin adoptarse por defecto (Cohere)</strong>, 0 implementadas sin ejecución real y 7 que no se usan.</p>
 <table>
 <thead>
 <tr>
@@ -184,10 +184,10 @@
 <tr>
 <td>Guardrail de coseno</td>
 <td>Disponible, no entra en las corridas finales</td>
-<td>Abstención por umbral de coseno denso (min_score); apagado por defecto, ninguna corrida lo usa</td>
-<td><code>modules/guardrails.py</code>, <code>agente/tools/rag_licencias.py</code></td>
-<td>test_guardrails.py</td>
-<td>docs/GUARDRAIL_COSENO.md</td>
+<td>Abstención por umbral de coseno denso (min_score); apagado por defecto, medido de extremo a extremo el 21-dic</td>
+<td><code>modules/guardrails.py</code>, <code>agente/tools/rag_licencias.py</code>, <code>docs/COMPARATIVA_V4.md</code></td>
+<td>test_guardrails.py, test_variantes_corrida.py</td>
+<td>Encendido en los dos golden v4: métricas iguales al baseline, 6 y 4 negativas sin llamar al LLM, 0 indebidas; docs/GUARDRAIL_COSENO.md</td>
 </tr>
 <tr>
 <td>Adaptadores OpenAI y Anthropic del agente</td>
@@ -208,10 +208,10 @@
 <tr>
 <td>Cohere (embed y rerank)</td>
 <td>Ejecutada solo como experimento de recuperación</td>
-<td>Embeddings y reordenamiento multilingües; solo recuperación, con clave de prueba</td>
-<td><code>modules/retrieval/cohere_cliente.py</code>, <code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/resultados.md</code></td>
-<td>test_cohere_cliente.py (respuestas simuladas)</td>
-<td>Ejecutado el 20-dic: Hit@5 0,972 denso con embeddings de Cohere (control MiniLM 0,903); rerank 0,944 con MRR menor</td>
+<td>Embeddings y reordenamiento multilingües; medido en recuperación y de extremo a extremo con el agente (21-dic), no es el valor por defecto</td>
+<td><code>modules/retrieval/cohere_cliente.py</code>, <code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/resultados.md</code>, <code>modules/retrieval/cohere_recuperador.py</code>, <code>docs/COMPARATIVA_V4.md</code></td>
+<td>test_cohere_cliente.py (respuestas simuladas), test_variantes_corrida.py</td>
+<td>Recuperación 20-dic: Hit@5 0,972 denso (control MiniLM 0,903). Agente completo 21-dic (golden v4): Hit@5 0,972 en el 96 y 0,979 en el 60, EM igual, latencia 8,2 s frente a 3,2 s; no se adopta por defecto</td>
 </tr>
 <tr>
 <td>LangChain</td>
@@ -316,5 +316,7 @@
 </tbody>
 </table>
 <p>Lectura prudente: con 72 preguntas cada una vale 1,4 puntos de Hit, así que la mejora de los embeddings de Cohere (+5 preguntas, ninguna perdida) es un indicio y no una prueba; el rerank sube el Hit pero baja el MRR. Costos: una API externa de pago, una clave y enviar el corpus a un tercero; la latencia de ~4,6 s por consulta incluye red y pausas por el límite de la clave de prueba.</p>
+<h2>Cohere dentro del agente completo (21-dic, golden v4)</h2>
+<p>Con <code>evaluacion/orquestar_corrida.py --embedding cohere</code> el agente usa los embeddings de Cohere sobre los mismos fragmentos (<code>modules/retrieval/cohere_recuperador.py</code>). Hit@5 / MRR: 0,972 / 0,846 en el 96 y 0,979 / 0,856 en el 60, frente a 0,917 / 0,801 y 0,917 / 0,815 del baseline y 0,931 / 0,828 y 0,938 / 0,853 del híbrido. El EM contiene no cambia y la faithfulness queda por debajo del híbrido; la latencia pasa de unos 3,2 s a 8,2 s por pregunta. Tabla completa en <code>docs/COMPARATIVA_V4.md</code>.</p>
 <h2>Estado de la verificación</h2>
 <p>Sin problemas: el registro coincide con el repositorio.</p>

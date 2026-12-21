@@ -4,12 +4,13 @@ title: Documentación
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 23:44: los `.md` de `docs/` convertidos a HTML (25 documentos). Se regenera con cada corrida.
+Generado el 21-12-2026 01:13: los `.md` de `docs/` convertidos a HTML (26 documentos). Se regenera con cada corrida.
 
 - [Ambiente final del Proyecto Final (Grupo 3)](/docs/AMBIENTE_FINAL.html)
 - [¿Hace falta LangChain? Qué se gana y qué se pierde](/docs/ANALISIS_LANGCHAIN.html)
 - [Anexo técnico: herramientas y stack tecnológico](/docs/ANEXO_TECNICO.html)
 - [Auditoría de herramientas: qué se menciona y qué se usa de verdad](/docs/AUDITORIA_HERRAMIENTAS.html)
+- [Comparativa v4: baseline, híbrido, guardrail de coseno y Cohere](/docs/COMPARATIVA_V4.html)
 - [Cumplimiento del requisito oficial y evidencias](/docs/CUMPLIMIENTO_Y_EVIDENCIAS.html)
 - [Diagramas del Proyecto Final (equivalentes a los del Taller 3)](/docs/DIAGRAMAS_PF.html)
 - [Enlaces del Proyecto Final (Grupo 3)](/docs/ENLACES.html)
@@ -27,7 +28,7 @@ Generado el 20-12-2026 23:44: los `.md` de `docs/` convertidos a HTML (25 docume
 - [Diagnóstico de los 4 escenarios fallidos ligados a `data_analyst` (`E17`, `E27`, `E28`, `E29`)](/docs/diagnostico_data_analyst_OED.html)
 - [Experimentos a partir del feedback del profesor (post mortem)](/docs/experimentos_post_mortem.html)
 - [Herramientas de evaluación y corridas](/docs/herramientas_evaluacion.html)
-- [Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3) — BORRADOR](/docs/informe_proyecto_final_BORRADOR.html)
+- [Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3)](/docs/informe_proyecto_final.html)
 - [Generación y validación de golden sets](/docs/proceso_golden_set.html)
 - [Trazabilidad de la migración a ProyectoFinal](/docs/trazabilidad_migracion.html)
 - [Verificación de ejecución de ProyectoFinal (17-dic-2026)](/docs/verificacion_ejecucion.html)

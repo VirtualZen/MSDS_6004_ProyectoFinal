@@ -1,0 +1,222 @@
+<!doctype html><meta charset="utf-8"><title>Comparativa v4: baseline, híbrido, guardrail de coseno y Cohere</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Comparativa v4: baseline, híbrido, guardrail de coseno y Cohere</h1>
+<p>Generado por <code>evaluacion/comparativa_v4.py</code> desde <code>results/registro_corridas.csv</code> y las respuestas de cada corrida. Agente completo con <code>qwen2.5:14b</code> (temperatura 0, k = 5) sobre los golden v4. Latencias en ms por pregunta; dependen de la carga de la DGX, por eso se comparan dentro de una misma tanda.</p>
+<h2>Golden de 96 preguntas (v4)</h2>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">EM contiene</th>
+<th style="text-align:right">Abstención</th>
+<th style="text-align:right">Abst. indebida</th>
+<th style="text-align:right">Faithfulness</th>
+<th style="text-align:right">Ans. relevancy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">0.917</td>
+<td style="text-align:right">0.801</td>
+<td style="text-align:right">0.292</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.021</td>
+<td style="text-align:right">0.544</td>
+<td style="text-align:right">0.565</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">0.931</td>
+<td style="text-align:right">0.828</td>
+<td style="text-align:right">0.292</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.042</td>
+<td style="text-align:right">0.628</td>
+<td style="text-align:right">0.557</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">0.917</td>
+<td style="text-align:right">0.801</td>
+<td style="text-align:right">0.292</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.021</td>
+<td style="text-align:right">0.544</td>
+<td style="text-align:right">0.564</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">0.972</td>
+<td style="text-align:right">0.846</td>
+<td style="text-align:right">0.292</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.021</td>
+<td style="text-align:right">0.583</td>
+<td style="text-align:right">0.566</td>
+</tr>
+</tbody>
+</table>
+<p>Latencia (golden de 96):</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Total medio</th>
+<th style="text-align:right">Total mediana</th>
+<th style="text-align:right">Recuperación</th>
+<th style="text-align:right">Generación</th>
+<th style="text-align:right">Sobrecosto del agente</th>
+<th style="text-align:right">Respuestas sin LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">3220</td>
+<td style="text-align:right">2748</td>
+<td style="text-align:right">54</td>
+<td style="text-align:right">1701</td>
+<td style="text-align:right">1465</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">3167</td>
+<td style="text-align:right">2694</td>
+<td style="text-align:right">54</td>
+<td style="text-align:right">1664</td>
+<td style="text-align:right">1450</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">3304</td>
+<td style="text-align:right">2809</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">1846</td>
+<td style="text-align:right">1412</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">8209</td>
+<td style="text-align:right">7374</td>
+<td style="text-align:right">5160</td>
+<td style="text-align:right">1474</td>
+<td style="text-align:right">1575</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Guardrail 0,60 en el golden de 96: 6 abstenciones en negativas y 0 en preguntas con respuesta (ambas sin llamar al LLM).</p>
+<h2>Golden de 60 preguntas (v4)</h2>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">EM contiene</th>
+<th style="text-align:right">Abstención</th>
+<th style="text-align:right">Abst. indebida</th>
+<th style="text-align:right">Faithfulness</th>
+<th style="text-align:right">Ans. relevancy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">0.917</td>
+<td style="text-align:right">0.815</td>
+<td style="text-align:right">0.333</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.000</td>
+<td style="text-align:right">0.527</td>
+<td style="text-align:right">0.577</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">0.938</td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right">0.333</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.024</td>
+<td style="text-align:right">0.599</td>
+<td style="text-align:right">0.569</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">0.917</td>
+<td style="text-align:right">0.815</td>
+<td style="text-align:right">0.333</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.000</td>
+<td style="text-align:right">0.527</td>
+<td style="text-align:right">0.577</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">0.979</td>
+<td style="text-align:right">0.856</td>
+<td style="text-align:right">0.333</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.024</td>
+<td style="text-align:right">0.564</td>
+<td style="text-align:right">0.559</td>
+</tr>
+</tbody>
+</table>
+<p>Latencia (golden de 60):</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Total medio</th>
+<th style="text-align:right">Total mediana</th>
+<th style="text-align:right">Recuperación</th>
+<th style="text-align:right">Generación</th>
+<th style="text-align:right">Sobrecosto del agente</th>
+<th style="text-align:right">Respuestas sin LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">3498</td>
+<td style="text-align:right">2952</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">2046</td>
+<td style="text-align:right">1402</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">3189</td>
+<td style="text-align:right">2621</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">1809</td>
+<td style="text-align:right">1325</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">3031</td>
+<td style="text-align:right">2678</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">1709</td>
+<td style="text-align:right">1269</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">7339</td>
+<td style="text-align:right">7114</td>
+<td style="text-align:right">4660</td>
+<td style="text-align:right">1566</td>
+<td style="text-align:right">1112</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Guardrail 0,60 en el golden de 60: 4 abstenciones en negativas y 0 en preguntas con respuesta (ambas sin llamar al LLM).</p>

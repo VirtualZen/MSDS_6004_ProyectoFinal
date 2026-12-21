@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Anexo técnico: herramientas y stack tecnológico</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Anexo técnico: herramientas y stack tecnológico</h1>
-<p>Proyecto Final MSDS 6004, Grupo 3. Estado: <strong>actualizado el 20/12/2026, noche (Cohere, auditoría de herramientas, trazabilidad, evidencias de Kestra y Neon, golden v4 y 262 pruebas)</strong>. La auditoría verificable de qué se usa y qué no está en <a href="AUDITORIA_HERRAMIENTAS.html">AUDITORIA_HERRAMIENTAS</a> y el mapa componente → código → pruebas → traza en <a href="TRAZABILIDAD_ARQUITECTURA.html">TRAZABILIDAD_ARQUITECTURA</a>. Las versiones salen de <code>pyproject.toml</code>, <code>uv.lock</code>, <code>Dockerfile</code> y <code>docker-compose.yml</code>. Lo que aún no existe o no se ha verificado lleva la marca (pendiente) o (no verificada).</p>
+<p>Proyecto Final MSDS 6004, Grupo 3. Estado: <strong>actualizado el 21/12/2026 (Cohere y guardrail medidos de extremo a extremo con el agente, comparativa v4 con latencia, auditoría de herramientas, trazabilidad, evidencias de Kestra y Neon, golden v4 y 285 pruebas)</strong>. La auditoría verificable de qué se usa y qué no está en <a href="AUDITORIA_HERRAMIENTAS.html">AUDITORIA_HERRAMIENTAS</a> y el mapa componente → código → pruebas → traza en <a href="TRAZABILIDAD_ARQUITECTURA.html">TRAZABILIDAD_ARQUITECTURA</a>. Las versiones salen de <code>pyproject.toml</code>, <code>uv.lock</code>, <code>Dockerfile</code> y <code>docker-compose.yml</code>. Lo que aún no existe o no se ha verificado lleva la marca (pendiente) o (no verificada).</p>
 <h2>1. Resumen del stack</h2>
 <table>
 <thead>
@@ -80,7 +80,7 @@
 <td><strong>Cohere <code>embed-multilingual-v3.0</code></strong> (API v2, cliente propio con <code>urllib</code> en <code>modules/retrieval/cohere_cliente.py</code>; sin dependencia nueva)</td>
 <td>1024 dim.</td>
 <td>Alternativa de embeddings: Hit@5 0,972, MRR 0,917, Recall@5 0,983 con los mismos fragmentos (<code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/</code>)</td>
-<td><strong>Ejecutado el 20-dic solo en recuperación</strong> con clave de prueba (<code>COHERE_API_KEY</code> en <code>.env</code>, git-ignorado); pruebas unitarias con respuestas simuladas; no entra en las corridas finales; depende de una API de pago</td>
+<td><strong>Ejecutado el 20-dic en recuperación y el 21-dic dentro del agente completo</strong> (<code>--embedding cohere</code>, <code>modules/retrieval/cohere_recuperador.py</code>) con clave de prueba (<code>COHERE_API_KEY</code> en <code>.env</code>, git-ignorado): Hit@5 0,972 (96) y 0,979 (60), pero EM igual y latencia de 8,2 s frente a 3,2 s (<code>docs/COMPARATIVA_V4.md</code>); no es el valor por defecto; depende de una API de pago y de un tercero</td>
 </tr>
 <tr>
 <td>Índice</td>
@@ -233,7 +233,7 @@
 <td>Pruebas</td>
 <td>pytest; pytest-mock (declarado, sin uso)</td>
 <td>9.2.0 (lock)</td>
-<td><code>tests/</code>: <strong>282 pasan, 9 omitidas</strong> (20/12/2026): unitarias, integración del grafo LangGraph con modelo y n8n simulados (<code>test_trazabilidad_agente.py</code>), cobertura de la orquestación (<code>test_cobertura_arquitectura.py</code>), Cohere simulado y auditoría de herramientas; más 43 escenarios en vivo y las corridas v4 (<code>docs/PRUEBAS_DEL_AGENTE.md</code>)</td>
+<td><code>tests/</code>: <strong>285 pasan, 9 omitidas</strong> (20/12/2026): unitarias, integración del grafo LangGraph con modelo y n8n simulados (<code>test_trazabilidad_agente.py</code>), cobertura de la orquestación (<code>test_cobertura_arquitectura.py</code>), Cohere simulado y auditoría de herramientas; más 43 escenarios en vivo y las corridas v4 (<code>docs/PRUEBAS_DEL_AGENTE.md</code>)</td>
 <td>En uso; rutina tras cada merge a <code>G3</code>: <code>evaluacion/rutina_post_merge.sh</code></td>
 </tr>
 <tr>
@@ -245,10 +245,24 @@
 </tr>
 <tr>
 <td>Auditoría y trazabilidad</td>
-<td><code>evaluacion/auditoria_herramientas.py</code> (31 herramientas con estado y evidencia), <code>docs/TRAZABILIDAD_ARQUITECTURA.md</code></td>
+<td><code>evaluacion/auditoria_herramientas.py</code> (32 herramientas con estado y evidencia), <code>docs/TRAZABILIDAD_ARQUITECTURA.md</code></td>
 <td>n/a</td>
 <td>Comprueba por prueba automática que lo documentado como «en uso» existe en el código y lo «no usado» no se importa</td>
 <td>En uso</td>
+</tr>
+<tr>
+<td>Guardrail de abstención (medido)</td>
+<td><code>modules/guardrails.py</code> con <code>min_score=0,60</code> conectado en <code>RagLicencias</code> (<code>--min-score</code> en <code>correr_agente.py</code> y <code>orquestar_corrida.py</code>)</td>
+<td>n/a</td>
+<td>Encendido el 21-dic en los dos golden v4: métricas iguales al baseline, 6 y 4 negativas respondidas sin llamar al LLM, 0 indebidas</td>
+<td>Medido; apagado por defecto</td>
+</tr>
+<tr>
+<td>Comparativa v4</td>
+<td><code>evaluacion/comparativa_v4.py</code> → <code>docs/COMPARATIVA_V4.md</code></td>
+<td>n/a</td>
+<td>Métricas y latencia (total, recuperación, generación, sobrecosto del agente) de baseline, híbrido, guardrail y Cohere en una misma tanda</td>
+<td>En uso (21-dic)</td>
 </tr>
 <tr>
 <td>Datos de contenedores</td>

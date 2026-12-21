@@ -234,5 +234,5 @@
 <li><code>evaluacion/correr.py</code>, <code>correr_agente.py</code> (la función <code>main</code>) y <code>juez_llm.py</code>: solo se validan con corridas reales; no tienen pruebas unitarias de su <code>main</code>.</li>
 <li>Los flujos de Kestra y el <code>setup.sh</code>: se validan ejecutándolos, no con <code>pytest</code>.</li>
 <li><code>data_analyst</code>: sus cuatro fallos en escenarios están descritos, no corregidos (el nodo de ejecución y el planificador son de otros integrantes).</li>
-<li>Cohere: pruebas unitarias con respuestas simuladas; la ejecución real (20-dic, clave de prueba) fue solo un experimento de recuperación (<code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/</code>), sin prueba automática porque depende de la API y de una clave.</li>
+<li>Cohere: pruebas unitarias con respuestas simuladas; la ejecución real con clave de prueba fue un experimento de recuperación el 20-dic (<code>experimentos/cohere.py</code>, <code>results/post_mortem/cohere/</code>) y una corrida del agente completo el 21-dic (<code>modules/retrieval/cohere_recuperador.py</code>, <code>results/corrida_21dic_cohere_*</code>, <code>docs/COMPARATIVA_V4.md</code>); sin prueba automática de la API real porque depende de una clave, pero <code>tests/test_variantes_corrida.py</code> cubre los nombres de sistema y el registro.</li>
 </ul>

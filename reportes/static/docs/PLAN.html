@@ -985,7 +985,7 @@ corridas se queda en MLflow local o en CSV); no se recortan las colecciones sepa
 golden común. Con la indicación del profesor, RAGAS pasa por delante de Kestra, Snowflake y las trazas.</p>
 <h2>9. Pendientes que no bloquean</h2>
 <ul>
-<li>Cohere: cliente implementado (<code>modules/retrieval/cohere_cliente.py</code>), probado con respuestas simuladas y ejecutado el 20-dic con una clave de prueba solo en recuperación (<code>experimentos/cohere.py</code>): embeddings Hit@5 0,972 (control MiniLM 0,903), rerank 0,944 con MRR menor; resultados en <code>results/post_mortem/cohere/resultados.md</code>. No entra en las corridas finales del agente.</li>
+<li>Cohere: cliente implementado (<code>modules/retrieval/cohere_cliente.py</code>), probado con respuestas simuladas y ejecutado el 20-dic con una clave de prueba solo en recuperación (<code>experimentos/cohere.py</code>): embeddings Hit@5 0,972 (control MiniLM 0,903), rerank 0,944 con MRR menor; resultados en <code>results/post_mortem/cohere/resultados.md</code>. El 21-dic se midió además dentro del agente completo en los dos golden v4 (Hit@5 0,972 y 0,979, EM igual, latencia 8,2 s frente a 3,2 s; <code>docs/COMPARATIVA_V4.md</code>): no se adopta por defecto. El guardrail de coseno de Ronnie se midió igual (métricas idénticas, 6 y 4 negativas sin llamar al LLM).</li>
 <li>Mensaje al equipo: se prepara cuando todo esté en <code>G3</code>, con el recordatorio de la sección 6.</li>
 <li>Conclusión PreTaller → Taller: la redacta Paul.</li>
 <li>Revisión humana real de una muestra del golden set: si no hay tiempo, queda declarada como limitación.</li>
@@ -1139,7 +1139,7 @@ commits en el remoto: puede haber trabajo local.</p>
 <tr>
 <td>Umbral y guardrails</td>
 <td>Ronnie</td>
-<td>Sin avance visible en el remoto (<code>G3_RAC</code>, último commit 15-dic)</td>
+<td>Hecho: <code>modules/guardrails.py</code> y 18 pruebas (PR #254, apagado por defecto); medido de extremo a extremo el 21-dic en los dos golden v4 (métricas iguales al baseline, 6 y 4 negativas sin llamar al LLM)</td>
 </tr>
 <tr>
 <td>Agente LangGraph con la herramienta <code>rag_licencias</code> (<code>agente/</code>, <code>evaluacion/correr_agente.py</code>)</td>
@@ -1159,7 +1159,7 @@ commits en el remoto: puede haber trabajo local.</p>
 <tr>
 <td>Casos y datos: baseline 42, 58 y 28; agente 81, 92 y 91 (93 a 96 por verificar)</td>
 <td>Paul</td>
-<td>Hecho, en <code>docs/informe_proyecto_final_BORRADOR.md</code></td>
+<td>Hecho, en <code>docs/informe_proyecto_final.md</code></td>
 </tr>
 <tr>
 <td>Análisis personal de cada caso, informe en la plantilla y PDF</td>
@@ -1211,7 +1211,7 @@ commits en el remoto: puede haber trabajo local.</p>
 <tr>
 <td>Ambiente <code>uv</code>, Qdrant local, <code>ragas</code> 0.4.4</td>
 <td>Todo</td>
-<td>Listo: <code>pytest</code> 282 pasan y 9 omitidas al 20-dic (lista en <code>docs/arquitectura/04_AVANCE_Y_GANTT.md</code>); 2.657 fragmentos</td>
+<td>Listo: <code>pytest</code> 285 pasan y 9 omitidas al 20-dic (lista en <code>docs/arquitectura/04_AVANCE_Y_GANTT.md</code>); 2.657 fragmentos</td>
 </tr>
 <tr>
 <td>DGX de la USFQ por SSH (contenedor <code>g3-ollama-gpu</code>, GPU 3, túnel al puerto 11436)</td>
@@ -1427,4 +1427,13 @@ Viz Tool. <code>evaluacion/correr_agente.py</code> guarda la traza por pregunta 
 <li><strong>PR #227 de Edwin</strong> probado en copia aparte (217 pruebas; 39 de 43 escenarios) e integrado (merge <code>ce779a2</code>); sobre <code>G3</code> integrado, en la DGX: 39 de 43. Falta que Edwin corra en su equipo lo que no pudo (túnel y Docker) si quiere verificarlo por su cuenta.</li>
 <li><strong>Pruebas del agente completo:</strong> <code>docs/PRUEBAS_DEL_AGENTE.md</code> (cinco niveles y límites) y corrida del agente sobre el golden v4 con baseline e híbrido, registrada en <code>results/registro_corridas.csv</code> y en el sitio.</li>
 <li><strong>Pendientes del grupo</strong> (por persona, en el aviso del dom 20 por la tarde): reflexiones en la voz de cada uno, análisis de fallos, informe en la plantilla y PDF, presentación, segundo revisor, aceptar la invitación de Neon, decidir el perfil por defecto, y entrega en D2L (meta lun 21 noche, límite mar 22 23:59).</li>
+</ul>
+<h2>Cierre del lunes 21-dic (mañana)</h2>
+<ul>
+<li><strong>Corridas de extremo a extremo</strong> (<code>docs/COMPARATIVA_V4.md</code>, cuatro variantes seguidas en la DGX para comparar latencia): baseline (Hit@5 0,917 / 0,917 en el 96 y el 60), híbrido (0,931 / 0,938), baseline con el guardrail de coseno encendido (<code>min_score</code> 0,60: métricas idénticas al baseline; 6 y 4 negativas sin llamar al LLM, 0 indebidas) y baseline con embeddings de Cohere (0,972 / 0,979; MRR 0,846 / 0,856; EM igual; latencia 8,2 s frente a 3,2 s en el 96). Conclusión: el guardrail queda apagado por defecto y Cohere no se adopta por defecto; ver el informe, PARTE 3.</li>
+<li><strong>Latencia v4 medida:</strong> el agente tarda 3,2 s por pregunta en el 96 y 3,5 s en el 60; el sobrecosto del agente sobre la recuperación y generación de la primera llamada es de 1,4 a 1,5 s. La latencia depende de la carga de la DGX (el 20-dic las mismas corridas tardaron el doble).</li>
+<li><strong>Informe:</strong> ya no se llama borrador (<code>docs/informe_proyecto_final.md</code>); incluye el stack, el guardrail, la comparativa, el diagnóstico de Edwin y la conclusión del grupo con la percepción de la IA sobre los golden de G1 a G6.</li>
+<li><strong>Tras cada merge a <code>G3</code>:</strong> <code>bash evaluacion/rutina_post_merge.sh &lt;etiqueta&gt;</code> y subida a Neon <code>production</code> (el 21-dic: 66 filas).</li>
+<li><strong>Pendientes:</strong> Edwin (su fila de distribución y sus cuatro bloques de reflexión en el informe; confirmar la presentación y el guion de Ronnie); Nataly (revisión final del informe con las cifras v4 y la comparativa); Ronnie (actualizar su reflexión y su lámina con la comparativa de extremo a extremo: ya no es «próximo paso»); Paul (reescribir su reflexión en su voz, revisar la conclusión del grupo, armar el PDF con <code>armar_informe_PF.py --entrega</code> y entregar en D2L, meta lun 21 hasta las 23:30). Decisión pendiente de medir: un embedding local equivalente a Cohere (<code>bge-m3</code>) de extremo a extremo.</li>
+<li><strong>Guion y banco de preguntas de defensa:</strong> de momento están en <code>docs/presentacion/</code>; el grupo decide si quedan en el repo.</li>
 </ul>

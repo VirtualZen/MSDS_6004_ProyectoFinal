@@ -4,8 +4,10 @@
 <code>results/post_mortem/threshold_coseno/resultados.md</code>.</p>
 <h2>Estado</h2>
 <p><strong>Apagado por defecto</strong> (<code>min_score=None</code>). Las corridas congeladas del 20 de diciembre no lo usan y su salida no cambia
-(no se agrega ninguna clave a la traza). No está medido de extremo a extremo con el agente: lo medido es el efecto del umbral
-como compuerta antes del LLM, reutilizando respuestas ya guardadas del banco de 96.</p>
+(no se agrega ninguna clave a la traza). <strong>Medido de extremo a extremo el 21-dic</strong> con el agente completo y los dos golden v4
+(<code>--min-score 0.60</code> en <code>evaluacion/orquestar_corrida.py</code>; corridas <code>results/corrida_21dic_guardrail060_*</code>; tabla en
+<code>docs/COMPARATIVA_V4.md</code>): Hit@5, MRR, EM y faithfulness idénticos al agente baseline; abstuvo 6 negativas en el 96 y 4 en el 60
+sin llamar al LLM y 0 preguntas con respuesta; sin diferencia de latencia apreciable (3,30 s frente a 3,22 s en el 96).</p>
 <h2>Reglas (en orden)</h2>
 <ol>
 <li><code>fuera_de_dominio</code>: jurisdicción listada en <code>jurisdicciones_fuera</code> (lista vacía por defecto; Northwind tiene clientes de
@@ -70,7 +72,7 @@ Rate ya es 1,000: el guardrail no mejora la métrica principal.</p>
 <ul>
 <li>Solo 24 negativas (cada una mueve 4,2 puntos), mismo dominio, solo MiniLM; el umbral se eligió sobre las mismas 96 preguntas.</li>
 <li>Con el recuperador híbrido el <code>score</code> es una fusión, no el coseno: no usar <code>min_score</code> con él hasta exponer el coseno denso.</li>
-<li>Si se activa dentro del agente, hay que volver a correr los dos golden v4.</li>
+<li>Con qwen2.5:14b la abstención ya es 1,000, así que en las corridas completas no hay margen que ganar; el valor está en generadores que no se abstienen solos (Llama 8B). Si se activa por defecto, hay que volver a correr los dos golden v4.</li>
 </ul>
 <h2>Cómo activarlo</h2>
 <pre><code class="language-python">rag = RagLicencias(pipeline, min_score=0.60)   # solo con recuperador baseline (coseno denso)

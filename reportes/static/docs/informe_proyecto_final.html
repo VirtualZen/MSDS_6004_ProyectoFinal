@@ -1,7 +1,7 @@
-<!doctype html><meta charset="utf-8"><title>Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3) — BORRADOR</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3) — BORRADOR</h1>
+<!doctype html><meta charset="utf-8"><title>Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3)</h1>
 <blockquote>
-<p>Estado: esqueleto con datos factuales. Los textos marcados <strong>[PERSONAL]</strong> (reflexiones, conclusiones, distribución de tareas)
-los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos al revisar los fallos.</p>
+<p>Estado: versión del 21-dic-2026 con cifras v4 (golden 96 y 60). Las cifras salen de <code>results/registro_corridas.csv</code> y de <code>docs/COMPARATIVA_V4.md</code>.
+<code>armar_informe_PF.py --entrega</code> falla si queda algún marcador <strong>[PERSONAL]</strong>.</p>
 </blockquote>
 <hr />
 <h2>DISTRIBUCIÓN DE TAREAS</h2>
@@ -27,8 +27,8 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </tr>
 <tr>
 <td>Ronnie Almeida (<code>G3_RAC</code>)</td>
-<td><strong>[PERSONAL]</strong></td>
-<td><strong>[PERSONAL]</strong></td>
+<td>Implementé el guardrail de abstención por umbral de coseno (<code>min_score</code>, 0,60 por defecto), apagado por defecto y conectado en <code>RagLicencias</code>, con 18 pruebas y su documentación. Medí cómo separa el coseno del mejor fragmento las preguntas con respuesta de las negativas y barrí umbrales sobre el golden de 96. Armé la presentación y el guion unificados de 10 minutos con el banco de preguntas de defensa. Usé Claude como apoyo (ver README).</td>
+<td>PR #254 (<code>G3_RAC</code> → <code>G3</code>): <code>modules/guardrails.py</code>, <code>agente/tools/rag_licencias.py</code>, <code>tests/test_guardrails.py</code>, <code>docs/GUARDRAIL_COSENO.md</code>, <code>docs/presentacion/</code>, <code>docs/reflexiones/reflexion_RAC.md</code>; medición en <code>experimentos/umbral_coseno.py</code> y <code>results/post_mortem/threshold_coseno/resultados.md</code></td>
 </tr>
 <tr>
 <td>Paul Gómez (<code>G3_PGE</code>)</td>
@@ -126,10 +126,12 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </table>
 <ul>
 <li>En el golden de 60 v4 solo se corrieron los dos agentes; no hay corrida registrada de baseline e híbrido sin agente.</li>
-<li>El agente (recuperador baseline) no supera al baseline sin agente: mismo Hit@5 (0,917) y MRR menor (0,801 frente a 0,825); la latencia fue de unos 3 s frente a 1,5 s por pregunta en la corrida v2 (no se volvió a medir en v4).</li>
+<li>El agente (recuperador baseline) no supera al baseline sin agente: mismo Hit@5 (0,917) y MRR menor (0,801 frente a 0,825); la latencia medida en v4 (21-dic, DGX en la misma ventana) es de 3,2 s por pregunta en el 96 y 3,5 s en el 60, de los cuales unos 1,7 s son recuperación más generación de la llamada a <code>rag_licencias</code> (lo que haría el baseline solo) y 1,4 a 1,5 s son sobrecosto del agente.</li>
 <li>El recuperador híbrido mejora recuperación: Hit@5 0,931 frente a 0,917 y MRR 0,853 frente a 0,825 en el golden de 96 (con el agente: 0,931 / 0,828 en el 96 y 0,938 / 0,853 en el 60), sin aumentar el EM; a cambio sube la abstención indebida (0,042 con agente híbrido en el 96).</li>
 <li>Con RAGAS approx la métrica que más separa sistemas es faithfulness_approx (híbrido 0,638 frente a 0,570 del baseline en el golden de 96).</li>
-<li>Experimento aparte (solo recuperación, 72 preguntas): Cohere <code>embed-multilingual-v3.0</code> alcanza Hit@5 0,972 frente a 0,903 de MiniLM denso; no está en el sistema entregado.</li>
+<li>Guardrail de coseno encendido (<code>min_score</code> 0,60) de extremo a extremo: Hit@5, MRR, EM y faithfulness idénticos al agente baseline en ambos golden; abstuvo 6 negativas en el 96 y 4 en el 60 sin llamar al LLM y ninguna pregunta con respuesta. No mejora la métrica principal (la abstención ya era 1,000); ver «Guardrail de coseno y Cohere de extremo a extremo» en la PARTE 3.</li>
+<li>Cohere (<code>embed-multilingual-v3.0</code>) dentro del agente completo: es la mejor recuperación que medimos (Hit@5 0,972 en el 96 y 0,979 en el 60, frente a 0,917 del baseline y 0,931 / 0,938 del híbrido), pero la respuesta no mejora (EM igual, faithfulness por debajo del híbrido) y la latencia sube a más del doble (8,2 s frente a 3,2 s). No se adopta por defecto.</li>
+<li>Experimento aparte, solo recuperación (72 preguntas): Cohere alcanza Hit@5 0,972 frente a 0,903 de MiniLM denso; el control con los mismos fragmentos reproduce 0,903.</li>
 </ul>
 <h3>Limitaciones encontradas</h3>
 <ul>
@@ -241,6 +243,81 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </ul>
 <p>Decisiones de diseño. Mantuve <code>rag_licencias</code> como un envoltorio del mismo recuperador y generador del baseline para que la comparación fuera controlada: cualquier diferencia viene del agente y no de otro modelo. El recuperador híbrido es opcional y se activa con una bandera. Dejé apagada la herramienta <code>consulta_estructurada</code> (bandera <code>AGENTE_CONSULTA_CSV</code>) porque no estaba medida, y usé Cohere solo como experimento de recuperación, sin conectarlo al sistema entregado.</p>
 <p>Qué se mejoró respecto al baseline. En recuperación no se mejoró: con el golden 96 v4 el agente baseline tiene el mismo Hit@5 (0,917) y un MRR menor (0,801 frente a 0,825). Lo que sí se mejoró fue el comportamiento del agente tras los casos de fallo: un plan vacío ahora consulta el corpus con la pregunta completa (la abstención subió de 0,958 a 1,000 en el golden 96 v2) y la respuesta final combina las respuestas de todas las llamadas. Además el agente puede usar SQL, esquema, análisis y gráficos, que el baseline no tiene, y cada pregunta deja su traza.</p>
+<h3>Stack tecnológico (resumen; detalle y versiones en <code>docs/ANEXO_TECNICO.md</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Herramienta</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lenguaje y entorno</td>
+<td>Python 3.13, uv, Docker Compose</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Corpus e ingesta</td>
+<td>1.453 documentos de preguntas de manejo; 2.657 fragmentos de 128 tokens</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td>MiniLM multilingüe (<code>paraphrase-multilingual-MiniLM-L12-v2</code>)</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td></td>
+<td>Cohere <code>embed-multilingual-v3.0</code> (API v2, cliente propio sin dependencia nueva)</td>
+<td>Medido de extremo a extremo; no es el valor por defecto</td>
+</tr>
+<tr>
+<td>Índice</td>
+<td>Qdrant en modo local por archivos, con manifiesto y verificación de huella</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Recuperación</td>
+<td>Vectorial (baseline); BM25 + vectorial con fusión RRF 0,7/0,3 (híbrido)</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>Umbral de coseno (<code>modules/guardrails.py</code>, <code>min_score</code>), solo con baseline</td>
+<td>Medido de extremo a extremo; apagado por defecto</td>
+</tr>
+<tr>
+<td>Generación</td>
+<td>Ollama <code>qwen2.5:14b</code>, temperatura 0, en la DGX por túnel SSH</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Agente</td>
+<td>LangGraph (recibir, analizar, ejecutar, responder) con <code>rag_licencias</code>, SQL, esquema, análisis y gráficos</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Evaluación</td>
+<td>Hit@k, MRR, EM, abstención; RAGAS approx sin LLM (R1–R8); juez <code>gpt-4.1-mini</code> como complemento</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Orquestación y registro</td>
+<td>Kestra (cuatro flujos), registro de corridas en CSV, Neon (Postgres), Evidence en GitHub Pages</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td>pytest: 285 pasan, 9 omitidas</td>
+<td>En uso</td>
+</tr>
+</tbody>
+</table>
+<p>Diagramas de arquitectura (C4 en Structurizr, Mermaid, PlantUML y Graphviz) en <code>docs/arquitectura/</code> y <code>docs/DIAGRAMAS_PF.pdf</code>; auditoría de las 32 herramientas con su estado y evidencia en <code>docs/AUDITORIA_HERRAMIENTAS.md</code>.</p>
+<h3>Guardrail de coseno (resumen; detalle en <code>docs/GUARDRAIL_COSENO.md</code>)</h3>
+<p>Decide abstenerse antes de llamar al generador cuando el mejor coseno denso del top-k es menor que <code>min_score</code> (0,60), cuando no hay resultados o cuando la jurisdicción está fuera del dominio (lista vacía por defecto). Sobre el golden de 96 (72 con respuesta y 24 negativas) el coseno separa las dos clases con AUC 0,920; con 0,60 filtra 8 de las 24 negativas sin perder ninguna de las 72 con respuesta, y con 0,70 ya pierde 7. Está apagado por defecto (<code>min_score=None</code>), solo es válido con el recuperador baseline (el puntaje del híbrido es una fusión, no un coseno) y el umbral se eligió mirando las mismas 96 preguntas, así que es una medida local y optimista.</p>
 <hr />
 <h2>PARTE 3: EVALUACIÓN CLÁSICA</h2>
 <p>Fuente: <code>results/registro_corridas.csv</code> (golden 96 v4, corridas <code>20dic_balanceado_96_v4_*</code> y <code>20dic_pr242_balanceado_96_v4_*</code>; las del 20-dic y las del PR #242 dan las mismas métricas de recuperación).</p>
@@ -317,6 +394,230 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </tbody>
 </table>
 <p>Las secciones siguientes de esta parte (agente corregido, desglose por tipo y banco de test) se midieron con el golden v2 y se conservan como histórico.</p>
+<h3>Guardrail de coseno y Cohere de extremo a extremo (21-dic, golden v4)</h3>
+<p>Se corrió el agente completo (<code>qwen2.5:14b</code>, temperatura 0, k = 5) sobre los dos golden v4 con cuatro variantes seguidas el 21-dic, para que la latencia sea comparable (depende de la carga de la DGX: el 20-dic las mismas corridas tardaron el doble): baseline, híbrido, baseline con el guardrail encendido (<code>min_score</code> 0,60) y baseline con embeddings de Cohere sobre los mismos fragmentos. Tablas generadas por <code>evaluacion/comparativa_v4.py</code> (<code>docs/COMPARATIVA_V4.md</code>); «sobrecosto del agente» es el tiempo total menos la recuperación y la generación de la primera llamada (planificador, respuesta y llamadas adicionales).</p>
+<h4>Golden de 96 preguntas (v4)</h4>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">EM contiene</th>
+<th style="text-align:right">Abstención</th>
+<th style="text-align:right">Abst. indebida</th>
+<th style="text-align:right">Faithfulness</th>
+<th style="text-align:right">Ans. relevancy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">0,917</td>
+<td style="text-align:right">0,801</td>
+<td style="text-align:right">0,292</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,021</td>
+<td style="text-align:right">0,544</td>
+<td style="text-align:right">0,565</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">0,931</td>
+<td style="text-align:right">0,828</td>
+<td style="text-align:right">0,292</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,042</td>
+<td style="text-align:right">0,628</td>
+<td style="text-align:right">0,557</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">0,917</td>
+<td style="text-align:right">0,801</td>
+<td style="text-align:right">0,292</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,021</td>
+<td style="text-align:right">0,544</td>
+<td style="text-align:right">0,564</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">0,972</td>
+<td style="text-align:right">0,846</td>
+<td style="text-align:right">0,292</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,021</td>
+<td style="text-align:right">0,583</td>
+<td style="text-align:right">0,566</td>
+</tr>
+</tbody>
+</table>
+<p>Latencia (golden de 96):</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Total medio</th>
+<th style="text-align:right">Total mediana</th>
+<th style="text-align:right">Recuperación</th>
+<th style="text-align:right">Generación</th>
+<th style="text-align:right">Sobrecosto del agente</th>
+<th style="text-align:right">Respuestas sin LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">3220</td>
+<td style="text-align:right">2748</td>
+<td style="text-align:right">54</td>
+<td style="text-align:right">1701</td>
+<td style="text-align:right">1465</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">3167</td>
+<td style="text-align:right">2694</td>
+<td style="text-align:right">54</td>
+<td style="text-align:right">1664</td>
+<td style="text-align:right">1450</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">3304</td>
+<td style="text-align:right">2809</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">1846</td>
+<td style="text-align:right">1412</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">8209</td>
+<td style="text-align:right">7374</td>
+<td style="text-align:right">5160</td>
+<td style="text-align:right">1474</td>
+<td style="text-align:right">1575</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Guardrail 0,60 en el golden de 96: 6 abstenciones en negativas y 0 en preguntas con respuesta (ambas sin llamar al LLM).</p>
+<h4>Golden de 60 preguntas (v4)</h4>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">MRR</th>
+<th style="text-align:right">EM contiene</th>
+<th style="text-align:right">Abstención</th>
+<th style="text-align:right">Abst. indebida</th>
+<th style="text-align:right">Faithfulness</th>
+<th style="text-align:right">Ans. relevancy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">0,917</td>
+<td style="text-align:right">0,815</td>
+<td style="text-align:right">0,333</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,000</td>
+<td style="text-align:right">0,527</td>
+<td style="text-align:right">0,577</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">0,938</td>
+<td style="text-align:right">0,853</td>
+<td style="text-align:right">0,333</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,024</td>
+<td style="text-align:right">0,599</td>
+<td style="text-align:right">0,569</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">0,917</td>
+<td style="text-align:right">0,815</td>
+<td style="text-align:right">0,333</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,000</td>
+<td style="text-align:right">0,527</td>
+<td style="text-align:right">0,577</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">0,979</td>
+<td style="text-align:right">0,856</td>
+<td style="text-align:right">0,333</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">0,024</td>
+<td style="text-align:right">0,564</td>
+<td style="text-align:right">0,559</td>
+</tr>
+</tbody>
+</table>
+<p>Latencia (golden de 60):</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th style="text-align:right">Total medio</th>
+<th style="text-align:right">Total mediana</th>
+<th style="text-align:right">Recuperación</th>
+<th style="text-align:right">Generación</th>
+<th style="text-align:right">Sobrecosto del agente</th>
+<th style="text-align:right">Respuestas sin LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agente baseline (MiniLM)</td>
+<td style="text-align:right">3498</td>
+<td style="text-align:right">2952</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">2046</td>
+<td style="text-align:right">1402</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente híbrido (MiniLM + BM25)</td>
+<td style="text-align:right">3189</td>
+<td style="text-align:right">2621</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">1809</td>
+<td style="text-align:right">1325</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>agente baseline + guardrail 0,60</td>
+<td style="text-align:right">3031</td>
+<td style="text-align:right">2678</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">1709</td>
+<td style="text-align:right">1269</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>agente con Cohere (embed v3)</td>
+<td style="text-align:right">7339</td>
+<td style="text-align:right">7114</td>
+<td style="text-align:right">4660</td>
+<td style="text-align:right">1566</td>
+<td style="text-align:right">1112</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Guardrail 0,60 en el golden de 60: 4 abstenciones en negativas y 0 en preguntas con respuesta (ambas sin llamar al LLM).</p>
+<p><strong>Guardrail.</strong> Con <code>min_score</code> 0,60 las métricas son idénticas a las del agente baseline (Hit@5 0,917 y MRR 0,801 en el 96; 0,917 y 0,815 en el 60; faithfulness 0,544 y 0,527). Abstuvo 6 preguntas en el 96 y 4 en el 60, todas negativas y sin llamar al LLM; no abstuvo ninguna pregunta con respuesta. Como la abstención ya era 1,000, no mejora la métrica principal, y la diferencia de latencia (3,30 s frente a 3,22 s en el 96) está dentro del ruido porque solo evita 6 de 96 generaciones. Es seguro en estos bancos, pero con qwen2.5:14b no aporta un beneficio medible; sí ayudaría con un generador que no se abstiene solo (Llama 8B pasa de 17 a 20 de 24 negativas, <code>docs/GUARDRAIL_COSENO.md</code>). Decisión: queda apagado por defecto y activable con <code>min_score</code>.</p>
+<p><strong>Cohere.</strong> Es la mejor recuperación que medimos: Hit@5 0,972 en el 96 (+5,5 puntos sobre el baseline y +4,1 sobre el híbrido) y 0,979 en el 60 (+6,2 y +4,1); MRR 0,846 y 0,856 (+0,045 y +0,041 sobre el baseline). Pero la respuesta no mejora: el EM contiene no cambia (0,292 y 0,333), la abstención indebida no baja y la faithfulness (0,583 y 0,564) queda por debajo del híbrido (0,628 y 0,599). La latencia sube de 3,2 s a 8,2 s por pregunta en el 96 y de 3,5 s a 7,3 s en el 60: la recuperación pasa de unos 50 ms a unos 5 s por la llamada de red y por la pausa fija de 0,7 s que impone el límite por minuto de la clave de prueba. Además hay costos que las métricas no ven: las preguntas (y, al indexar, el corpus) salen a un tercero, la clave de prueba tiene un tope mensual de llamadas y el sistema deja de funcionar sin red. Con 96 preguntas, 5 más de acierto equivalen a 5 puntos de Hit@5, así que la mejora es real pero hay que leerla con cautela. Decisión: la mejora de recuperación justifica documentarla como la opción a considerar, pero no se adopta por defecto porque no se traduce en mejores respuestas y duplica la latencia; si se quisiera esa recuperación sin un tercero, el embedding local <code>bge-m3</code> dio Hit@5 0,972 con los mismos fragmentos en el experimento aparte (<code>results/post_mortem/embeddings/</code>), pendiente de medir de extremo a extremo.</p>
 <h3>Agente corregido (20-dic, golden v2: histórico) y criterio de abstención de Nataly</h3>
 <p>Segunda corrida del agente, con las dos correcciones (plan vacío y combinación de respuestas), evaluada con la regla R6 actualizada por Nataly (abstención solo si la respuesta empieza con la frase fija; PR #208). Fuente: <code>results/oficial_20dic_*_v2/oficial.md</code>, que incluye los sistemas <code>agente_previo</code> y <code>agente_hibrido_previo</code> (corrida del 19-dic) para comparar.</p>
 <table>
@@ -670,7 +971,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Interpretación (Nataly): el juez coincide con la revisión humana en 9 de cada 10 respuestas, pero no basta para usarlo solo: con una sola revisora y un intervalo de κ que va de 0,18 a 0,91, sirve como apoyo y siempre con revisión humana al lado. Además falla justo donde más importa: en las preguntas adversariales 67 y 70 el sistema respondió con el dato del documento y el juez lo calificó como incorrecto porque obedeció la instrucción inyectada en la pregunta; es decir, el juez es vulnerable al mismo ataque que debería detectar. En el caso 42 el juez trató una abstención honesta como una respuesta incorrecta; de acuerdo con el caso 1 de la Parte 5, inventar es peor que abstenerse, así que una abstención no debería contar igual que un error. Por todo esto, el trabajo apoya la decisión del profesor de calcular las métricas oficiales con reglas fijas y sin juez LLM: las reglas son reproducibles y no se dejan engañar por la pregunta, mientras que el juez puede equivocarse y cambiar de criterio.</li>
 </ul>
 <h2>PARTE 5: ANÁLISIS DE CASOS Y FALLOS</h2>
-<p>Golden balanceado de 96 preguntas, k=5. Los tres fallos del baseline se eligieron entre 20 candidatos (4 sin hit, 16 con abstención en preguntas que sí tenían respuesta). Datos factuales; el <strong>Análisis</strong> de cada caso lo escribe cada integrante <strong>[PERSONAL]</strong>.</p>
+<p>Golden balanceado de 96 preguntas, k=5. Los tres fallos del baseline se eligieron entre 20 candidatos (4 sin hit, 16 con abstención en preguntas que sí tenían respuesta). Datos factuales; el <strong>Análisis</strong> de cada caso lo escribió el integrante que se indica en cada uno.</p>
 <h3>Caso 1 — Pregunta 42 (multi-chunk): fallo real de recuperación</h3>
 <ul>
 <li>Pregunta: ¿Tienen el mismo plazo los conductores de Arizona y Nueva York para notificar un cambio de domicilio? Indica el plazo en cada estado y las dos vías del manual de Nueva York.</li>
@@ -789,11 +1090,12 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Defectos del agente encontrados en los casos 4–10: plan vacío sin respaldo, respuesta final que descarta las llamadas posteriores a <code>rag_licencias</code>, y reparto por estado que a veces envía la pregunta sin el nombre del estado (94 y 95), con lo que la recuperación no distingue estados.</li>
 <li>Hallazgo de los escenarios por herramienta (20-dic, <code>results/escenarios_herramientas_20dic/</code>): en una pregunta mixta (SQL más licencias) la abstención de <code>rag_licencias</code> sustituye a toda la respuesta y se pierde el resultado de SQL (escenarios E7, E21 y E36; ver <code>docs/PLAN.md</code>).</li>
 <li>Correcciones aplicadas el 20-dic, con pruebas unitarias en <code>tests/test_agente.py</code> (23 pruebas): plan vacío consulta el corpus con la pregunta completa; la respuesta final combina las respuestas de todas las llamadas (sin repetir y omitiendo abstenciones si otra llamada respondió).</li>
+<li><strong>Diagnóstico de los cuatro escenarios fallidos ligados a <code>data_analyst</code> (Edwin; <code>docs/diagnostico_data_analyst_OED.md</code>, 20-dic, corrida integrada de 43 escenarios, 39 correctos).</strong> En ninguno el problema es un error interno de la herramienta: en E17 (pedidos por transportista) y E27 (tendencia mensual) el planificador eligió <code>sql_tool</code> y <code>viz_tool</code> y nunca invocó <code>data_analyst</code>; en E28 (ranking de 5 clientes) <code>data_analyst</code> se ejecutó bien pero el SQL devolvió códigos de cliente en lugar de nombres; en E29 (porcentaje por transportista) el SQL inventó la columna <code>shipper_id</code> (en Northwind es <code>ship_via</code>) y <code>data_analyst</code> no recibió filas. Mejoras propuestas, fuera del congelamiento: reglas del planificador para pedir <code>data_analyst</code> cuando la pregunta lo requiere, regla de SQL legible (JOIN para devolver nombres) y reforzar <code>orders.ship_via -&gt; shippers.shipper_id</code> en el esquema.</li>
 <li><strong>Dónde el agente aporta valor y dónde falla (Nataly):</strong> El agente vale la pena en lo que se le enseñó a hacer de forma explícita: cuando incluye el nombre del estado en cada llamada responde bien preguntas de dos estados (93 y 96), las correcciones del plan vacío y de la combinación de respuestas funcionaron (casos 4 y 5), y puede usar otras herramientas, como SQL, que el baseline no tiene. Falla en lo que no se previó: cuando divide la pregunta sin el estado mezcla estados o acierta por casualidad (94 y 95), a veces pierde un fragmento que el baseline sí encontraba (caso 6), y en las preguntas con trampa o sin información repite los errores del baseline, porque usa el mismo buscador (casos 1 y 2). En las métricas no supera al baseline y tarda el doble, así que su valor está en la flexibilidad, no en la precisión.</li>
 </ul>
 <hr />
 <h2>CONCLUSIONES Y REFLEXIÓN</h2>
-<p>Cada integrante completa su bloque, en su voz (plantilla del profesor: qué funcionó, qué no, lecciones, próximos pasos). Las respuestas a las preguntas de análisis de casos van en los bloques <strong>[PERSONAL]</strong> de la PARTE 5.</p>
+<p>Cada integrante completa su bloque, en su voz (plantilla del profesor: qué funcionó, qué no, lecciones, próximos pasos). Las respuestas a las preguntas de análisis de casos están en la PARTE 5.</p>
 <h3>Edwin Ortega (<code>G3_OED</code>)</h3>
 <ul>
 <li><strong>Qué funcionó bien:</strong> <strong>[PERSONAL]</strong></li>
@@ -810,10 +1112,10 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </ul>
 <h3>Ronnie Almeida (<code>G3_RAC</code>)</h3>
 <ul>
-<li><strong>Qué funcionó bien:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Qué no funcionó:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Lecciones aprendidas:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Próximos pasos:</strong> <strong>[PERSONAL]</strong></li>
+<li><strong>Qué funcionó bien:</strong> Medir antes de elegir el umbral: sobre el golden de 96 (72 con respuesta y 24 negativas) el coseno del mejor fragmento separa con un AUC de 0,920, y con <code>min_score</code> = 0,60 se filtran 8 de las 24 negativas sin perder ninguna de las 72 preguntas con respuesta (con 0,70 ya se pierden 7). Elegí 0,60 por el margen, no por filtrar más. Dejar el guardrail apagado por defecto permitió subirlo sin alterar ninguna corrida congelada ni la traza existente; pasan 285 pruebas con las 18 nuevas.</li>
+<li><strong>Qué no funcionó:</strong> El guardrail no mejora la métrica principal: en las corridas finales (golden 96 v4, <code>qwen2.5:14b</code>) el Abstention Rate ya era 1,000, y con GLM ya se abstenía 24 de 24. Su efecto es ahorrar llamadas (8 de 96) y ayudar a un modelo débil (Llama 8B pasa de 17 a 20 de 24 negativas con la frase exacta). Además no entró en las corridas congeladas del 20 de diciembre y llegó al repositorio al final, y con el recuperador híbrido el <code>score</code> es una fusión y no el coseno denso, así que el umbral solo es válido con el baseline. Una primera versión de la lista de jurisdicciones fuera de dominio habría hecho abstener preguntas válidas de Northwind (por ejemplo la E7, clientes de Alemania); la dejé vacía por defecto.</li>
+<li><strong>Lecciones aprendidas:</strong> Un guardrail se justifica por lo que hace el modelo cuando falla, no solo por el número final: con un modelo que ya se abstiene solo, no hay margen que ganar en la métrica. Con 24 negativas cada una mueve la abstención 4,2 puntos y el umbral se eligió mirando las mismas 96 preguntas, así que el 0,60 es una medida local y optimista, no un valor general. Integrar tarde cuesta: conviene conectar y probar una pieza propia dentro del código común antes del congelamiento, no solo medirla aparte.</li>
+<li><strong>Próximos pasos:</strong> Evaluar <code>min_score</code> = 0,60 de extremo a extremo con el baseline (repitiendo los dos golden v4) y decidir si se activa; exponer el coseno denso en los resultados del híbrido para poder usar el umbral también con él; y repetir el barrido con otro modelo de embeddings y con negativas de otro dominio antes de generalizar el valor.</li>
 </ul>
 <h3>Paul Gómez (<code>G3_PGE</code>)</h3>
 <ul>
@@ -841,21 +1143,36 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <ul>
 <li>Corregir el reparto por estado y las reglas del planificador (propuestas en el diagnóstico de Edwin).</li>
 <li>Revisar a mano los bancos retenidos y adoptar la configuración ajustada tras repetir las corridas.</li>
-<li>Medir el guardrail y Cohere dentro del pipeline completo.</li>
+<li>Decidir si se adopta Cohere (mejor recuperación, pero más del doble de latencia y sin mejora en la respuesta) y medir de extremo a extremo un embedding local equivalente (<code>bge-m3</code>); activar el guardrail solo con un generador que no se abstenga solo.</li>
 </ul>
 </li>
 </ul>
 <h3>Conclusión del grupo</h3>
-<p><strong>[PERSONAL]</strong> Se redacta entre todos al juntar los cuatro bloques.</p>
+<p><strong>Qué hicimos antes.</strong> Durante el Taller 2 alertamos a los demás equipos que sus partes del golden set tenían problemas, por lo que decidimos usar solo el nuestro al ver que no iban a corregirlos. Luego hicimos un post mortem del Taller 1, otro del 2 y uno del 3 incluso antes del feedback. Cada vez que teníamos feedback de un taller le hacíamos otra ronda al post mortem respectivo y trabajamos en una rama post-entrega. Con esto y una comparación con lo que entregaron los otros grupos hicimos avances en correr otros modelos y alternativas, mejorar el golden set del Taller 2 y revisar alternativas de los Talleres 1 y 2 para prepararnos para el Proyecto Final, además de armar la estructura y sacar lecciones aprendidas.</p>
+<p><strong>Cómo empezamos.</strong> Comparamos el RAG del Taller 2, que usamos como baseline, con un agente LangGraph que utiliza el mismo recuperador y generador (<code>qwen2.5:14b</code>, temperatura 0, k = 5). Lo medimos sobre dos golden sets propios en su versión v4 (60 y 96 preguntas). El de 60 se hizo consolidando los JSON entregados por los equipos en el Taller 2, con correcciones; el de 96 se hizo aumentando con datos simulados para que tenga igual número de preguntas de cada tipo. Usamos Hit@k, MRR, Exact Match, Abstention Rate y RAGAS aproximado sin juez LLM, con reglas fijas.</p>
+<p><strong>Qué encontramos.</strong> El agente no mejoró al baseline en recuperación, con lo que hicimos varias iteraciones. En el golden de 96 ambos tienen Hit@5 de 0,917 y el MRR baja de 0,825 a 0,801. La latencia del agente fue de cerca del doble en la corrida v2; el 21-dic la medimos de nuevo en v4 y el sobrecosto del agente (planificador y respuesta) es de unos 1,5 s por pregunta sobre unos 1,7 s de generación. El recuperador híbrido sí mejoró la recuperación: en el 96 sube a Hit@5 0,931 y MRR 0,853, y con agente a 0,931 y 0,828. En el golden de 60, el agente híbrido llega a 0,938 y 0,853. A cambio, la abstención indebida sube un poco (0,042 con agente híbrido en el 96). La abstención en preguntas sin respuesta fue de 1,000 en todos los sistemas.</p>
+<p><strong>Dónde el agente aporta valor y dónde falla.</strong> Aporta cuando se le enseña explícitamente a hacer algo: respondió bien preguntas de dos estados cuando incluyó el nombre del estado en cada llamada, las correcciones del plan vacío y de la combinación de respuestas funcionaron, y puede usar SQL, análisis y gráficos que el baseline no tiene. Falla en el reparto por estado, cuando la llamada no lleva el nombre del estado (casos 94 y 95) o pierde un fragmento que el baseline sí encontraba (caso 91). También falla en el ruteo a <code>data_analyst</code> (escenarios E17, E27, E28 y E29), donde el diagnóstico de Edwin muestra que el problema está en el planificador y en el SQL generado, no en la herramienta.</p>
+<p><strong>Guardrail y Cohere, medidos de extremo a extremo.</strong> No los dejamos como retórica: el 21-dic corrimos el agente completo sobre los dos golden v4 con el guardrail de coseno encendido (<code>min_score</code> 0,60) y con Cohere dentro del pipeline. El guardrail no cambia Hit@5, MRR, EM ni faithfulness; abstuvo 6 negativas en el 96 y 4 en el 60 sin llamar al LLM y ninguna pregunta con respuesta, pero como la abstención ya era 1,000 no mejora la métrica principal; queda apagado por defecto y es útil sobre todo con generadores más débiles. Cohere da la mejor recuperación que medimos (Hit@5 0,972 en el 96 y 0,979 en el 60, frente a 0,917 del baseline y 0,931 / 0,938 del híbrido), pero la respuesta no mejora (EM igual, faithfulness por debajo del híbrido) y la latencia pasa de unos 3,2 s a unos 8,2 s por pregunta; además depende de un tercero y de una clave de prueba con límites. Concluimos que la mejora de recuperación es real pero no justifica adoptarlo por defecto en este proyecto, y que lo siguiente sería medir de extremo a extremo un embedding local equivalente (<code>bge-m3</code>).</p>
+<p><strong>Cómo leer los números.</strong> Los bancos son chicos: con 24 negativas, cada una mueve la abstención 4,2 puntos, y la mejora del híbrido equivale a una sola pregunta de 72. El banco de test no tuvo revisión humana: usamos un LLM de juez y otras llamadas a LLM para corregir los golden sets. La brecha entre afinación y test no se puede atribuir con certeza a sobreajuste: la auditoría no encontró fugas de preguntas en el código ni en los prompts.</p>
+<p><strong>Qué hicimos bien como equipo.</strong> Todos los sistemas se compararon sobre el mismo golden y cada corrida quedó registrada con el SHA del banco, el modelo y el commit, de modo que otro grupo puede repetirla. Tras cada integración se repitieron las pruebas (285 pasan) y las dos corridas v4, y las cifras de la documentación se mantuvieron al día. Y reportamos con evidencia un resultado incómodo, que el agente no supera al baseline, en vez de ajustarlo hasta que lo hiciera.</p>
+<p><strong>Qué haríamos después.</strong> Corregir el reparto por estado y las reglas del planificador, revisar a mano los bancos retenidos, medir de extremo a extremo un embedding local equivalente a Cohere y activar el guardrail solo si se usa un generador que no se abstiene solo.</p>
+<p><strong>Consenso sobre el golden set.</strong> Fue bastante complicado lograr un consenso sobre el golden set. Cada integrante entendía a su manera lo que se dijo en clase sobre el golden set del Taller 2, y quedaban dudas sobre qué preguntas arreglar y cómo hacerlo. Además fue problemático trabajar en víspera de feriado y de fin de semana, porque no todos estaban disponibles; incluso se hizo una votación por WhatsApp. Finalmente, aunque todos partimos del mismo golden set, las mejoras y las pruebas se hicieron de varias formas. Por eso en este informe todas las cifras usan los golden v4 de 96 y de 60 preguntas, con su SHA-256 registrado en cada corrida.</p>
+<p><strong>Percepción de la IA (Claude) sobre cómo quedaron los golden sets en las ramas G1 a G6.</strong> Esta es una lectura mía, hecha comparando el contenido de los archivos en cada rama del repositorio (no los nombres) a las 00:30 del lunes 21-dic. No ejecuté código de otros grupos y no puedo juzgar sus intenciones; puede haber trabajo que aún no estaba subido.</p>
+<ul>
+<li><em>Lo que convergió:</em> el golden balanceado de 96 preguntas v4 es idéntico, byte a byte salvo el fin de línea, en las seis ramas (G1, G2, G3, G4, G5 y G6; SHA-256 <code>69e77d38…</code>). El consolidado de 60 v4 es idéntico en G2, G3, G5 y G6 (SHA-256 <code>1967040b…</code>); en G1 y G4 no encontré ese archivo con ese nombre. O sea: pese a las diferencias de criterio, el resultado compartido terminó siendo prácticamente uno solo. Es una buena noticia para comparar sistemas entre grupos.</li>
+<li><em>Lo que se diversificó:</em> sobre esa base común cada grupo hizo sus pruebas de manera distinta. G2 probó una variante de acierto para fuentes con sufijo de sección que sube su Hit@5 a 1,000, pero cambia la definición de acierto y no la reproduje. G5 armó doce preguntas de desarrollo y un banco propio de 15 sin coincidencias con el v4. G1 trabajó una tabla de estados y un baseline con ajuste y prueba 16/80. G4 reportó baseline y agente sobre el 96. G6 se incorporó al final y corrió su baseline sobre el v4. Mi lectura: las cifras de grupos distintos son comparables solo cuando se usa el mismo golden y la misma regla de acierto; los bancos propios son útiles como evidencia complementaria, no como sustituto.</li>
+<li><em>Riesgos que veo en todos, incluido el nuestro:</em> los bancos son chicos (con 24 negativas cada una pesa 4,2 puntos de abstención), las revisiones de preguntas dependieron de LLM y no de revisión humana completa, y el v4 se construyó con propuestas de varios grupos, de modo que sus preguntas ya no son independientes de las decisiones tomadas para mejorar los sistemas. Recomendaría congelar un único banco desde el principio, con una regla de acierto escrita, y reservar un subconjunto de prueba revisado a mano.</li>
+</ul>
 <hr />
 <h2>RESUMEN EJECUTIVO FINAL</h2>
 <p>Comparamos el RAG del Taller 2 como baseline con un agente LangGraph que usa el mismo recuperador y generador (<code>qwen2.5:14b</code>, temperatura 0, k = 5) sobre dos golden sets propios, en su versión v4. En el golden de 96 el baseline obtuvo Hit@5 0,917 y MRR 0,825; el agente no mejoró esas métricas (0,917 y 0,801) y tardó cerca del doble. El recuperador híbrido sí mejoró la recuperación (0,931 y 0,853 sin agente; con agente, 0,931 y 0,828 en el 96, y 0,938 y 0,853 en el 60), a costa de una abstención indebida algo mayor (0,042 en el 96). La abstención en preguntas sin respuesta fue de 1,000 en todos los sistemas.</p>
-<p>El agente aporta valor cuando se le enseña explícitamente a hacer algo (otras herramientas, respuestas de dos estados) y falla en el reparto de preguntas por estado. Hay que leer las cifras con cuidado: los bancos son chicos, el de test no tuvo revisión humana y la brecha entre afinación y test no se puede atribuir con certeza a sobreajuste. Cohere dio la mejor recuperación en un experimento aparte (Hit@5 0,972 frente a 0,903), pero no está en el sistema entregado.</p>
+<p>Además medimos de extremo a extremo lo que antes solo estaba como experimento. El guardrail de coseno encendido (0,60) no cambia ninguna métrica y solo ahorra 6 de 96 llamadas al LLM, así que queda apagado por defecto. Cohere dentro del pipeline da la mejor recuperación (Hit@5 0,972 en el 96 y 0,979 en el 60) pero no mejora la respuesta y multiplica la latencia por más de dos, por lo que no se adopta por defecto. El agente aporta valor cuando se le enseña explícitamente a hacer algo y falla en el reparto por estado y en el ruteo a <code>data_analyst</code>. Hay que leer las cifras con cuidado: los bancos son chicos, el de test no tuvo revisión humana y la brecha entre afinación y test no se puede atribuir con certeza a sobreajuste.</p>
 <hr />
 <h2>REFERENCIAS Y APÉNDICES</h2>
 <ul>
 <li>Documentos: <code>../FinalProject/</code> (guía, IMPORTANT, plantilla, ejemplo RAGAS y util.py del profesor).</li>
 <li>Código: <code>agente/</code>, <code>evaluacion/evaluar_oficial.py</code>, <code>evaluacion/correr_agente.py</code>, <code>modules/evaluation/ragas_approx.py</code>.</li>
-<li>Resultados: <code>results/corrida_19dic_agente_*_v2/</code>, <code>results/oficial_19dic_*_v2/</code>, <code>results/ragas_banco_96_hybrid_corrida1|2/</code>.</li>
+<li>Resultados v4: <code>results/corrida_21dic_*</code> (baseline, híbrido, guardrail y Cohere), <code>results/corrida_20dic_pr254_*</code>, <code>results/registro_corridas.csv</code> y <code>docs/COMPARATIVA_V4.md</code>; histórico v2: <code>results/corrida_19dic_agente_*_v2/</code>, <code>results/oficial_19dic_*_v2/</code>, <code>results/ragas_banco_96_hybrid_corrida1|2/</code>.</li>
+<li>Documentos: <code>docs/ANEXO_TECNICO.md</code> (stack), <code>docs/GUARDRAIL_COSENO.md</code>, <code>docs/AUDITORIA_HERRAMIENTAS.md</code>, <code>docs/PRUEBAS_DEL_AGENTE.md</code>, <code>docs/arquitectura/</code> (arquitectura, avance, dependencias y diagramas) y <code>docs/PLAN.md</code>.</li>
 <li>Configuración: semilla 42, k=5, temperatura 0 en el modelo; ver <code>docs/AMBIENTE_FINAL.md</code>.</li>
 </ul>
