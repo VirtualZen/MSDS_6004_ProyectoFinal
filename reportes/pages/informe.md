@@ -4,7 +4,7 @@ title: Informe
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 21-12-2026 13:27. Informe completo: [informe](/docs/Informe_ProyectoFinal_Grupo3.html). Entregables fijos en el tag `Entrega-ProyectoFinal-G3` de GitHub: [informe en PDF](https://github.com/Borreguin/USFQ_Workshop2026/blob/Entrega-ProyectoFinal-G3/_Soluciones/Grupo3/ProyectoFinal/docs/Informe_ProyectoFinal_Grupo3.pdf) · [presentación en PDF](https://github.com/Borreguin/USFQ_Workshop2026/blob/Entrega-ProyectoFinal-G3/_Soluciones/Grupo3/ProyectoFinal/docs/presentacion/Presentacion_Final_Grupo3.pdf) · [reflexiones](https://github.com/Borreguin/USFQ_Workshop2026/tree/Entrega-ProyectoFinal-G3/_Soluciones/Grupo3/ProyectoFinal/docs/reflexiones).
+Generado el 21-12-2026 15:51. Informe completo: [informe](/docs/Informe_ProyectoFinal_Grupo3.html). Entregables fijos en el tag `Entrega-ProyectoFinal-G3` de GitHub: [informe en PDF](https://github.com/Borreguin/USFQ_Workshop2026/blob/Entrega-ProyectoFinal-G3/_Soluciones/Grupo3/ProyectoFinal/docs/Informe_ProyectoFinal_Grupo3.pdf) · [presentación en PDF](https://github.com/Borreguin/USFQ_Workshop2026/blob/Entrega-ProyectoFinal-G3/_Soluciones/Grupo3/ProyectoFinal/docs/presentacion/Presentacion_Final_Grupo3.pdf) · [reflexiones](https://github.com/Borreguin/USFQ_Workshop2026/tree/Entrega-ProyectoFinal-G3/_Soluciones/Grupo3/ProyectoFinal/docs/reflexiones).
 
 Los marcadores **[PERSONAL]** son análisis, reflexiones y conclusiones que escribe cada integrante en su voz; la IA no los redacta.
 

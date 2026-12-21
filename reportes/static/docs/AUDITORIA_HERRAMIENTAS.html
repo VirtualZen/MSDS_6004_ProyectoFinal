@@ -83,7 +83,7 @@
 <td>Orquesta las corridas y los escenarios</td>
 <td><code>orquestacion/flows/corrida_completa.yml</code>, <code>orquestacion/docker-compose.yml</code></td>
 <td>(se valida con corridas reales)</td>
-<td>results/kestra/, 4 flujos SUCCESS</td>
+<td>results/kestra/, 4 flujos SUCCESS; corrida post-entrega del 21-dic con las ocho corridas v4 (SUCCESS, 1 h 33 min) y Kestra alterno en la DGX</td>
 </tr>
 <tr>
 <td>Neon (Postgres)</td>
@@ -91,7 +91,7 @@
 <td>Base compartida del registro de corridas</td>
 <td><code>reportes/etl/cargar_registro_neon.py</code></td>
 <td>test_registro_corridas.py</td>
-<td>66 filas en production tras las corridas del 21-dic; production se actualiza tras cada tanda de corridas</td>
+<td>75 filas en production tras la corrida post-entrega del 21-dic (66 de la entrega + 9 de Kestra); production se actualiza tras cada tanda de corridas</td>
 </tr>
 <tr>
 <td>Evidence + GitHub Pages</td>

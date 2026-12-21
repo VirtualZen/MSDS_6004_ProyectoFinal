@@ -68,10 +68,10 @@ EVIDENCIA_EXTRA = {
 
 EVIDENCIAS = [
     ("kestra_flujos.jpg", "Kestra: flujos del proyecto", "Namespace `proyectofinal`: corrida_agente, corrida_completa, escenarios_herramientas y panel_corridas (los demás son tutoriales de Kestra)."),
-    ("kestra_ejecuciones.jpg", "Kestra: ejecuciones", "Captura del 21-dic: las cinco ejecuciones de Kestra son del 19 y 20 de diciembre (las dos fallidas de corrida_agente son intentos previos). Las corridas v4 del 21-dic se lanzaron con `evaluacion/rutina_post_merge.sh`, no desde Kestra, por eso no hay ejecuciones nuevas."),
-    ("kestra_gantt_corrida_completa.jpg", "Kestra: Gantt de corrida_completa", "Ejecución exitosa de 19 min 15 s (tarea de las cuatro corridas)."),
+    ("kestra_ejecuciones.jpg", "Kestra: ejecuciones", "Captura del 21-dic (tarde), corrida post-entrega: `corrida_completa` (ocho corridas v4, 1 h 33 min), una repetición de `corrida_agente` (11 min 44 s) y la prueba previa de 3 preguntas, las tres en SUCCESS. Las corridas v4 de la entrega (21-dic, madrugada) se habían lanzado con `evaluacion/rutina_post_merge.sh`, sin pasar por Kestra; desde esta corrida todas pasan por Kestra."),
+    ("kestra_gantt_corrida_completa.jpg", "Kestra: Gantt de corrida_completa", "Ejecución post-entrega del 21-dic: una tarea (`corridas_v4`) con las ocho corridas v4, 1 h 33 min, SUCCESS."),
     ("neon_ramas.jpg", "Neon: ramas del proyecto", "Captura del 21-dic. Proyecto USFQ-MSDS: rama `production` (por defecto) y una rama por integrante (`g3-nco`, `g3-oed`, `g3-pge`, `g3-rac`). Cada quien carga el registro en su propia rama."),
-    ("neon_registro_sql.jpg", "Neon: consulta sobre registro_corridas (rama production)", "`select count(*)` sobre `public.registro_corridas` en la rama `production` (captura del 21-dic): 66 filas y 36 corridas distintas, igual que las 66 filas de `results/registro_corridas.csv`."),
+    ("neon_registro_sql.jpg", "Neon: consulta sobre registro_corridas (rama production)", "`select count(*)` sobre `public.registro_corridas` en la rama `production` (captura del 21-dic, tras la corrida post-entrega): 75 filas y 45 corridas distintas, igual que las 75 filas de `results/registro_corridas.csv` (66 de la entrega más 9 de Kestra)."),
 ]
 
 
