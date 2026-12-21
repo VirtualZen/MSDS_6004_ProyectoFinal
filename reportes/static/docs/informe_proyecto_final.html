@@ -1119,33 +1119,29 @@
 </ul>
 <h3>Paul Gómez (<code>G3_PGE</code>)</h3>
 <ul>
+<li><strong>Cómo empezamos:</strong> comparamos el RAG del Taller 2, que usamos como baseline, con un agente LangGraph que utiliza el mismo recuperador y generador (<code>qwen2.5:14b</code>, temperatura 0, k = 5). Lo medimos sobre dos golden sets propios en su versión v4 (60 y 96 preguntas): el de 60 se hizo consolidando los JSON entregados por los equipos en el Taller 2, con correcciones; el de 96 se hizo aumentando con datos simulados para que tenga igual número de preguntas de cada tipo. Usamos Hit@k, MRR, Exact Match, Abstention Rate y RAGAS aproximado sin juez LLM, con reglas fijas.</li>
 <li><strong>Qué funcionó bien:</strong>
 <ul>
-<li>Todo quedó reproducible y registrado: cada corrida está en <code>results/registro_corridas.csv</code> con el SHA del golden, el modelo y el commit.</li>
-<li>Medir todos los sistemas sobre el mismo golden y repetir las dos corridas v4 tras cada merge evitó que las cifras se desfasaran de la documentación.</li>
-<li>Documentación, diagramas, Neon, Kestra y GitHub Pages se mantuvieron al día con una rutina (<code>evaluacion/rutina_post_merge.sh</code>).</li>
+<li>Lo que hicimos antes del Proyecto Final. Durante el Taller 2 alertamos a los demás equipos que sus partes del golden set tenían problemas y, al ver que no iban a corregirlos, decidimos usar solo el nuestro. Luego hicimos un post mortem del Taller 1, otro del 2 y uno del 3, incluso antes del feedback; cada vez que llegaba el feedback de un taller le hacíamos otra ronda al post mortem respectivo, en una rama post-entrega. Con eso y una comparación con lo que entregaron los otros grupos avanzamos en correr otros modelos y alternativas, mejorar el golden set del Taller 2, revisar alternativas de los Talleres 1 y 2 para prepararnos para el Proyecto Final, armar la estructura y sacar lecciones aprendidas.</li>
+<li>Todos los sistemas se compararon sobre el mismo golden y cada corrida quedó registrada con el SHA del banco, el modelo y el commit, de modo que otro grupo puede repetirla. Tras cada integración se repitieron las pruebas (285 pasan) y las dos corridas v4, y las cifras de la documentación se mantuvieron al día.</li>
+<li>Reportamos con evidencia un resultado incómodo, que el agente no supera al baseline, en vez de ajustarlo hasta que lo hiciera. Y no dejamos el guardrail y Cohere como retórica: los medimos de extremo a extremo (21-dic).</li>
 </ul>
 </li>
 <li><strong>Qué no funcionó:</strong>
 <ul>
-<li>El agente no mejoró al baseline en recuperación (Hit@5 0,917 en ambos; MRR 0,801 frente a 0,825) y tarda cerca del doble.</li>
-<li>Defectos del agente que quedaron sin corregir: reparto por estado sin el nombre del estado (casos 94 y 95) y ruteo a <code>data_analyst</code> (E17, E27, E28, E29).</li>
-<li>Los golden sets se modificaron por separado en cada grupo y costó converger al v4; la sincronización de ramas y Windows también quitó tiempo.</li>
+<li>El agente no mejoró al baseline en recuperación, con lo que hicimos varias iteraciones. En el golden de 96 ambos tienen Hit@5 de 0,917 y el MRR baja de 0,825 a 0,801. La latencia del agente es de unos 3,2 s por pregunta, con un sobrecosto de 1,4 a 1,5 s sobre la recuperación y la generación (medido en v4).</li>
+<li>El recuperador híbrido sí mejoró la recuperación: en el 96 sube a Hit@5 0,931 y MRR 0,853, y con agente a 0,931 y 0,828; en el golden de 60, el agente híbrido llega a 0,938 y 0,853. A cambio, la abstención indebida sube un poco (0,042 con agente híbrido en el 96). La abstención en preguntas sin respuesta fue de 1,000 en todos los sistemas.</li>
+<li>El agente falla en el reparto por estado, cuando la llamada no lleva el nombre del estado (casos 94 y 95) o pierde un fragmento que el baseline sí encontraba (caso 91), y en el ruteo a <code>data_analyst</code> (escenarios E17, E27, E28 y E29), donde el diagnóstico de Edwin muestra que el problema está en el planificador y en el SQL generado, no en la herramienta.</li>
+<li>El guardrail de coseno encendido no cambió ninguna métrica y Cohere, que da la mejor recuperación (Hit@5 0,972 y 0,979), no mejoró la respuesta y pasó la latencia de 3,2 s a 8,2 s; ninguno se adopta por defecto.</li>
 </ul>
 </li>
 <li><strong>Lecciones aprendidas:</strong>
 <ul>
-<li>La forma de medir pesa tanto como el sistema: un banco chico engaña (la mejora del híbrido es una sola pregunta de 72), Hit@k castiga respuestas correctas con otra fuente y el juez LLM también se equivoca.</li>
-<li>Un agente aporta valor en lo que se le enseña de forma explícita, no por tener más herramientas.</li>
+<li>El agente aporta valor cuando se le enseña explícitamente a hacer algo: respondió bien preguntas de dos estados cuando incluyó el nombre del estado en cada llamada, las correcciones del plan vacío y de la combinación de respuestas funcionaron, y puede usar SQL, análisis y gráficos que el baseline no tiene.</li>
+<li>Hay que leer los números con cuidado: los bancos son chicos, con 24 negativas cada una mueve la abstención 4,2 puntos, y la mejora del híbrido equivale a una sola pregunta de 72. El banco de test no tuvo revisión humana, usamos un LLM de juez y otras llamadas a LLM para corregir los golden sets. La brecha entre afinación y test no se puede atribuir con certeza a sobreajuste: la auditoría no encontró fugas de preguntas en el código ni en los prompts.</li>
 </ul>
 </li>
-<li><strong>Próximos pasos:</strong>
-<ul>
-<li>Corregir el reparto por estado y las reglas del planificador (propuestas en el diagnóstico de Edwin).</li>
-<li>Revisar a mano los bancos retenidos y adoptar la configuración ajustada tras repetir las corridas.</li>
-<li>Decidir si se adopta Cohere (mejor recuperación, pero más del doble de latencia y sin mejora en la respuesta) y medir de extremo a extremo un embedding local equivalente (<code>bge-m3</code>); activar el guardrail solo con un generador que no se abstenga solo.</li>
-</ul>
-</li>
+<li><strong>Próximos pasos:</strong> corregir el reparto por estado y las reglas del planificador, revisar a mano los bancos retenidos, medir de extremo a extremo un embedding local equivalente a Cohere (<code>bge-m3</code>) y activar el guardrail solo si se usa un generador que no se abstiene solo.</li>
 </ul>
 <h3>Conclusión del grupo</h3>
 <p><strong>Qué hicimos antes.</strong> Durante el Taller 2 alertamos a los demás equipos que sus partes del golden set tenían problemas, por lo que decidimos usar solo el nuestro al ver que no iban a corregirlos. Luego hicimos un post mortem del Taller 1, otro del 2 y uno del 3 incluso antes del feedback. Cada vez que teníamos feedback de un taller le hacíamos otra ronda al post mortem respectivo y trabajamos en una rama post-entrega. Con esto y una comparación con lo que entregaron los otros grupos hicimos avances en correr otros modelos y alternativas, mejorar el golden set del Taller 2 y revisar alternativas de los Talleres 1 y 2 para prepararnos para el Proyecto Final, además de armar la estructura y sacar lecciones aprendidas.</p>

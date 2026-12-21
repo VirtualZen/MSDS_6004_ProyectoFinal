@@ -4,7 +4,7 @@ title: Estado y pendientes
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 21-12-2026 01:33 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
+Generado el 21-12-2026 01:57 desde `docs/PLAN.md` y git. Si cambia el plan o las ramas, se regenera con cada corrida.
 
 ## Pendientes por integrante
 
@@ -41,10 +41,10 @@ Generado el 21-12-2026 01:33 desde `docs/PLAN.md` y git. Si cambia el plan o las
 
 | Rama | Detrás de `G3` | Adelante de `G3` | Último commit |
 |---|---:|---:|---|
-| `G3_OED` | 31 | 0 | 20-12 20:08 Grupo3 [PF - Edwin]: diagnostico E17/E27/E28/E29, respaldo PDF sin P |
-| `G3_NCO` | 23 | 0 | 20-12 21:39 Grupo3 [PF Rol 3 - Evaluación]: dónde el agente aporta valor y dónde |
-| `G3_RAC` | 5 | 0 | 20-12 23:53 Informe: fila de distribución y reflexión de Ronnie |
-| `G3_PGE` | 0 | 0 | 21-12 01:25 Merge pull request #264 from Borreguin/G3_PGE |
+| `G3_OED` | 33 | 0 | 20-12 20:08 Grupo3 [PF - Edwin]: diagnostico E17/E27/E28/E29, respaldo PDF sin P |
+| `G3_NCO` | 25 | 0 | 20-12 21:39 Grupo3 [PF Rol 3 - Evaluación]: dónde el agente aporta valor y dónde |
+| `G3_RAC` | 7 | 0 | 20-12 23:53 Informe: fila de distribución y reflexión de Ronnie |
+| `G3_PGE` | 0 | 0 | 21-12 01:33 Merge pull request #266 from Borreguin/G3_PGE |
 
 «Detrás de `G3`» cuenta los commits de `G3` que la rama no tiene; una rama sin commits propios y muy detrás no tiene avance visible en el remoto.
 
