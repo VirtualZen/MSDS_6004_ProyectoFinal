@@ -233,8 +233,15 @@
 <td>Pruebas</td>
 <td>pytest; pytest-mock (declarado, sin uso)</td>
 <td>9.2.0 (lock)</td>
-<td><code>tests/</code>: <strong>264 pasan, 9 omitidas</strong> (20/12/2026): unitarias, integración del grafo LangGraph con modelo y n8n simulados (<code>test_trazabilidad_agente.py</code>), cobertura de la orquestación (<code>test_cobertura_arquitectura.py</code>), Cohere simulado y auditoría de herramientas; más 43 escenarios en vivo y las corridas v4 (<code>docs/PRUEBAS_DEL_AGENTE.md</code>)</td>
+<td><code>tests/</code>: <strong>282 pasan, 9 omitidas</strong> (20/12/2026): unitarias, integración del grafo LangGraph con modelo y n8n simulados (<code>test_trazabilidad_agente.py</code>), cobertura de la orquestación (<code>test_cobertura_arquitectura.py</code>), Cohere simulado y auditoría de herramientas; más 43 escenarios en vivo y las corridas v4 (<code>docs/PRUEBAS_DEL_AGENTE.md</code>)</td>
 <td>En uso; rutina tras cada merge a <code>G3</code>: <code>evaluacion/rutina_post_merge.sh</code></td>
+</tr>
+<tr>
+<td>Guardrail de abstención</td>
+<td><code>modules/guardrails.py</code> (solo biblioteca estándar) conectado en <code>agente/tools/rag_licencias.py</code> con <code>min_score</code></td>
+<td>n/a</td>
+<td>Umbral de coseno denso (0,60 por defecto); <strong>apagado</strong> (<code>min_score=None</code>): ninguna corrida lo usa; válido solo con el recuperador baseline. 18 pruebas; ver <code>docs/GUARDRAIL_COSENO.md</code></td>
+<td></td>
 </tr>
 <tr>
 <td>Auditoría y trazabilidad</td>

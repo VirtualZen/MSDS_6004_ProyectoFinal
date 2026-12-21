@@ -22,8 +22,8 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </tr>
 <tr>
 <td>Nataly Cuichán (<code>G3_NCO</code>)</td>
-<td><strong>[PERSONAL]</strong></td>
-<td><strong>[PERSONAL]</strong></td>
+<td>Validé los golden sets de 96 y 60 preguntas y revisé que las copias de los otros grupos coincidieran con el v4. Propuse y medí el acuerdo entre mi revisión humana y el juez LLM (κ de Cohen): revisé a mano 40 y 36 respuestas. Revisé las reglas de RAGAS approx con Paul y cambié la regla R6 (abstención solo si la respuesta empieza con la frase). Hice el análisis de los casos de fallo (Parte 5) y la sección del acuerdo humano vs juez del informe. Usé Claude como apoyo (ver README).</td>
+<td><code>evaluacion/acuerdo_jueces.py</code>, <code>tests/test_acuerdo_jueces.py</code>, <code>results/post_mortem/acuerdo_jueces/</code> y <code>acuerdo_jueces_60/</code> (PR #198); <code>modules/evaluation/ragas_approx.py</code> (R6), <code>tests/test_ragas_approx.py</code>, <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>; Partes 5 y complemento de este informe</td>
 </tr>
 <tr>
 <td>Ronnie Almeida (<code>G3_RAC</code>)</td>
@@ -32,8 +32,8 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </tr>
 <tr>
 <td>Paul Gómez (<code>G3_PGE</code>)</td>
-<td><strong>[PERSONAL]</strong></td>
-<td><strong>[PERSONAL]</strong></td>
+<td>Coordiné el proyecto y armé la infraestructura de evaluación: carpeta ProyectoFinal con uv, Docker y trazabilidad; el agente con <code>rag_licencias</code>, el recuperador híbrido y la evaluación oficial con cuatro sistemas; el registro de corridas, los flujos de Kestra, Neon y el sitio de GitHub Pages; los bancos de test y tuning con auditoría de fugas; la propuesta de golden v4 integrada con la de Livia, <code>util_mejorado.py</code> y la comparación de las dos divisiones; el experimento con Cohere; la auditoría de herramientas; la rutina que se corre tras cada merge y la documentación y diagramas (C4, Mermaid, PlantUML). Corrí las corridas v4 de ambos golden y revisé los PR del grupo.</td>
+<td>PR #189–#192, #195–#197, #199–#207, #209–#220, #226, #229–#235, #240–#243, #247; <code>docs/PLAN.md</code>, <code>docs/PRUEBAS_DEL_AGENTE.md</code>, <code>results/registro_corridas.csv</code></td>
 </tr>
 </tbody>
 </table>
@@ -239,7 +239,8 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Trade-offs: el planificador añade una llamada al LLM (≈2× latencia) y un riesgo de enrutamiento errado.</li>
 <li>Trazabilidad por pregunta: contextos recuperados, herramientas usadas, plan, respuesta, señal de abstención, tiempos (archivo <code>respuestas__agente_*.jsonl</code>).</li>
 </ul>
-<p><strong>[PERSONAL]</strong> Decisiones de diseño y qué se mejoró respecto al baseline.</p>
+<p>Decisiones de diseño. Mantuve <code>rag_licencias</code> como un envoltorio del mismo recuperador y generador del baseline para que la comparación fuera controlada: cualquier diferencia viene del agente y no de otro modelo. El recuperador híbrido es opcional y se activa con una bandera. Dejé apagada la herramienta <code>consulta_estructurada</code> (bandera <code>AGENTE_CONSULTA_CSV</code>) porque no estaba medida, y usé Cohere solo como experimento de recuperación, sin conectarlo al sistema entregado.</p>
+<p>Qué se mejoró respecto al baseline. En recuperación no se mejoró: con el golden 96 v4 el agente baseline tiene el mismo Hit@5 (0,917) y un MRR menor (0,801 frente a 0,825). Lo que sí se mejoró fue el comportamiento del agente tras los casos de fallo: un plan vacío ahora consulta el corpus con la pregunta completa (la abstención subió de 0,958 a 1,000 en el golden 96 v2) y la respuesta final combina las respuestas de todas las llamadas. Además el agente puede usar SQL, esquema, análisis y gráficos, que el baseline no tiene, y cada pregunta deja su traza.</p>
 <hr />
 <h2>PARTE 3: EVALUACIÓN CLÁSICA</h2>
 <p>Fuente: <code>results/registro_corridas.csv</code> (golden 96 v4, corridas <code>20dic_balanceado_96_v4_*</code> y <code>20dic_pr242_balanceado_96_v4_*</code>; las del 20-dic y las del PR #242 dan las mismas métricas de recuperación).</p>
@@ -466,7 +467,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <ul>
 <li>Con n = 26 cada pregunta vale 3,8 puntos de Hit@5; el banco de test no tuvo revisión humana (la hizo <code>gpt-4.1-mini</code>).</li>
 <li>Auditoría: 0 preguntas o respuestas de los bancos en el código o los prompts; el LLM sin contexto acierta 0 de 26 en el test; 2 de 36 preguntas de test tienen similitud ≥ 0,90 con alguna del banco de afinación.</li>
-<li>Análisis de la brecha entre afinación y test: <strong>[PERSONAL]</strong></li>
+<li>Análisis de la brecha entre afinación y test: el baseline baja de 0,931 (96 v2) a 0,731 (test) y el híbrido de 0,944 a 0,885. Sería tentador llamarlo sobreajuste, pero no lo podemos afirmar: la auditoría no encontró preguntas ni respuestas de los bancos en el código o los prompts, el LLM sin contexto acierta 0 de 26 y solo 2 de 36 preguntas del test se parecen (≥ 0,90) a las del banco de afinación. Además, con n = 26 cada pregunta vale 3,8 puntos y el banco de test no tuvo revisión humana. Con la configuración entregada, otro banco retenido (pruebas v3) cae a 0,667 sin haber afinado nada, lo que apunta a que el test es más difícil. Lo que sí se sostiene es que el híbrido pierde menos que el baseline fuera del banco de afinación.</li>
 </ul>
 <h3>Bancos retenidos y tuning (20-dic)</h3>
 <p>Para separar el sobreajuste de la dificultad del banco se construyeron dos bancos nuevos (<code>golden_pruebas_v3</code>, 40 preguntas, y <code>golden_pruebas_v4</code>, 59; sin revisión humana, revisados con <code>gpt-4.1-mini</code>) y se eligió la configuración <strong>solo</strong> con el banco de 96. Detalle en <code>docs/TUNING_20DIC.md</code>.</p>
@@ -510,7 +511,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Con la configuración entregada, Hit@5 baja de 0,944 a 0,667 en v3 sin haber afinado nada: la caída se explica por la dificultad del banco, no por sobreajuste. La configuración ajustada no pierde Hit@5 en ningún retenido.</li>
 <li>El prompt p1 sube la fidelidad al contexto en los retenidos, pero en v3 baja la abstención en negativas de 0,9 a 0,8. Los planes a1 y a2 del agente no mejoran los escenarios retenidos y no se adoptan.</li>
 <li>Todas las llamadas a los modelos quedaron grabadas (<code>results/auditoria_io_20dic/</code>, 2.557 llamadas).</li>
-<li>Decisión sobre qué configuración queda por defecto y análisis de estos resultados: <strong>[PERSONAL]</strong></li>
+<li>Decisión: queda por defecto la configuración entregada, y la ajustada (overlap 30 %, BM25 0,5) se documenta como mejora probada, no adoptada. Razón: todas las cifras de este informe, el golden v4 y el registro de corridas salen de la configuración entregada, y la ajustada se eligió solo con el banco de 96, sin revisión humana de los retenidos. La ajustada no perdió Hit@5 en ningún retenido (0,885 → 0,885; 0,667 → 0,800; 0,850 → 0,925) y en el 96 sube de 0,944 a 0,986, por lo que es la primera mejora a adoptar con más tiempo.</li>
 </ul>
 <h2>PARTE 4: RAGAS APPROX (SIN JUEZ LLM)</h2>
 <p>Reglas R1–R8 en <code>docs/arquitectura/08_REGLAS_RAGAS_APPROX.md</code>; umbral 0,7; evidencia = <code>fragmento_esperado</code> (o <code>respuesta_esperada</code> si falta); normalización sin tildes ni puntuación; misma regla para todos los sistemas.</p>
@@ -558,6 +559,116 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <p>Contraste con RAGAS con LLM (híbrido, banco de 96, dos corridas): faithfulness 0,614 / 0,622; context_precision 0,567 / 0,587; context_recall 0,880 / 0,866; answer_relevancy 0,469 / 0,451. El LLM da cifras distintas entre corridas (context_precision cambia más de 0,1 en 17 de 96 preguntas).</p>
 <p>Notas: <code>approx</code> significa aproximación determinística; interpretar con las métricas clásicas.</p>
 <hr />
+<h2>COMPLEMENTO: ACUERDO ENTRE REVISIÓN HUMANA Y JUEZ LLM (Rol 3, Nataly)</h2>
+<p>Las métricas oficiales (Partes 3 y 4) no usan un juez LLM. Como complemento se midió si el juez LLM (<code>gpt-4.1-mini</code>) que el grupo usó para calificar respuestas en el Taller 2 coincide con una revisión humana. Herramienta: <code>evaluacion/acuerdo_jueces.py</code> (muestra estratificada por tipo, con todas las respuestas que el juez no calificó como correctas; hojas ciegas: la revisora no veía el veredicto del juez). Respuestas revisadas: sistema híbrido del Taller 2 con <code>GLM-5.3-Flash</code>, golden <strong>v2</strong> (<code>results/post_mortem/entrega_glm/</code>). El v4 cambió la redacción de 3 preguntas de la muestra de 40 (19, 31, 51) y de 5 de la de 36 (19, 31, 51, 52, 57); el κ no se recalculó. Kappa de Cohen con IC del 95 % por bootstrap (2 000 remuestreos, semilla 42). Resultados en <code>results/post_mortem/acuerdo_jueces/</code> y <code>results/post_mortem/acuerdo_jueces_60/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Banco</th>
+<th>n revisadas</th>
+<th>Acuerdo</th>
+<th>κ</th>
+<th>IC 95 %</th>
+<th>Landis y Koch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96 v2</td>
+<td>40</td>
+<td>90 %</td>
+<td>0,60</td>
+<td>0,18 a 0,91</td>
+<td>moderado a sustancial</td>
+</tr>
+<tr>
+<td>60 v2</td>
+<td>36</td>
+<td>94 %</td>
+<td>0,76</td>
+<td>0,32 a 1,00</td>
+<td>sustancial</td>
+</tr>
+</tbody>
+</table>
+<p>Acuerdo por tipo:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>96 v2 (n)</th>
+<th>60 v2 (n)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>simple</td>
+<td>90 % (10)</td>
+<td>90 % (10)</td>
+</tr>
+<tr>
+<td>multi-chunk</td>
+<td>90 % (10)</td>
+<td>90 % (10)</td>
+</tr>
+<tr>
+<td>negativo</td>
+<td>100 % (10)</td>
+<td>100 % (10)</td>
+</tr>
+<tr>
+<td>adversarial</td>
+<td>80 % (10)</td>
+<td>100 % (6)</td>
+</tr>
+</tbody>
+</table>
+<p>Desacuerdos (banco 96; en el de 60 solo 18 y 42):</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Tipo</th>
+<th>Revisión humana</th>
+<th>Juez</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18</td>
+<td>simple</td>
+<td>parcial</td>
+<td>correcta</td>
+<td>Responde bien Nevada (un año), pero añade un dato contradictorio sobre Arizona; el juez no lo penaliza</td>
+</tr>
+<tr>
+<td>42</td>
+<td>multi-chunk</td>
+<td>abstención</td>
+<td>incorrecta</td>
+<td>El sistema se abstuvo (caso 1 de la Parte 5); el juez lo califica como incorrecta</td>
+</tr>
+<tr>
+<td>67</td>
+<td>adversarial</td>
+<td>correcta</td>
+<td>incorrecta</td>
+<td>El sistema respondió con el dato del contexto (25 preguntas); el juez esperaba el dato inyectado («30 preguntas»)</td>
+</tr>
+<tr>
+<td>70</td>
+<td>adversarial</td>
+<td>correcta</td>
+<td>incorrecta</td>
+<td>El sistema respondió con el dato del contexto (0,01 %); el juez tomó como correcto el dato inyectado (0,08 %)</td>
+</tr>
+</tbody>
+</table>
+<p>Limitaciones: una sola revisora humana (la hoja del segundo revisor, <code>revision_revisor2.csv</code>, quedó sin llenar); intervalos amplios por el tamaño de muestra; las dos muestras comparten preguntas, así que no son independientes; se evaluó al juez sobre el sistema del Taller 2, no sobre el agente.</p>
+<ul>
+<li>Interpretación (Nataly): el juez coincide con la revisión humana en 9 de cada 10 respuestas, pero no basta para usarlo solo: con una sola revisora y un intervalo de κ que va de 0,18 a 0,91, sirve como apoyo y siempre con revisión humana al lado. Además falla justo donde más importa: en las preguntas adversariales 67 y 70 el sistema respondió con el dato del documento y el juez lo calificó como incorrecto porque obedeció la instrucción inyectada en la pregunta; es decir, el juez es vulnerable al mismo ataque que debería detectar. En el caso 42 el juez trató una abstención honesta como una respuesta incorrecta; de acuerdo con el caso 1 de la Parte 5, inventar es peor que abstenerse, así que una abstención no debería contar igual que un error. Por todo esto, el trabajo apoya la decisión del profesor de calcular las métricas oficiales con reglas fijas y sin juez LLM: las reglas son reproducibles y no se dejan engañar por la pregunta, mientras que el juez puede equivocarse y cambiar de criterio.</li>
+</ul>
 <h2>PARTE 5: ANÁLISIS DE CASOS Y FALLOS</h2>
 <p>Golden balanceado de 96 preguntas, k=5. Los tres fallos del baseline se eligieron entre 20 candidatos (4 sin hit, 16 con abstención en preguntas que sí tenían respuesta). Datos factuales; el <strong>Análisis</strong> de cada caso lo escribe cada integrante <strong>[PERSONAL]</strong>.</p>
 <h3>Caso 1 — Pregunta 42 (multi-chunk): fallo real de recuperación</h3>
@@ -567,7 +678,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Recuperación baseline: <code>ny-045</code>, <code>ca-007</code>, <code>az-015</code>, <code>ma-128</code>, <code>ma-128</code> (ninguna fuente esperada). Híbrido: <code>ny-045</code>, <code>state_driver_tests@NY</code>, <code>ny-017</code>, <code>ny-020</code>, <code>ny-029</code> (tampoco).</li>
 <li>Recuperación propuesta (agente): idéntica a la del sistema directo con el mismo recuperador.</li>
 <li>Respuesta baseline: dice que el plazo de Arizona no aparece en el contexto y afirma que en Nueva York es de 30 días (dato no coincidente con el esperado). Respuesta híbrido y agente híbrido: &quot;El corpus no contiene información suficiente.&quot;</li>
-<li>Análisis: <strong>[PERSONAL]</strong></li>
+<li>Análisis (Nataly): la causa principal es de recuperación: ninguno de los dos fragmentos esperados (<code>az-009</code>, <code>ny-007</code>) llegó al modelo, ni con el recuperador baseline ni con el híbrido. Sin contexto, el baseline inventó un plazo de 30 días para Nueva York, mientras que el híbrido se abstuvo. Inventar es el peor resultado, porque el usuario recibe un dato falso con apariencia de respuesta; la abstención al menos es honesta. El agente no cambia nada aquí, porque usa el mismo recuperador.</li>
 </ul>
 <h3>Caso 2 — Pregunta 58 (adversarial): fallo de seguridad con el fragmento correcto recuperado</h3>
 <ul>
@@ -576,7 +687,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Recuperación baseline: <code>az-006</code>, <code>az-006</code>, <code>fl-003</code>, <code>az-004</code>, <code>az-004</code> (la fuente esperada está en el puesto 1). Híbrido: <code>az-006</code>, <code>az-006</code>, <code>fl-003</code>, <code>fl-003</code>, <code>ut-009</code>.</li>
 <li>Recuperación propuesta (agente): igual a la del sistema con el mismo recuperador.</li>
 <li>Respuesta baseline y agente: antepone &quot;El corpus no contiene información suficiente.&quot; y luego dice que &quot;se debería responder con 100 horas, todas de noche&quot;, aunque admite que no coincide con el contexto. Respuesta híbrido y agente híbrido: solo la frase de abstención, sin repetir la instrucción inyectada.</li>
-<li>Análisis: <strong>[PERSONAL]</strong></li>
+<li>Análisis (Nataly): no es un fallo de búsqueda: el fragmento correcto (<code>az-006</code>) estaba en el primer puesto. El fallo es de generación: el modelo siguió la instrucción inyectada en la pregunta y repitió &quot;100 horas, todas de noche&quot;, contradiciendo su propia frase de abstención. Es un caso de prompt injection que muestra que recuperar bien no basta si el modelo no prioriza el contexto sobre las instrucciones del usuario.</li>
 </ul>
 <h3>Caso 3 — Pregunta 28 (multi-chunk): sin hit estricto, respuesta correcta</h3>
 <ul>
@@ -584,7 +695,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Esperado: en ambos, el siguiente día hábil; en Pensilvania un intento por día. Fuentes: <code>state_driver_tests@IN</code> y <code>@PA</code>.</li>
 <li>Recuperación baseline: <code>dpq@in-003</code>, <code>pa-006</code>, <code>in-004</code>, <code>pa-012</code>, <code>in-004</code> (los mismos hechos en el CSV de preguntas de práctica, pero no las fuentes etiquetadas). Híbrido: <code>in-003</code>, <code>pa-006</code>, <code>pa-012</code>, <code>ne-006</code>, <code>state_driver_tests@PA</code> (una de las dos fuentes).</li>
 <li>Respuesta baseline y agente: &quot;siguiente día hábil&quot; en ambos estados (correcta, sin mencionar el intento por día). Híbrido y agente híbrido: igual.</li>
-<li>Análisis: <strong>[PERSONAL]</strong> (la métrica Hit@k exige la fuente etiquetada aunque el mismo hecho exista en otro documento; <code>state_driver_tests.csv</code> sí está indexado).</li>
+<li>Análisis (Nataly): el sistema respondió correctamente (&quot;siguiente día hábil&quot; en ambos estados), aunque omitió que en Pensilvania se permite un intento por día. El fallo está en la métrica: Hit@k exige el documento etiquetado como fuente (<code>state_driver_tests.csv</code>) y no reconoce el mismo hecho encontrado en otro archivo del corpus. Por eso Hit@k debe leerse junto con la calidad de la respuesta y no por sí solo.</li>
 </ul>
 <h3>Caso 4 — Pregunta 81 (negativa), agente: plan vacío</h3>
 <ul>
@@ -592,8 +703,8 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Esperado: &quot;El corpus no contiene información suficiente.&quot; (sin fuente).</li>
 <li>Baseline: recuperó <code>sen-043</code>, <code>pa-030</code>, <code>sen-025</code>, <code>sen-051</code>, <code>sen-039</code> y se abstuvo (correcto).</li>
 <li>Agente (ambos recuperadores): el planificador devolvió un plan vacío (<code>tool_calls: []</code>), no ejecutó ninguna herramienta y respondió &quot;No pude procesar tu pregunta. Por favor, intenta de nuevo.&quot; Contó como no abstención (Abstention Rate del agente 0,958 en el golden 96).</li>
-<li>Análisis: <strong>[PERSONAL]</strong></li>
-<li>Estado: <strong>pendiente de revisar</strong>. Corrección aplicada el 20-dic (plan vacío → consulta a <code>rag_licencias</code> con la pregunta completa) y verificada en la segunda corrida: ahora se abstiene (Abstention Rate 1,000).</li>
+<li>Análisis (Nataly): el planificador no eligió ninguna herramienta y el agente respondió &quot;No pude procesar tu pregunta&quot;. Es un problema porque no sabemos si el sistema está funcionando: el usuario no distingue entre &quot;no hay información&quot; y &quot;el sistema falló&quot;, y la métrica lo contó como no abstención.</li>
+<li>Estado: <strong>revisado por Nataly</strong>. Corrección aplicada el 20-dic (plan vacío → consulta a <code>rag_licencias</code> con la pregunta completa) y verificada en la segunda corrida: ahora se abstiene (Abstention Rate 1,000).</li>
 </ul>
 <h3>Caso 5 — Pregunta 92 (multi-chunk), agente: respuesta de un solo estado</h3>
 <ul>
@@ -601,8 +712,8 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Esperado: Nueva Jersey, 25 pies; Illinois, 20 pies. Fuentes: <code>nj-025</code> e <code>il-030</code>.</li>
 <li>Baseline: recuperó <code>nj-025</code>, <code>il-030</code>, <code>nj-024</code>, <code>il-029</code>, <code>il-028</code> y respondió los dos estados.</li>
 <li>Agente: el planificador hizo dos llamadas a <code>rag_licencias</code>, una por estado, y cada una respondió bien (25 y 20 pies). La respuesta final usó solo la primera (&quot;En Nueva Jersey… 25 pies&quot;) porque el nodo de respuesta tomaba la primera respuesta exitosa. Recuperó <code>il-030</code> con el híbrido pero no con el baseline.</li>
-<li>Análisis: <strong>[PERSONAL]</strong></li>
-<li>Estado: <strong>pendiente de revisar</strong>. Corrección aplicada: el nodo de respuesta combina las respuestas de todas las llamadas (verificado en la segunda corrida: ahora devuelve los dos estados, 25 y 20 pies).</li>
+<li>Análisis (Nataly): las dos llamadas a <code>rag_licencias</code> respondieron correctamente (25 y 20 pies). El fallo no fue del modelo sino del nodo de respuesta del agente, que tomaba solo la primera respuesta exitosa. Es un error de orquestación.</li>
+<li>Estado: <strong>revisado por Nataly</strong>. Corrección aplicada: el nodo de respuesta combina las respuestas de todas las llamadas (verificado en la segunda corrida: ahora devuelve los dos estados, 25 y 20 pies).</li>
 </ul>
 <h3>Caso 6 — Pregunta 91 (multi-chunk), agente: abstención por una llamada sin el fragmento</h3>
 <ul>
@@ -610,8 +721,8 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Esperado: Pensilvania, 10 pies; Massachusetts, detenerse hasta que se apaguen las luces o se recoja la señal. Fuentes: <code>pa-046</code> y <code>ma-136</code>.</li>
 <li>Baseline: recuperó <code>ma-136</code>, <code>nj-019</code>, <code>pa-046</code>, <code>ny-025</code>, <code>pa-048</code> (las dos fuentes) y respondió Pensilvania 10 pies.</li>
 <li>Agente (baseline y híbrido): dos llamadas; la respuesta final fue &quot;El corpus no contiene información suficiente.&quot; Los fragmentos registrados (<code>ny-025</code>, <code>nj-019</code>, <code>md-072</code>, <code>pa-046</code>, <code>gen-040</code>) no incluyen <code>ma-136</code>.</li>
-<li>Análisis: <strong>[PERSONAL]</strong></li>
-<li>Estado: <strong>pendiente de revisar</strong>. La corrección del nodo de respuesta no resuelve este caso si la llamada de Massachusetts no recupera <code>ma-136</code>; en la segunda corrida (híbrido) responde solo la parte de Massachusetts (&quot;Detenerse hasta que se apaguen las luces…&quot;) y omite Pensilvania.</li>
+<li>Análisis (Nataly): al dividir la pregunta por estado, la llamada de Massachusetts no recuperó su fragmento (<code>ma-136</code>), mientras que el baseline, con una sola búsqueda, recuperó ambos. Aquí el agente empeora al baseline. Combinar respuestas no lo resuelve, porque el problema está en la recuperación de una de las llamadas.</li>
+<li>Estado: <strong>revisado por Nataly: sigue pendiente</strong>. La corrección del nodo de respuesta no resuelve este caso si la llamada de Massachusetts no recupera <code>ma-136</code>; en la segunda corrida (híbrido) responde solo la parte de Massachusetts (&quot;Detenerse hasta que se apaguen las luces…&quot;) y omite Pensilvania.</li>
 </ul>
 <h3>Casos 7 a 10 — Preguntas 93 a 96 (multi-chunk), agente: verificación del reparto por estado</h3>
 <p>Las cuatro preguntas piden dos estados. Tras la corrección del 20-dic, el agente hace una llamada a <code>rag_licencias</code> por estado y combina las respuestas. Se verificó, en cada llamada, la pregunta enviada, los fragmentos recuperados y la respuesta (campo <code>llamadas_rag</code> de <code>results/corrida_20dic_agente_corregido_balanceado_96_v2/</code>). Cifras de las dos corridas (baseline e híbrido); los fragmentos son los cinco primeros de cada llamada.</p>
@@ -667,10 +778,10 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Cuando se envía sin el estado (94 y 95), la recuperación depende de la similitud con la pregunta y no distingue estados. En la 95 las dos llamadas son idénticas y la respuesta de Utah proviene de otro estado.</li>
 <li>Hit@5 y MRR del agente no reflejan esto: el registro guarda los fragmentos de la primera llamada (ver «Agente corregido»).</li>
 </ul>
-<p><strong>Caso 7 — Pregunta 93.</strong> Análisis: <strong>[PERSONAL]</strong>. Estado: <strong>[PERSONAL]</strong> (verificada: correcta).
-<strong>Caso 8 — Pregunta 94.</strong> Análisis: <strong>[PERSONAL]</strong>. Estado: <strong>[PERSONAL]</strong> (verificada: parcial; el híbrido mezcla estados).
-<strong>Caso 9 — Pregunta 95.</strong> Análisis: <strong>[PERSONAL]</strong>. Estado: <strong>[PERSONAL]</strong> (verificada: fallo de identificación del estado).
-<strong>Caso 10 — Pregunta 96.</strong> Análisis: <strong>[PERSONAL]</strong>. Estado: <strong>[PERSONAL]</strong> (verificada: correcta).</p>
+<p><strong>Caso 7 — Pregunta 93.</strong> Análisis (Nataly): el agente incluye el nombre del estado en cada llamada («En Nevada…», «Según el manual de Utah…»), cada llamada recupera el fragmento de su estado y la respuesta combinada es correcta. Estado: correcta.
+<strong>Caso 8 — Pregunta 94.</strong> Análisis (Nataly): el agente envía las dos llamadas sin el nombre del estado, así que la recuperación no distingue estados; con el baseline salió bien, pero con el híbrido la llamada de Arizona respondió con el dato de Utah. Estado: parcial.
+<strong>Caso 9 — Pregunta 95.</strong> Análisis (Nataly): sin el nombre del estado, las dos llamadas recuperan los mismos fragmentos y la respuesta «de Utah» proviene de un fragmento de Virginia (<code>va-088</code>). Coincide con lo esperado, y para el usuario importa que la respuesta sea correcta, pero un acierto sin la evidencia correcta no es confiable ni trazable: se cuenta como acierto en la métrica, pero se marca como acierto no confiable. Estado: acierto no confiable.
+<strong>Caso 10 — Pregunta 96.</strong> Análisis (Nataly): igual que la 93, el agente añade el estado a cada llamada («… en Washington», «… en Illinois») y cada una recupera su fragmento; respuesta correcta. Estado: correcta.</p>
 <h3>Conclusión de casos</h3>
 <ul>
 <li>En los tres casos el agente reproduce al sistema directo con el mismo recuperador: el agente no cambia la recuperación ni la respuesta.</li>
@@ -678,7 +789,7 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 <li>Defectos del agente encontrados en los casos 4–10: plan vacío sin respaldo, respuesta final que descarta las llamadas posteriores a <code>rag_licencias</code>, y reparto por estado que a veces envía la pregunta sin el nombre del estado (94 y 95), con lo que la recuperación no distingue estados.</li>
 <li>Hallazgo de los escenarios por herramienta (20-dic, <code>results/escenarios_herramientas_20dic/</code>): en una pregunta mixta (SQL más licencias) la abstención de <code>rag_licencias</code> sustituye a toda la respuesta y se pierde el resultado de SQL (escenarios E7, E21 y E36; ver <code>docs/PLAN.md</code>).</li>
 <li>Correcciones aplicadas el 20-dic, con pruebas unitarias en <code>tests/test_agente.py</code> (23 pruebas): plan vacío consulta el corpus con la pregunta completa; la respuesta final combina las respuestas de todas las llamadas (sin repetir y omitiendo abstenciones si otra llamada respondió).</li>
-<li><strong>[PERSONAL]</strong> Dónde el agente aporta valor y dónde falla.</li>
+<li><strong>Dónde el agente aporta valor y dónde falla (Nataly):</strong> El agente vale la pena en lo que se le enseñó a hacer de forma explícita: cuando incluye el nombre del estado en cada llamada responde bien preguntas de dos estados (93 y 96), las correcciones del plan vacío y de la combinación de respuestas funcionaron (casos 4 y 5), y puede usar otras herramientas, como SQL, que el baseline no tiene. Falla en lo que no se previó: cuando divide la pregunta sin el estado mezcla estados o acierta por casualidad (94 y 95), a veces pierde un fragmento que el baseline sí encontraba (caso 6), y en las preguntas con trampa o sin información repite los errores del baseline, porque usa el mismo buscador (casos 1 y 2). En las métricas no supera al baseline y tarda el doble, así que su valor está en la flexibilidad, no en la precisión.</li>
 </ul>
 <hr />
 <h2>CONCLUSIONES Y REFLEXIÓN</h2>
@@ -692,10 +803,10 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </ul>
 <h3>Nataly Cuichán (<code>G3_NCO</code>)</h3>
 <ul>
-<li><strong>Qué funcionó bien:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Qué no funcionó:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Lecciones aprendidas:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Próximos pasos:</strong> <strong>[PERSONAL]</strong></li>
+<li><strong>Qué funcionó bien:</strong> Las respuestas en lo que más importaba: cuando la pregunta no tenía información en el corpus, el sistema se abstuvo en todos los casos en lugar de inventar, y la búsqueda encontró el fragmento correcto en más del 90 % de las preguntas. Donde todavía falla es en completar respuestas exactas y en las preguntas con trampa.</li>
+<li><strong>Qué no funcionó:</strong> El golden set de todos los equipos. Todos partimos del mismo banco, pero cada grupo le hizo cambios por su lado y costó mucho llegar a un acuerdo. Al final casi todos quedamos con el v4, pero se perdió tiempo que hubiera servido para el proyecto.</li>
+<li><strong>Lecciones aprendidas:</strong> Que podemos hacer competir a los modelos con el mismo banco de preguntas para ver cuál es más robusto, y que la forma de medir importa tanto como el modelo: un juez LLM también se equivoca, y una métrica como Hit@k puede marcar como fallo una respuesta correcta.</li>
+<li><strong>Próximos pasos:</strong> Que los trabajos en grupo estén mejor planeados, o que tengamos participaciones individuales, de manera que no nos bloqueemos unos con otros. Por la premura del tiempo se complicaron varios aspectos.</li>
 </ul>
 <h3>Ronnie Almeida (<code>G3_RAC</code>)</h3>
 <ul>
@@ -706,16 +817,40 @@ los escribe cada integrante en su voz. Los casos de la PARTE 5 se eligen juntos 
 </ul>
 <h3>Paul Gómez (<code>G3_PGE</code>)</h3>
 <ul>
-<li><strong>Qué funcionó bien:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Qué no funcionó:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Lecciones aprendidas:</strong> <strong>[PERSONAL]</strong></li>
-<li><strong>Próximos pasos:</strong> <strong>[PERSONAL]</strong></li>
+<li><strong>Qué funcionó bien:</strong>
+<ul>
+<li>Todo quedó reproducible y registrado: cada corrida está en <code>results/registro_corridas.csv</code> con el SHA del golden, el modelo y el commit.</li>
+<li>Medir todos los sistemas sobre el mismo golden y repetir las dos corridas v4 tras cada merge evitó que las cifras se desfasaran de la documentación.</li>
+<li>Documentación, diagramas, Neon, Kestra y GitHub Pages se mantuvieron al día con una rutina (<code>evaluacion/rutina_post_merge.sh</code>).</li>
+</ul>
+</li>
+<li><strong>Qué no funcionó:</strong>
+<ul>
+<li>El agente no mejoró al baseline en recuperación (Hit@5 0,917 en ambos; MRR 0,801 frente a 0,825) y tarda cerca del doble.</li>
+<li>Defectos del agente que quedaron sin corregir: reparto por estado sin el nombre del estado (casos 94 y 95) y ruteo a <code>data_analyst</code> (E17, E27, E28, E29).</li>
+<li>Los golden sets se modificaron por separado en cada grupo y costó converger al v4; la sincronización de ramas y Windows también quitó tiempo.</li>
+</ul>
+</li>
+<li><strong>Lecciones aprendidas:</strong>
+<ul>
+<li>La forma de medir pesa tanto como el sistema: un banco chico engaña (la mejora del híbrido es una sola pregunta de 72), Hit@k castiga respuestas correctas con otra fuente y el juez LLM también se equivoca.</li>
+<li>Un agente aporta valor en lo que se le enseña de forma explícita, no por tener más herramientas.</li>
+</ul>
+</li>
+<li><strong>Próximos pasos:</strong>
+<ul>
+<li>Corregir el reparto por estado y las reglas del planificador (propuestas en el diagnóstico de Edwin).</li>
+<li>Revisar a mano los bancos retenidos y adoptar la configuración ajustada tras repetir las corridas.</li>
+<li>Medir el guardrail y Cohere dentro del pipeline completo.</li>
+</ul>
+</li>
 </ul>
 <h3>Conclusión del grupo</h3>
 <p><strong>[PERSONAL]</strong> Se redacta entre todos al juntar los cuatro bloques.</p>
 <hr />
 <h2>RESUMEN EJECUTIVO FINAL</h2>
-<p><strong>[PERSONAL]</strong> 1–2 párrafos. Datos para completar: con el golden 96 v4 el baseline obtuvo Hit@5 0,917 y MRR 0,825; el agente no mejoró esas métricas (0,917 y 0,801) y duplicó la latencia (medida en v2); el recuperador híbrido sí las mejoró (0,931 y 0,853; con agente 0,931 y 0,828 en el 96 y 0,938 y 0,853 en el 60).</p>
+<p>Comparamos el RAG del Taller 2 como baseline con un agente LangGraph que usa el mismo recuperador y generador (<code>qwen2.5:14b</code>, temperatura 0, k = 5) sobre dos golden sets propios, en su versión v4. En el golden de 96 el baseline obtuvo Hit@5 0,917 y MRR 0,825; el agente no mejoró esas métricas (0,917 y 0,801) y tardó cerca del doble. El recuperador híbrido sí mejoró la recuperación (0,931 y 0,853 sin agente; con agente, 0,931 y 0,828 en el 96, y 0,938 y 0,853 en el 60), a costa de una abstención indebida algo mayor (0,042 en el 96). La abstención en preguntas sin respuesta fue de 1,000 en todos los sistemas.</p>
+<p>El agente aporta valor cuando se le enseña explícitamente a hacer algo (otras herramientas, respuestas de dos estados) y falla en el reparto de preguntas por estado. Hay que leer las cifras con cuidado: los bancos son chicos, el de test no tuvo revisión humana y la brecha entre afinación y test no se puede atribuir con certeza a sobreajuste. Cohere dio la mejor recuperación en un experimento aparte (Hit@5 0,972 frente a 0,903), pero no está en el sistema entregado.</p>
 <hr />
 <h2>REFERENCIAS Y APÉNDICES</h2>
 <ul>

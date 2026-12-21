@@ -4,7 +4,7 @@ title: Documentación
 
 <!-- Generado por reportes/etl/generar_sitio.py: no editar a mano. -->
 
-Generado el 20-12-2026 21:19: los `.md` de `docs/` convertidos a HTML (23 documentos). Se regenera con cada corrida.
+Generado el 20-12-2026 23:44: los `.md` de `docs/` convertidos a HTML (25 documentos). Se regenera con cada corrida.
 
 - [Ambiente final del Proyecto Final (Grupo 3)](/docs/AMBIENTE_FINAL.html)
 - [¿Hace falta LangChain? Qué se gana y qué se pierde](/docs/ANALISIS_LANGCHAIN.html)
@@ -14,6 +14,7 @@ Generado el 20-12-2026 21:19: los `.md` de `docs/` convertidos a HTML (23 docume
 - [Diagramas del Proyecto Final (equivalentes a los del Taller 3)](/docs/DIAGRAMAS_PF.html)
 - [Enlaces del Proyecto Final (Grupo 3)](/docs/ENLACES.html)
 - [Estructura del Proyecto Final y cómo levantar el entorno](/docs/ESTRUCTURA.html)
+- [Guardrail de abstención por umbral de coseno](/docs/GUARDRAIL_COSENO.html)
 - [Herramientas de Markdown en VS Code](/docs/MARKDOWN_VSCODE.html)
 - [Análisis de novedades: ¿qué golden set se usa para comparar a los seis equipos?](/docs/NOVEDADES_GOLDEN_UNICO.html)
 - [Plan del Proyecto Final — Grupo 3](/docs/PLAN.html)
@@ -23,6 +24,7 @@ Generado el 20-12-2026 21:19: los `.md` de `docs/` convertidos a HTML (23 docume
 - [Trazabilidad de la arquitectura: componente → código → pruebas → traza → evidencia](/docs/TRAZABILIDAD_ARQUITECTURA.html)
 - [Tuning del 20-dic: recuperación, generador y agente, con bancos retenidos](/docs/TUNING_20DIC.html)
 - [Validación con el banco de test, tuning y posibles fugas](/docs/VALIDACION_TEST_Y_FUGAS.html)
+- [Diagnóstico de los 4 escenarios fallidos ligados a `data_analyst` (`E17`, `E27`, `E28`, `E29`)](/docs/diagnostico_data_analyst_OED.html)
 - [Experimentos a partir del feedback del profesor (post mortem)](/docs/experimentos_post_mortem.html)
 - [Herramientas de evaluación y corridas](/docs/herramientas_evaluacion.html)
 - [Informe de Grupo - Final Project: Agente + Evaluación RAGAS (Grupo 3) — BORRADOR](/docs/informe_proyecto_final_BORRADOR.html)

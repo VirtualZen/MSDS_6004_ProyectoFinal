@@ -43,7 +43,7 @@
 </tr>
 </tbody>
 </table>
-<p>Suite completa: <code>uv run pytest -q</code> → <strong>264 pasan, 9 se omiten</strong> (las omitidas son de plantillas del profesor sin implementar o dependen de datos que no están).</p>
+<p>Suite completa: <code>uv run pytest -q</code> → <strong>282 pasan, 9 se omiten</strong> (las omitidas son de plantillas del profesor sin implementar o dependen de datos que no están).</p>
 <h2>Resultados vigentes</h2>
 <ul>
 <li><strong>Nivel 3, sobre <code>G3</code> ya integrado (DGX, <code>qwen2.5:14b</code>):</strong> respuesta final correcta en <strong>39 de 43</strong> escenarios; ruteo igual al plan esperado en 29 de 43 (<code>results/escenarios_herramientas_20dic_integrado/</code>). Antes del PR #227 eran 36 de 43: se corrigieron E7, E21 y E36 (preguntas mixtas), y E37 también pasa. Fallan E17, E27, E28 y E29 (<code>data_analyst</code>).</li>
@@ -106,6 +106,7 @@
 </tbody>
 </table>
 <p><strong>Golden 60 v4 (corridas del PR #242, agente):</strong> baseline Hit@5 0,917, MRR 0,815, EM contiene 0,357, abstención 1,000 (indebida 0,000), faithfulness 0,544; híbrido 0,938 / 0,853 / 0,333 / 1,000 (0,024) / 0,607. Las del 96 repetidas en el PR #242 dan la misma recuperación que las anteriores (0,917 / 0,801 y 0,931 / 0,828).</p>
+<p><strong>Repetición tras el PR #254 (guardrail de coseno de Ronnie, apagado por defecto):</strong> las cuatro corridas (<code>results/corrida_20dic_pr254_*</code>) dan exactamente las mismas métricas que las del PR #242 (diferencia máxima 0,000 en Hit@5, MRR, EM, abstención, faithfulness y answer relevancy): con <code>min_score=None</code> el comportamiento no cambia. El guardrail (<code>modules/guardrails.py</code>, 18 pruebas en <code>tests/test_guardrails.py</code>, ver <code>docs/GUARDRAIL_COSENO.md</code>) no entró en ninguna corrida.</p>
 <p>Cifras con el <code>util.py</code> del profesor. El golden v4 exige el fragmento en las adversariales, por eso no se comparan con las corridas sobre el v2. El agente no mejora al baseline en recuperación: el ruteo a <code>rag_licencias</code> es casi siempre el mismo y su valor está en poder responder además preguntas de Northwind (nivel 3).</p>
 <p><strong>Las dos divisiones, lado a lado</strong> (mismas respuestas; profesor → mejorada; Hit@5 no cambia):</p>
 <table>

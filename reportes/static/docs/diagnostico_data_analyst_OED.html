@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>Diagnóstico de los 4 escenarios fallidos ligados a `data_analyst` (`E17`, `E27`, `E28`, `E29`)</title><style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem}pre{background:#f4f4f4;padding:.6rem;overflow:auto}img{max-width:100%}code{background:#f4f4f4}</style><p><a href="/MSDS_6004_ProyectoFinal/documentacion/">&larr; Documentación</a></p><h1>Diagnóstico de los 4 escenarios fallidos ligados a <code>data_analyst</code> (<code>E17</code>, <code>E27</code>, <code>E28</code>, <code>E29</code>)</h1>
+<ul>
+<li><strong>Autor:</strong> Edwin Ortega (<code>G3_OED</code>)</li>
+<li><strong>Fecha:</strong> 20-dic-2026</li>
+<li><strong>Fuente analizada:</strong> <code>results/escenarios_herramientas_20dic_integrado/escenarios.jsonl</code> (corrida integrada en DGX con <code>qwen2.5:14b</code>, temperatura 0, donde pasaron <code>39</code> de <code>43</code> escenarios).</li>
+<li><strong>Alcance:</strong> solo diagnóstico documentado. <strong>No se modificó código del agente ni resultados congelados.</strong></li>
+</ul>
+<hr />
+<h2>Hallazgo principal</h2>
+<p>En ninguno de los 4 escenarios fallidos el problema es un error interno de <code>agente/tools/data_analyst.py</code>:</p>
+<ul>
+<li>En <strong><code>E17</code></strong> y <strong><code>E27</code></strong>, <code>data_analyst</code> <strong>nunca fue invocado</strong> por el planificador (<code>planner.py</code> eligió <code>[&quot;sql_tool&quot;, &quot;viz_tool&quot;]</code>).</li>
+<li>En <strong><code>E28</code></strong>, <code>data_analyst</code> <strong>sí se ejecutó y terminó bien</strong> (<code>success: true</code>, <code>analysis_type: &quot;ranking&quot;</code>), pero el SQL generado por el LLM devolvió códigos (<code>customer_id</code>) en lugar de nombres de empresa (<code>customers.company_name</code>).</li>
+<li>En <strong><code>E29</code></strong>, <code>sql_tool</code> <strong>falló antes</strong> porque el LLM inventó la columna <code>shipper_id</code> en la tabla <code>orders</code> (en Northwind la llave foránea se llama <code>ship_via</code>), dejando sin filas a <code>data_analyst</code> y sin reintento SQL.</li>
+</ul>
+<hr />
+<h2>Detalle escenario por escenario</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pregunta</th>
+<th>Plan esperado</th>
+<th>Plan real del agente</th>
+<th>Qué ejecutó</th>
+<th>Fallo reportado por <code>verificar_escenarios.py</code></th>
+<th>Causa raíz exacta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>E17</strong></td>
+<td>Analiza la distribución de pedidos por transportista.</td>
+<td><code>sql_tool</code>, <code>data_analyst</code></td>
+<td><code>sql_tool</code>, <code>viz_tool</code></td>
+<td><code>sql_tool</code> (3 filas: IDs 1, 2, 3 con 249, 326, 255) y <code>viz_tool</code> (<code>pie_*.png</code>). <strong><code>data_analyst</code> no corrió.</strong></td>
+<td><code>analista</code>: <code>data_analyst no terminó bien</code></td>
+<td><strong>Ruteo en <code>planner.py</code> (<code>p0</code>):</strong> el prompt por defecto no tiene ninguna regla que indique cuándo llamar a <code>data_analyst</code> para <code>distribution</code>, y ante &quot;distribución&quot; el LLM eligió graficar con <code>viz_tool</code>.</td>
+</tr>
+<tr>
+<td><strong>E27</strong></td>
+<td>¿Cuál es la tendencia de pedidos por mes? ¿Sube o baja?</td>
+<td><code>sql_tool</code>, <code>data_analyst</code></td>
+<td><code>sql_tool</code>, <code>viz_tool</code></td>
+<td><code>sql_tool</code> (23 filas mensuales, 1996-07 a 1998-05) y <code>viz_tool</code> (<code>line_*.png</code>). <strong><code>data_analyst</code> no corrió.</strong></td>
+<td><code>analista</code>: <code>data_analyst no terminó bien</code></td>
+<td><strong>Regla explícita en <code>planner.py</code> (línea 55):</strong> <em>&quot;Si la pregunta pide un gráfico, barras, línea, <strong>tendencia</strong> o heatmap, el plan DEBE terminar con <code>viz_tool</code>&quot;</em>. Esa regla empuja <code>viz_tool</code> y omite <code>data_analyst(analysis_type=&quot;trend&quot;)</code>.</td>
+</tr>
+<tr>
+<td><strong>E28</strong></td>
+<td>Haz un ranking de los 5 clientes con más pedidos.</td>
+<td><code>sql_tool</code>, <code>data_analyst</code> (acepta <code>sql_tool</code>)</td>
+<td><code>sql_tool</code>, <code>data_analyst</code>, <code>viz_tool</code></td>
+<td><code>sql_tool</code> (5 filas), <strong><code>data_analyst</code> (<code>success: true</code>, <code>ranking</code>)</strong>, <code>viz_tool</code> (<code>bars_*.png</code>).</td>
+<td><code>sql_ejecucion</code> y <code>sql_nombres</code>: faltan <code>Save-a-lot Markets</code>, <code>Ernst Handel</code>, <code>QUICK-Stop</code>, <code>Folk och fä HB</code>, <code>Hungry Owl All-Night Grocers</code>.</td>
+<td><strong>SQL sin <code>JOIN</code> a <code>customers</code>:</strong> el LLM agrupó por <code>orders.customer_id</code> (<code>SAVEA</code>, <code>ERNSH</code>, <code>QUICK</code>, <code>HUNGO</code>, <code>FOLKO</code>) con los conteos exactos (<code>31, 30, 28, 19, 19</code>), pero el verificador exige <code>customers.company_name</code>.</td>
+</tr>
+<tr>
+<td><strong>E29</strong></td>
+<td>¿Qué porcentaje de los pedidos maneja cada transportista?</td>
+<td><code>sql_tool</code>, <code>data_analyst</code></td>
+<td><code>sql_tool</code>, <code>data_analyst</code>, <code>viz_tool</code></td>
+<td><code>sql_tool</code> (<code>success: false</code>). <code>data_analyst</code> no recibió filas (<code>_last_sql_rows</code> devuelve <code>None</code>).</td>
+<td><code>sql_ejecucion</code> (<code>0 filas</code>), <code>analista</code> (<code>no terminó bien</code>), <code>sql_nombres</code> (faltan 6 transportistas).</td>
+<td><strong>Alucinación de columna SQL + falta de reintento:</strong> el LLM generó <code>SELECT shipper_id, COUNT(*) ... FROM orders GROUP BY shipper_id</code>, pero en Northwind la columna en <code>orders</code> es <strong><code>ship_via</code></strong> (<code>orders.ship_via -&gt; shippers.shipper_id</code>). <code>execute_node.py</code> no reintenta el SQL con el mensaje de error de PostgreSQL.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Observación adicional sobre el verificador en <code>E17</code> y <code>E29</code></h2>
+<ol>
+<li><strong>Mensaje ambiguo en <code>verificar_escenarios.py</code> (líneas 241–243):</strong> cuando <code>data_analyst</code> no aparece en <code>tool_calls</code> (como en <code>E17</code> y <code>E27</code>), el verificador imprime <code>&quot;data_analyst no terminó bien&quot;</code>, lo que a primera vista parece un fallo dentro de la herramienta cuando en realidad nunca fue llamada. Distinguir <code>&quot;data_analyst no fue invocada&quot;</code> frente a <code>&quot;data_analyst devolvió error&quot;</code> evitaría atribuir fallos de ruteo a la herramienta.</li>
+<li><strong>Detalle de <code>E29</code> en <code>sql_nombres</code>:</strong> la verificación de <code>E29</code> consulta <code>SELECT company_name FROM shippers</code> (6 transportistas: <code>Speedy Express</code>, <code>United Package</code>, <code>Federal Shipping</code>, <code>Alliance Shippers</code>, <code>UPS</code>, <code>DHL</code>). En Northwind, solo los 3 primeros aparecen en <code>orders.ship_via</code>; los otros 3 tienen 0 pedidos. Si el agente hace <code>INNER JOIN</code>, nunca mostrará los 3 sin pedidos; para pasar <code>sql_nombres</code> tal como está definido, necesitaría <code>LEFT JOIN shippers</code> (o que el verificador consulte solo transportistas presentes en <code>orders</code>).</li>
+</ol>
+<hr />
+<h2>Mejoras propuestas (trabajo futuro, fuera del congelamiento actual)</h2>
+<ol>
+<li><strong>Reglas del planificador (<code>agente/modules/planner.py</code>):</strong>
+<ul>
+<li>Quitar la palabra <code>&quot;tendencia&quot;</code> de la regla que fuerza <code>viz_tool</code> cuando no se pide gráfico explícito, e incorporar una regla explícita para <code>data_analyst</code> cuando la pregunta pida suma, promedio, ranking, tendencia o distribución (en línea con <code>_REGLAS_A1</code>, pero validando que no degrade otros escenarios).</li>
+<li>Añadir una regla corta de SQL legible: <em>&quot;Cuando agrupes por cliente, empleado, producto, categoría o transportista, haz <code>JOIN</code> para devolver el nombre (<code>company_name</code>, <code>product_name</code>, <code>category_name</code>), no solo el ID.&quot;</em></li>
+<li>Reforzar en el esquema enviado al planificador la relación <code>orders.ship_via -&gt; shippers.shipper_id</code> (Northwind usa <code>ship_via</code>, no <code>shipper_id</code>).</li>
+</ul>
+</li>
+<li><strong>Un reintento controlado en <code>execute_node.py</code>:</strong> si PostgreSQL devuelve un error de columna o sintaxis en <code>sql_tool</code>, permitir 1 único reintento pasando al LLM el error exacto y el esquema relevante antes de abortar el resto del plan (<code>data_analyst</code> / <code>viz_tool</code>).</li>
+<li><strong>Diferenciar mensajes en <code>verificar_escenarios.py</code>:</strong> separar <em>&quot;herramienta no invocada&quot;</em> de <em>&quot;herramienta devolvió error&quot;</em> en el tipo <code>analista</code>.</li>
+</ol>
